@@ -11158,6 +11158,7 @@ const v2viewSetFwd = viewSet; viewSet = function (v, push) { v2viewSetFwd(v, pus
 // one. Swing candidate strategies open their research panel and interactive holdings network in Analyze. Paper accounts open their account sheet.
 const RS_CODES = {
   R18L26: 'sxswing_audited|R18L26', R18P12: 'sxswing_audited|R18P12',
+  R32_15: 'agr30_32|R32_15',
   FB125: 'sxsota_fi_lb_520|FB125', FB017: 'sxsota_fi_lb_520|FB017',
   SXG4: 'sxguard|SXG4_V38_SPY200_TBill', VX09: 'frontier_ai_runner|VX09_Deterministic_Drawdown_Stop_Circuit',
   ZX18: 'zenith_ai_runner|ZX18_Volume_Adjusted_Moving_Average_VAMA', SX30: 'seasonal_events_runner|SX30_Cross_Sleeve_Momentum_Shifter',
@@ -11239,7 +11240,7 @@ async function rsGo(x) {
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-rs]'); if (!b) return; e.preventDefault(); e.stopPropagation(); rsGo(b.dataset.rs); });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const b = e.target.closest?.('[data-rs][role=button]'); if (b) { e.preventDefault(); rsGo(b.dataset.rs); } });
 // swing-signal codes inside text (odds "What this means", strategy fit's signal banner and chip) become links
-const RS_RE = /\b(R18L26|R18P12|S4P23|S7P21|S1L20|S3A09|S12P15|S14L19|S14A10|S14L08|D30_[A-Za-z0-9\-_]+|FB125|FB017|SXG4|SX25|VX09|ZX18|SX30|NB069|R27L10|R31L21|R30L26|R28L16|R11Q23|Q04|CANSLIM|LMRR)\b/, RS_REG = new RegExp(RS_RE.source, 'g');
+const RS_RE = /\b(R18L26|R18P12|R32_15|S4P23|S7P21|S1L20|S3A09|S12P15|S14L19|S14A10|S14L08|D30_[A-Za-z0-9\-_]+|FB125|FB017|SXG4|SX25|VX09|ZX18|SX30|NB069|R27L10|R31L21|R30L26|R28L16|R11Q23|Q04|CANSLIM|LMRR)\b/, RS_REG = new RegExp(RS_RE.source, 'g');
 function rsLinkify(root) {
   root?.querySelectorAll('.od-plain li, .tl-alert b, .tl-chip').forEach(el => {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), hits = []; let n;
