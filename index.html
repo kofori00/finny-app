@@ -12288,7 +12288,7 @@ if (typeof AK_LOOK === 'object') {
 // ---------------- alerts (2026-11-17, user: "triggers ... go ahead"): alert_rules (own rows) checked every 5 min in market hours by alerts-check;
 // fired alerts in alert_events. Chat tools alert_add / alert_list / alert_remove / alerts_recent; the watchlist panel shows rules and new alerts.
 const AL = {rules: [], events: []};
-const AL_KIND = {price_above: v => `price above $${v}`, price_below: v => `price below $${v}`, move_pct: v => `moves ${v}%+ in a day`, move_down_pct: v => `falls ${v}%+ in a day`, move_up_pct: v => `rises ${v}%+ in a day`, earnings_within: v => `earnings within ${v} days`, signal: (v, s) => `a swing signal${s ? ' from ' + s : ''}`};
+const AL_KIND = {price_above: v => `price above $${v}`, price_below: v => `price below $${v}`, move_pct: v => `moves ${v}%+ in a day`, move_down_pct: v => `falls ${v}%+ in a day`, move_up_pct: v => `rises ${v}%+ in a day`, earnings_within: v => `earnings within ${v} days`, signal: (v, s) => `live strategy signal${s ? ' (' + s + ')' : ''}`};   // 2026-11-30: fired by the 15-minute live scan (and the nightly run)
 async function alLoad() {
   const [r, e] = await Promise.all([wlReq('GET', 'alert_rules?select=id,ticker,kind,value,strategy,note,active,last_fired_at&order=created_at.desc'),
     wlReq('GET', 'alert_events?select=id,ticker,kind,message,fired_at,seen&order=fired_at.desc&limit=30')]);
@@ -12346,7 +12346,7 @@ function wlCard(r) {
     ${wlBadges(r)}
     ${r.note && r.source !== 'screen' ? `<p class="wlc-note">${esc(r.note)}</p>` : ''}
     <div class="wlc-foot">${rules.map(x => `<span class="wlc-al">${wlIcon.bell}${esc(AL_KIND[x.kind] ? AL_KIND[x.kind](x.value, x.strategy) : x.kind)}</span>`).join('')}
-      <span class="wlc-act"><button type="button" data-wle="${esc(r.ticker)}" title="Edit note" aria-label="Edit note">✎</button><button type="button" data-wlx="${esc(r.ticker)}" title="Remove" aria-label="Remove">×</button></span></div></div>`;
+      <span class="wlc-act"><button type="button" class="wlc-sig${rules.some(x => x.kind === 'signal' && !x.strategy) ? ' on' : ''}" data-wls="${esc(r.ticker)}" title="${rules.some(x => x.kind === 'signal' && !x.strategy) ? 'Signal alert on: tap to turn off' : 'Alert me when a live strategy signals ' + esc(r.ticker)}" aria-label="Signal alert">🔔</button><button type="button" data-wle="${esc(r.ticker)}" title="Edit note" aria-label="Edit note">✎</button><button type="button" data-wlx="${esc(r.ticker)}" title="Remove" aria-label="Remove">×</button></span></div></div>`;
 }
 // 2026-11-24 (user: "I want to see if some tickers have dropped since the run"): live-scan checks the 9 validated strategies every 15 minutes in market
 // hours at the live price (shortlist one rule away + S&P 500 fallers + watchlist) -> live_triggers (owner-only RLS). Shown at the top of this panel.
@@ -12491,6 +12491,18 @@ function wlBadges(r) {
   if (scr) out.push(`<span class="wlb wlb-scr" title="${esc(r.note)}">⚡ ${esc(scr.trim())}</span>`);
   return out.length ? `<div class="wlc-bdg">${out.join('')}</div>` : '';
 }
+// 2026-11-30 (screenshot: MBLY / NKTX / BLNK / ARBB showed "–"): rows without a price (added by the chat after the prices loaded, or in a batch
+// that timed out) get their quotes fetched once more, at most once a minute per ticker.
+const WLQ_TRIED = new Map();
+async function wlQuoteMissing() {
+  const now = Date.now(), miss = (WL.rows || []).map(r => r.ticker).filter(t => !WLD.quotes[t] && now - (WLQ_TRIED.get(t) || 0) > 60000).slice(0, 20);
+  if (!miss.length) return; miss.forEach(t => WLQ_TRIED.set(t, now));
+  try { const token = await getToken();
+    for (let k = 0; k < miss.length; k += 10) { const r = await fetch(`${SB_URL}/functions/v1/odds-live`, {method: 'POST', headers: {Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({action: 'quote', symbols: miss.slice(k, k + 10)})});
+      const j = await r.json(); for (const x of j.quotes || []) WLD.quotes[x.symbol] = x; }
+    if (miss.some(t => WLD.quotes[t])) wlRender();
+  } catch (e) {}
+}
 function wlRender() {
   const body = document.getElementById('wld-body'), badge = document.getElementById('wl-badge');
   const unseen = (AL.events || []).filter(x => !x.seen).length;
@@ -12507,11 +12519,18 @@ function wlRender() {
   body.querySelectorAll('[data-trg]').forEach(c => c.onclick = () => { wlOpen(false); if (typeof odGo === 'function') odGo(c.dataset.trg); });
   body.querySelectorAll('[data-gtgo]').forEach(c => c.addEventListener('click', () => wlOpen(false)));
   body.querySelectorAll('[data-wlo]').forEach(c => c.onclick = ev => { if (ev.target.closest('button')) return; wlOpen(false); if (typeof odGo === 'function') odGo(c.dataset.wlo); });
+  // 2026-11-30 (user: alert when a live strategy signals a watchlist ticker): 🔔 toggles a 'signal' alert (any strategy) for this ticker
+  body.querySelectorAll('[data-wls]').forEach(b => b.onclick = async (e) => { e.stopPropagation(); const t = b.dataset.wls; b.disabled = true;
+    try { const ex = (AL.rules || []).find(x => x.ticker === t && x.kind === 'signal' && !x.strategy);
+      if (ex) await wlReq('DELETE', `alert_rules?id=eq.${ex.id}`, null, 'return=minimal');
+      else await wlReq('POST', 'alert_rules', [{ticker: t, kind: 'signal', value: null, strategy: null, note: 'live strategy signal (watchlist bell)'}], 'return=minimal');
+      await alLoad(); wlRender(); } catch (err) { b.disabled = false; alert('Could not change the alert: ' + (err.message || err)); } });
   body.querySelectorAll('[data-wle]').forEach(b => b.onclick = async () => { const r = R.find(x => x.ticker === b.dataset.wle); const n = prompt(`Note for ${b.dataset.wle}`, r?.note || ''); if (n === null) return;
     try { await wlUpsert(b.dataset.wle, n, 'replace', 'app'); await wlLoad(true); wlRender(); } catch (e) { alert(e.message); } });
   body.querySelectorAll('[data-wlx]').forEach(b => b.onclick = async () => { if (!confirm(`Remove ${b.dataset.wlx} from your watchlist?`)) return;
     try { await wlRemove(b.dataset.wlx); await wlLoad(true); wlRender(); } catch (e) { alert(e.message); } });
   const s = document.getElementById('al-seen'); if (s) s.onclick = async () => { try { await wlReq('PATCH', 'alert_events?seen=eq.false', {seen: true}, 'return=minimal'); await alLoad(); wlRender(); } catch (e) { alert(e.message); } };
+  if (typeof wlQuoteMissing === 'function' && (WL.rows || []).some(r => !WLD.quotes[r.ticker])) setTimeout(() => wlQuoteMissing(), 1500);
 }
 async function wlRefresh() {                                         // rows + alerts, then prices and names in the background
   try { await Promise.all([wlLoad(true), alLoad(), trgLoad()]); } catch (e) { const b = document.getElementById('wld-body'); if (b) b.innerHTML = `<p class="note">${/not signed in/.test(e.message) ? 'Sign in to keep a watchlist.' : esc(e.message)}</p>`; return; }
