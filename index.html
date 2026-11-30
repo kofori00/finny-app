@@ -1260,6 +1260,35 @@
   /* Trading 212 order card in Ask Finny (6.165, owner only) */
   .sx-card{margin:12px 0 4px 38px;display:flex;flex-direction:column;gap:10px}
   .trg-c .trg-when{grid-column:1/-1;display:block;font-size:10.5px;font-weight:700;color:var(--accent);white-space:nowrap;text-align:left} .trg-c .trg-when.gone{color:var(--muted);font-weight:500}
+  .stx2-step{margin:0 0 14px;padding:14px;border-radius:20px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
+  .stx2-sh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:10px} .stx2-sh span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#08120c;font-weight:800;font-size:13px}
+  .stx2-sh b{font-size:16px} .stx2-sh small{color:var(--muted);font-size:11.5px;flex-basis:100%;margin-left:34px;margin-top:-4px}
+  .stx2-pres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} @media (min-width:700px){.stx2-pres{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .stx2-pre{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;text-align:left;padding:10px 11px;border-radius:14px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+  .stx2-pre .stx2-pi{grid-row:1/3;font-size:18px;align-self:center} .stx2-pre b{font-size:13px} .stx2-pre small{font-size:10.5px;color:var(--muted)}
+  .stx2-pre.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));box-shadow:0 0 0 1px var(--accent) inset}
+  .stx2-rcs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 0} .stx2-rc{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--glass-line);color:var(--muted)} .stx2-rc b{color:var(--ink)}
+  .stx2-run{display:flex;align-items:center;gap:10px;margin-top:10px} .stx2-run .primary{flex:1;padding:11px 14px;border-radius:14px;font-weight:700}
+  .stx2-ed summary{cursor:pointer;list-style:none;font-size:12.5px;font-weight:700;color:var(--accent);padding:8px 4px;white-space:nowrap} .stx2-ed summary::-webkit-details-marker{display:none} .stx2-ed summary::after{content:' ▾'} .stx2-ed[open] summary::after{content:' ▴'}
+  .stx2-edbody{margin-top:10px;padding-top:10px;border-top:1px dashed var(--glass-line)} .stx2-fine{font-size:10.5px;color:var(--muted);margin:6px 0 0}
+  .stx2-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px} .stx2-tools input{flex:1 1 140px;min-width:0;padding:8px 11px;border-radius:12px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:inherit}
+  .stx2-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+  .stx2-tile{position:relative;border-radius:14px;border:1px solid var(--glass-line);background:var(--surface)} .stx2-tile.pin{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+  .stx2-tile.buy{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--surface))}
+  .stx2-tm{display:grid;grid-template-columns:1fr auto;gap:1px 4px;width:100%;text-align:left;padding:8px 9px 7px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
+  .stx2-tm b{font-size:13.5px} .stx2-tm i{font-style:normal;font-size:11px;font-weight:700;padding-right:30px} .stx2-tm small{grid-column:1/-1;font-size:11px;color:var(--muted)}
+  .stx2-st{grid-column:1/-1;font-style:normal;font-size:10px;font-weight:700;color:var(--muted)} .stx2-st.buy{color:var(--good)} .stx2-st.near{color:#e0a64a}
+  .stx2-ta{position:absolute;top:4px;right:4px;display:flex;gap:1px} .stx2-ta button{border:0;background:none;color:var(--muted);font-size:13px;line-height:1;padding:3px 4px;cursor:pointer;border-radius:6px} .stx2-ta .stx2-pinb.on{color:var(--accent)}
+  .stx2-seg{display:flex;padding:3px;border-radius:14px;background:var(--surface);border:1px solid var(--glass-line);margin-bottom:8px} .stx2-seg button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:8px 6px;border-radius:11px;cursor:pointer}
+  .stx2-seg button.on{background:var(--accent);color:#08120c}
+  .stx2-tiers{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none} .stx2-tiers::-webkit-scrollbar{display:none} .stx2-tiers .hs-tier-chip{flex:0 0 auto;white-space:nowrap}
+  .stx2-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px} .stx2-sum span{font-size:12px;padding:6px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--glass-line);color:var(--muted)}
+  .stx2-sum .b{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)} .stx2-sum .n{color:#e0a64a;border-color:color-mix(in srgb,#e0a64a 45%,transparent)} .stx2-sum b{font-size:14px}
+  .stx2-h3{font-size:14px;font-weight:800;margin:4px 0 8px} .stx2-h3 small{font-weight:500;font-size:11px;color:var(--muted);margin-left:4px}
+  .stx2-bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+  .stx2-bc{padding:10px 11px;border-radius:14px;border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 7%,var(--surface))}
+  .stx2-bh{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;font:inherit;text-align:left} .stx2-bh b{font-size:16px} .stx2-bh span{color:var(--muted);font-size:12.5px} .stx2-bh i{margin-left:auto;font-style:normal;font-weight:700;font-size:12.5px}
+  .stx2-bm{font-size:10.5px;color:var(--muted);margin:2px 0 6px} .stx2-bs{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;padding:5px 0;border-top:1px solid var(--glass-line);font-size:12px} .stx2-bs small{flex-basis:100%;font-size:10.5px;color:var(--muted)}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -13059,10 +13088,12 @@ function stxRender() {
   const NONSP_WINNERS = new Set(['R40_08', 'R36_07', 'S1L20', 'R40_02']);
   const tierMatch = (t, id) => STX.tier === 'all' ? true : STX.tier === 'nonsp' ? NONSP_WINNERS.has(id) : (STX.tier === 'edge' ? (t === 'edge' || t === 'proven') : t === STX.tier);
 
+  // 2026-11-30 redesign (user: "more visually appealing and simple without losing any functionality"): same controls and data-* hooks, in 3 steps
+  const PI = {fast: '⚡', dip: '↘', rvol: '🔥', manual: '📌'}, PD = {fast: 'Liquid $5–$60 movers', dip: 'Uptrend, down this week', rvol: 'Low float, heavy volume', manual: 'Only your pinned stocks'};
   const presetsHtml = Object.entries(STX_PRESETS).map(([k, p]) =>
-    `<button type="button" class="hs-tier-chip${STX.preset === k ? ' on' : ''}" data-stxp="${k}" title="${esc(p.desc)}">${esc(p.label)}</button>`
+    `<button type="button" class="stx2-pre${STX.preset === k ? ' on' : ''}" data-stxp="${k}" title="${esc(p.desc)}"><span class="stx2-pi">${PI[k] || '•'}</span><b>${esc(String(p.label).replace(/\s*\(.*$/, ''))}</b><small>${esc(PD[k] || '')}</small></button>`
   ).join('');
-
+  const ruleChips = STX.rows.map(r => `<span class="stx2-rc">${esc(r.left)} <b>${r.op === 'between' ? esc(String(r.right).replace(/\s*,\s*/, '–')) : (r.op === 'lte' ? '≤ ' : '≥ ') + esc(r.right)}</b></span>`).join('');
   const ruleRowsHtml = STX.rows.map((r, i) => `
     <div class="stx-rrow">
       <select data-stxl="${i}" aria-label="Screener column">${stxColOpts(r.left)}</select>
@@ -13077,17 +13108,15 @@ function stxRender() {
 
   const chipsHtml = basket.map(b => {
     const st = stockMap[b.symbol], px = st?.price ?? b.tv?.price, mv = st?.move != null ? st.move * 100 : b.tv?.chg1d;
-    const nBuy = (st?.buy_strats || []).filter(x => tierMatch(x.tier, x.id)).length;
-    return `<span class="stx-tk${b.pinned ? ' pin' : ''}${nBuy ? ' buy' : ''}">
-      <button type="button" class="stx-tkm" data-stxgo="${esc(b.symbol)}" title="Open Stock Check &amp; histogram for ${esc(b.symbol)}">
-        <b>${b.pinned ? '📌 ' : ''}${esc(b.symbol)}</b>
-        ${px != null ? `<small>$${(+px).toFixed(2)}</small>` : ''}
-        ${mv != null && isFinite(mv) ? `<i class="${mv >= 0 ? 'v2-up' : 'v2-dn'}">${mv >= 0 ? '+' : ''}${(+mv).toFixed(1)}%</i>` : ''}
-        ${nBuy ? `<em class="stx-nb">${nBuy} buy</em>` : ''}
+    const nBuy = (st?.buy_strats || []).filter(x => tierMatch(x.tier, x.id)).length, nNear = (st?.near_strats || []).filter(x => tierMatch(x.tier, x.id)).length;
+    return `<div class="stx2-tile${b.pinned ? ' pin' : ''}${nBuy ? ' buy' : ''}">
+      <button type="button" class="stx2-tm" data-stxgo="${esc(b.symbol)}" title="Open the stock check for ${esc(b.symbol)}">
+        <b>${esc(b.symbol)}</b>${mv != null && isFinite(mv) ? `<i class="${mv >= 0 ? 'v2-up' : 'v2-dn'}">${mv >= 0 ? '+' : ''}${(+mv).toFixed(1)}%</i>` : ''}
+        <small>${px != null ? '$' + (+px).toFixed(2) : '–'}</small>
+        ${nBuy ? `<em class="stx2-st buy">● ${nBuy} buy</em>` : nNear ? `<em class="stx2-st near">◐ ${nNear} near</em>` : st ? '<em class="stx2-st">waiting</em>' : ''}
       </button>
-      <button type="button" class="stx-tkp" data-stxpin="${esc(b.symbol)}" title="${b.pinned ? 'Unpin' : 'Pin to keep across screens'}">${b.pinned ? '★' : '☆'}</button>
-      <button type="button" class="stx-tkx" data-stxrm="${esc(b.symbol)}" title="Remove from basket">×</button>
-    </span>`;
+      <span class="stx2-ta"><button type="button" class="stx2-pinb${b.pinned ? ' on' : ''}" data-stxpin="${esc(b.symbol)}" title="${b.pinned ? 'Unpin' : 'Pin: keep it across screens'}">${b.pinned ? '★' : '☆'}</button><button type="button" data-stxrm="${esc(b.symbol)}" title="Remove from the pool">×</button></span>
+    </div>`;
   }).join('');
 
   const relaxBar = STX.preset !== 'manual' && STX.rows.length && STX.tvTotal != null && STX.screened.length < 3 ? `
@@ -13142,15 +13171,13 @@ function stxRender() {
     const audMap = Object.fromEntries((STX_AUDIT?.results || []).filter(x => x.config === 'U1_Fast_3_80_15bps').map(x => [x.id, x]));
 
     const buyCards = buyStocks.length ? `<div class="stx-sec">
-      <div class="v2-lh"><b>🟢 ${buyStocks.length} stock${buyStocks.length === 1 ? '' : 's'} in your pool triggered a BUY (${esc(R.as_of)}${R.live ? ' · ' + esc(R.session) : ' close'})</b><span>tap any stock for full rule chart &amp; trade histogram</span></div>
-      <div class="stx-cards">${buyStocks.map(s => {
+      <div class="stx2-h3">Buy signals now <small>${esc(R.as_of)}${R.live ? ' · ' + esc(R.session) : ' close'} · tap a stock for its chart</small></div>
+      <div class="stx2-bgrid">${buyStocks.map(s => {
         const bs = s.buy_strats.filter(b => tierMatch(b.tier, b.id));
-        return `<div class="stx-card on">
-          <div class="stx-ch">
-            <button type="button" class="stx-sym" data-stxgo="${esc(s.symbol)}"><b>${esc(s.symbol)}</b> <span>$${s.price?.toFixed(2) ?? '–'}</span> <i class="${cls(s.move)}">${pc(s.move)}</i></button>
-            <span class="stx-meta">${s.member ? 'S&amp;P 500' : 'Outside S&amp;P 500'} · ${esc(s.sector)} · ${s.trades_1y ? `${Math.round((s.win_1y || 0) * 100)}% won (${s.trades_1y} tr 1Y)` : '0 tr 1Y'}</span>
-          </div>
-          <div class="stx-slist">${bs.map(b => `<div class="stx-srow">${stxBadge(b.tier)} <b>${esc(b.name)}</b> <small>Sell rule: ${esc(b.sell_rule)}</small></div>`).join('')}</div>
+        return `<div class="stx2-bc">
+          <button type="button" class="stx2-bh" data-stxgo="${esc(s.symbol)}"><b>${esc(s.symbol)}</b><span>$${s.price?.toFixed(2) ?? '–'}</span><i class="${cls(s.move)}">${pc(s.move)}</i></button>
+          <div class="stx2-bm">${s.member ? 'S&amp;P 500' : 'outside the S&amp;P 500'} · ${esc(s.sector)}${s.trades_1y ? ` · ${Math.round((s.win_1y || 0) * 100)}% of ${s.trades_1y} trades won (1y)` : ''}</div>
+          ${bs.map(b => `<div class="stx2-bs">${stxBadge(b.tier)}<b>${esc(b.name)}</b><small>sell: ${esc(b.sell_rule)}</small></div>`).join('')}
         </div>`;
       }).join('')}</div></div>` : `<div class="stx-empty"><b>0 active buy signals</b> across your ${basket.length} pool stocks at the ${esc(R.as_of)} ${R.live ? esc(R.session) + ' price' : 'close'} (many swing dip rules wait for market uptrend + sharp stock pullback).</div>`;
 
@@ -13210,66 +13237,66 @@ function stxRender() {
   }
 
   const cntAll = 21, cntEdge = 1, cntVal = 12, cntProm = 8;
+  const nBuyT = R?.ok ? (R.stocks || []).filter(x => !x.error && (x.buy_strats || []).some(b => tierMatch(b.tier, b.id))).length : null;
+  const nNearT = R?.ok ? (R.stocks || []).filter(x => !x.error && !(x.buy_strats || []).some(b => tierMatch(b.tier, b.id)) && (x.near_strats || []).some(n => tierMatch(n.tier, n.id))).length : null;
   el.innerHTML = `
-    <div class="stx-presets">${presetsHtml}</div>
-    <details class="stx-builder" ${STX.builderOpen ? 'open' : ''}>
-      <summary><b>Stoxy TradingView Screener Rules (${STX.rows.length} active · 268 columns)</b><span>${STX.tvTotal != null ? `${STX.tvTotal.toLocaleString()} TV matches → ${STX.screened.length} kept` : 'tap to customize or type plain English'}</span></summary>
-      <div class="stx-bbody">
+    <section class="stx2-step"><div class="stx2-sh"><span>1</span><b>Pick stocks</b><small>${STX.tvTotal != null ? `${STX.tvTotal.toLocaleString()} matches · ${STX.screened.length} kept${STX.exclSp500 ? ' (S&amp;P 500 excluded)' : ''}` : 'a preset or your own rules'}</small></div>
+      <div class="stx2-pres">${presetsHtml}</div>
+      ${STX.rows.length ? `<div class="stx2-rcs">${ruleChips}</div>` : ''}
+      <div class="stx2-run"><button type="button" class="primary stx-apply" id="stx-run-tv">Apply &amp; Scan</button>
+        <details class="stx-builder stx2-ed" ${STX.builderOpen ? 'open' : ''}><summary>Edit rules</summary></details></div>
+      <div class="stx2-edbody"${STX.builderOpen ? '' : ' hidden'}>
         <div class="stx-nl">
-          <input type="text" id="stx-nl-in" value="${esc(STX.nlDraft)}" placeholder="Plain-English rules, e.g. Price: between 5 and 60; Float: < 120M; Relative Volume: > 1.6; RSI: < 40" aria-label="Plain-English TradingView rules">
-          <button type="button" class="rs-chip" id="stx-nl-btn" title="Map plain-English metrics (K/M/B/% supported) onto TradingView columns">✨ Map rules</button>
+          <input type="text" id="stx-nl-in" value="${esc(STX.nlDraft)}" placeholder="Plain English: Price: between 5 and 60; Float: < 120M; Relative Volume: > 1.6" aria-label="Plain-English rules">
+          <button type="button" class="rs-chip" id="stx-nl-btn" title="Turn plain-English rules (K / M / B / % understood) into screener filters">✨ Map</button>
         </div>
-        ${ruleRowsHtml || '<p class="note" style="margin:4px 0">No TradingView rules (Manual Basket mode). Type plain-English rules above or click "+ Add filter".</p>'}
+        ${ruleRowsHtml || '<p class="note" style="margin:4px 0">No rules (pinned stocks only). Type rules above or add a filter.</p>'}
         <div class="stx-bbar">
           <button type="button" class="rs-chip" id="stx-add">+ Add filter</button>
           <label class="stx-chk"><input type="checkbox" data-stxex="NASDAQ" ${STX.exch.includes('NASDAQ') ? 'checked' : ''}> NASDAQ</label>
           <label class="stx-chk"><input type="checkbox" data-stxex="NYSE" ${STX.exch.includes('NYSE') ? 'checked' : ''}> NYSE</label>
           <label class="stx-chk"><input type="checkbox" data-stxex="AMEX" ${STX.exch.includes('AMEX') ? 'checked' : ''}> AMEX</label>
-          <label class="stx-chk"><input type="checkbox" id="stx-nosp" ${STX.exclSp500 ? 'checked' : ''}> <b>Exclude S&amp;P 500</b></label>
+          <label class="stx-chk"><input type="checkbox" id="stx-nosp" ${STX.exclSp500 ? 'checked' : ''}> Exclude S&amp;P 500</label>
           <label class="stx-chk">Max <select id="stx-lim">${[15, 25, 35, 40].map(n => `<option value="${n}"${STX.limit === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-          <button type="button" class="primary stx-apply" id="stx-run-tv">Apply &amp; Scan</button>
         </div>
+        <p class="stx2-fine">268 TradingView columns · a filter TradingView rejects is dropped and the screen retried</p>
       </div>
-    </details>
+      ${relaxBar}
+    </section>
 
-    ${relaxBar}
-
-    <div class="stx-basket">
-      <div class="stx-bh">
-        <b>Active Pool (${basket.length}/40 stocks)</b>
-        <div class="stx-pinadd">
-          <input type="text" id="stx-pin-in" placeholder="Pin ticker(s), e.g. SOFI, IONQ, PLTR" aria-label="Pin tickers manually">
-          <button type="button" class="rs-chip" id="stx-pin-btn">+ Pin</button>
-          <button type="button" class="rs-chip" id="stx-rescan" title="Re-evaluate all 21 strategies on this basket">↻ Scan 21 strategies</button>
-          <button type="button" class="rs-chip" id="stx-sync-wl" title="Save basket to your Watchlist for 15-minute live alerts">★ Sync to Watchlist</button>
-        </div>
+    <section class="stx2-step"><div class="stx2-sh"><span>2</span><b>Your pool</b><small>${basket.length} of 40 stocks · ★ pinned stocks stay</small></div>
+      <div class="stx2-tools">
+        <input type="text" id="stx-pin-in" placeholder="Add tickers: SOFI, IONQ" aria-label="Pin tickers">
+        <button type="button" class="rs-chip" id="stx-pin-btn">+ Add</button>
+        <button type="button" class="rs-chip" id="stx-rescan" title="Run the 21 strategies on this pool again">↻ Rescan</button>
+        <button type="button" class="rs-chip" id="stx-sync-wl" title="Save the pool to your watchlist (15-minute live scan)">★ To watchlist</button>
       </div>
-      <div class="stx-chips">${chipsHtml || '<span class="muted">Basket is empty — pick a preset above or pin tickers.</span>'}</div>
-    </div>
+      <div class="stx2-pool">${chipsHtml || '<span class="muted">Empty: pick a preset or add tickers.</span>'}</div>
+    </section>
 
     ${STX.err ? `<p class="note" style="color:var(--bad)">${esc(STX.err)}</p>` : ''}
     ${STX.msg ? `<p class="v2-note" style="color:var(--good)">${esc(STX.msg)}</p>` : ''}
 
-    <div class="stx-tabs-row">
-      <div class="sw-filt">
-        <button type="button" class="hs-tier-chip${STX.tab === 'live' ? ' on' : ''}" data-stxtab="live">Live Basket Scan</button>
-        <button type="button" class="hs-tier-chip${STX.tab === 'audit' ? ' on' : ''}" data-stxtab="audit">Non-S&amp;P Backtest Audit (2021–26)</button>
+    <section class="stx2-step"><div class="stx2-sh"><span>3</span><b>Results</b><small>21 swing strategies</small></div>
+      <div class="stx2-seg">
+        <button type="button" class="${STX.tab === 'live' ? 'on' : ''}" data-stxtab="live">Live signals</button>
+        <button type="button" class="${STX.tab === 'audit' ? 'on' : ''}" data-stxtab="audit">Backtest outside the S&amp;P 500</button>
       </div>
-      <div class="sw-filt">
-        <button type="button" class="hs-tier-chip${STX.tier === 'all' ? ' on' : ''}" data-stxt="all">All (${cntAll})</button>
-        <button type="button" class="hs-tier-chip${STX.tier === 'nonsp' ? ' on' : ''}" data-stxt="nonsp" title="Strategies with positive Sharpe (>0.60) on Non-S&amp;P NASDAQ/NYSE stocks after 15 bps/side">✓ Non-S&amp;P Winners (4)</button>
-        <button type="button" class="hs-tier-chip${STX.tier === 'edge' ? ' on' : ''}" data-stxt="edge">Edge (${cntEdge})</button>
-        <button type="button" class="hs-tier-chip${STX.tier === 'validated' ? ' on' : ''}" data-stxt="validated">Validated (${cntVal})</button>
-        <button type="button" class="hs-tier-chip${STX.tier === 'promising' ? ' on' : ''}" data-stxt="promising">Promising (${cntProm})</button>
+      <div class="stx2-tiers">
+        <button type="button" class="hs-tier-chip${STX.tier === 'all' ? ' on' : ''}" data-stxt="all">All ${cntAll}</button>
+        <button type="button" class="hs-tier-chip${STX.tier === 'nonsp' ? ' on' : ''}" data-stxt="nonsp" title="Sharpe above 0.6 on non-S&amp;P NASDAQ / NYSE stocks after 15 bp/side (the 2021–26 audit)">✓ Work outside S&amp;P 4</button>
+        <button type="button" class="hs-tier-chip${STX.tier === 'edge' ? ' on' : ''}" data-stxt="edge">Edge ${cntEdge}</button>
+        <button type="button" class="hs-tier-chip${STX.tier === 'validated' ? ' on' : ''}" data-stxt="validated">Validated ${cntVal}</button>
+        <button type="button" class="hs-tier-chip${STX.tier === 'promising' ? ' on' : ''}" data-stxt="promising">Promising ${cntProm}</button>
       </div>
-    </div>
-
-    ${resultsBody}
-    <p class="v2-note">Read-only research &amp; history, not investment advice. Non-S&amp;P mid/small-cap stocks carry wider bid-ask spreads (modeled at 10–15 bps/side) and higher single-stock gap risk than S&amp;P 500 mega-caps.</p>
+      ${STX.tab === 'live' && nBuyT != null ? `<div class="stx2-sum"><span class="b">🟢 <b>${nBuyT}</b> buy now</span><span class="n">⏳ <b>${nNearT}</b> one rule away</span><span>${(R.stocks || []).filter(x => !x.error).length} scanned</span></div>` : ''}
+      ${resultsBody}
+    </section>
+    <p class="v2-note">Research and history, not advice. Stocks outside the S&amp;P 500 have wider spreads (modelled at 10–15 bp/side) and bigger gaps.</p>
   `;
 
-  const det = el.querySelector('.stx-builder');
-  if (det) det.ontoggle = () => { STX.builderOpen = det.open; };
+  const edS = el.querySelector('.stx2-ed'), edB = el.querySelector('.stx2-edbody');
+  if (edS) edS.ontoggle = () => { STX.builderOpen = edS.open; if (edB) edB.hidden = !edS.open; };
 
   el.querySelectorAll('[data-stxp]').forEach(b => b.onclick = () => {
     const k = b.dataset.stxp, p = STX_PRESETS[k];

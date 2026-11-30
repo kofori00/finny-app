@@ -1260,6 +1260,35 @@
   /* Trading 212 order card in Ask Finny (6.165, owner only) */
   .sx-card{margin:12px 0 4px 38px;display:flex;flex-direction:column;gap:10px}
   .trg-c .trg-when{grid-column:1/-1;display:block;font-size:10.5px;font-weight:700;color:var(--accent);white-space:nowrap;text-align:left} .trg-c .trg-when.gone{color:var(--muted);font-weight:500}
+  .stx2-step{margin:0 0 14px;padding:14px;border-radius:20px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
+  .stx2-sh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:10px} .stx2-sh span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#08120c;font-weight:800;font-size:13px}
+  .stx2-sh b{font-size:16px} .stx2-sh small{color:var(--muted);font-size:11.5px;flex-basis:100%;margin-left:34px;margin-top:-4px}
+  .stx2-pres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} @media (min-width:700px){.stx2-pres{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .stx2-pre{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;text-align:left;padding:10px 11px;border-radius:14px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+  .stx2-pre .stx2-pi{grid-row:1/3;font-size:18px;align-self:center} .stx2-pre b{font-size:13px} .stx2-pre small{font-size:10.5px;color:var(--muted)}
+  .stx2-pre.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));box-shadow:0 0 0 1px var(--accent) inset}
+  .stx2-rcs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 0} .stx2-rc{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--glass-line);color:var(--muted)} .stx2-rc b{color:var(--ink)}
+  .stx2-run{display:flex;align-items:center;gap:10px;margin-top:10px} .stx2-run .primary{flex:1;padding:11px 14px;border-radius:14px;font-weight:700}
+  .stx2-ed summary{cursor:pointer;list-style:none;font-size:12.5px;font-weight:700;color:var(--accent);padding:8px 4px;white-space:nowrap} .stx2-ed summary::-webkit-details-marker{display:none} .stx2-ed summary::after{content:' ▾'} .stx2-ed[open] summary::after{content:' ▴'}
+  .stx2-edbody{margin-top:10px;padding-top:10px;border-top:1px dashed var(--glass-line)} .stx2-fine{font-size:10.5px;color:var(--muted);margin:6px 0 0}
+  .stx2-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px} .stx2-tools input{flex:1 1 140px;min-width:0;padding:8px 11px;border-radius:12px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:inherit}
+  .stx2-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+  .stx2-tile{position:relative;border-radius:14px;border:1px solid var(--glass-line);background:var(--surface)} .stx2-tile.pin{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+  .stx2-tile.buy{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--surface))}
+  .stx2-tm{display:grid;grid-template-columns:1fr auto;gap:1px 4px;width:100%;text-align:left;padding:8px 9px 7px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
+  .stx2-tm b{font-size:13.5px} .stx2-tm i{font-style:normal;font-size:11px;font-weight:700;padding-right:30px} .stx2-tm small{grid-column:1/-1;font-size:11px;color:var(--muted)}
+  .stx2-st{grid-column:1/-1;font-style:normal;font-size:10px;font-weight:700;color:var(--muted)} .stx2-st.buy{color:var(--good)} .stx2-st.near{color:#e0a64a}
+  .stx2-ta{position:absolute;top:4px;right:4px;display:flex;gap:1px} .stx2-ta button{border:0;background:none;color:var(--muted);font-size:13px;line-height:1;padding:3px 4px;cursor:pointer;border-radius:6px} .stx2-ta .stx2-pinb.on{color:var(--accent)}
+  .stx2-seg{display:flex;padding:3px;border-radius:14px;background:var(--surface);border:1px solid var(--glass-line);margin-bottom:8px} .stx2-seg button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:8px 6px;border-radius:11px;cursor:pointer}
+  .stx2-seg button.on{background:var(--accent);color:#08120c}
+  .stx2-tiers{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none} .stx2-tiers::-webkit-scrollbar{display:none} .stx2-tiers .hs-tier-chip{flex:0 0 auto;white-space:nowrap}
+  .stx2-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px} .stx2-sum span{font-size:12px;padding:6px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--glass-line);color:var(--muted)}
+  .stx2-sum .b{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)} .stx2-sum .n{color:#e0a64a;border-color:color-mix(in srgb,#e0a64a 45%,transparent)} .stx2-sum b{font-size:14px}
+  .stx2-h3{font-size:14px;font-weight:800;margin:4px 0 8px} .stx2-h3 small{font-weight:500;font-size:11px;color:var(--muted);margin-left:4px}
+  .stx2-bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+  .stx2-bc{padding:10px 11px;border-radius:14px;border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 7%,var(--surface))}
+  .stx2-bh{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;font:inherit;text-align:left} .stx2-bh b{font-size:16px} .stx2-bh span{color:var(--muted);font-size:12.5px} .stx2-bh i{margin-left:auto;font-style:normal;font-weight:700;font-size:12.5px}
+  .stx2-bm{font-size:10.5px;color:var(--muted);margin:2px 0 6px} .stx2-bs{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;padding:5px 0;border-top:1px solid var(--glass-line);font-size:12px} .stx2-bs small{flex-basis:100%;font-size:10.5px;color:var(--muted)}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
