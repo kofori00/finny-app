@@ -1752,7 +1752,12 @@
   .spf-dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:flex-start;margin-bottom:4px} .spf-dht{min-width:0;flex:1} .spf-dht>b{display:block;font:700 14.5px/1.25 var(--font-ui);color:var(--ink)} .spf-dht>span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)} .spf-dht>span b{color:var(--ink);font-weight:700} .spf-dht>span b.v2-up{color:var(--good)} .spf-dht>span b.v2-dn{color:var(--bad)}
   .spf-vtog{display:inline-flex;padding:2px;border-radius:999px;background:var(--glass-2);border:1px solid var(--glass-line);flex:none} .spf-vtog button{border:0;background:transparent;color:var(--muted);font:600 11px var(--font-ui);padding:4px 9px;border-radius:999px;cursor:pointer} .spf-vtog button.on{background:color-mix(in srgb,var(--accent) 22%,var(--surface));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .spf-hact{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .spf-rw{display:inline-flex;flex-wrap:wrap;padding:2px;border-radius:999px;background:var(--glass-2);border:1px solid var(--glass-line)} .spf-rw button{border:0;background:transparent;color:var(--muted);font:600 11px var(--font-ui);padding:4px 7.5px;border-radius:999px;cursor:pointer} .spf-rw button.on{background:color-mix(in srgb,var(--good) 22%,var(--surface));color:var(--ink)}
+  .spf-hctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:7px 0 8px}
+  .spf-hcrow{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+  .spf-hclbl{font:700 10.5px var(--font-ui);color:var(--muted);white-space:nowrap;min-width:52px}
+  .spf-rw{display:inline-flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:2px;border-radius:999px;background:var(--glass-2);border:1px solid var(--glass-line)} .spf-rw button{border:0;background:transparent;color:var(--muted);font:600 11px var(--font-ui);padding:4px 7.5px;border-radius:999px;cursor:pointer;white-space:nowrap} .spf-rw button.on{background:color-mix(in srgb,var(--good) 22%,var(--surface));color:var(--ink)}
+  .spf-hw button.on{background:color-mix(in srgb,var(--accent) 24%,var(--surface));color:var(--ink)}
+  .spf-tchip em{font-style:normal;color:var(--muted);font-size:10.5px}
   .spf-cust{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 8px;padding:6px 10px;border-radius:10px;background:var(--glass-2);border:1px solid var(--glass-line);font:600 11px var(--font-ui);color:var(--muted)} .spf-cust input[type="date"]{padding:3px 7px;border-radius:7px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:600 11.5px var(--font-ui)}
   .spf-scan-fold{margin-top:10px}
   .spf-hstrats{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px} .spf-sp{border:1px solid var(--glass-line);background:var(--glass-2);color:var(--ink-2);border-radius:999px;padding:3px 9px;font:500 11px var(--font-ui);cursor:pointer;display:inline-flex;align-items:center;gap:5px} .spf-sp b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums} .spf-sp.on{background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-line));color:var(--ink)}
@@ -11409,15 +11414,18 @@ const lcSafe = () => { try { lcPaint(); } catch (e) { console.warn('live check',
 const v1odShowA = odShowA; odShowA = function (A) { v1odShowA(A); OD.lastA = A; if (LC.days) lcSafe(); else lcLoad().catch(e => console.warn('live check', e)); };
 
 // ---------------- who bought this stock, and how did it go (2026-11-15) ----------------
-// User: "for each stock, how the different strategies buying them performed ... then aggregate ... and the prior probability that it is up
-// after 1 week". Part 1 (here): validated strategy executed trades synced to the selected Stock Check timeframe (1W / 1M / 3M / 6M / 1Y / All
-// or custom From-To dates), plus every library strategy that signalled the stock in the nightly run's last 21 trading days.
-const SPF = {cache: {}, all: false, mode: 'valid', win: 20, strat: 'all', custom: false, from: '', to: '', regNames: null, regTrades: {}, fullTrades: {}};
+// Validated strategy executed trades synced to the selected Stock Check timeframe (1W / 1M / 3M / 6M / 1Y / All or custom From-To dates),
+// with selectable post-buy horizon (Own exit / 1d / 3d / 5d / 10d / 20d / 60d), plus the 21-trading-day nightly library scan (1d..20d after buy).
+const SPF = {cache: {}, all: false, mode: 'valid', win: 20, hor: 'exit', libHor: 5, strat: 'all', custom: false, from: '', to: '', regNames: null, regTrades: {}, fullTrades: {}, bars: {}};
 async function spfRegMeta() {
   if (SPF.regNames) return SPF.regNames;
   try {
-    const r = await sb('swing_registry?select=key,name,tier&status=eq.validated');
-    SPF.regNames = Object.fromEntries((r || []).map(x => [x.key, {name: String(x.name || x.key).replace(/\s*\(.*$/, ''), tier: x.tier}]));
+    const r = await sb('swing_registry?select=key,name,tier,spec&status=eq.validated');
+    SPF.regNames = Object.fromEntries((r || []).map(x => [x.key, {
+      name: String(x.name || x.key).replace(/\s*\(.*$/, ''),
+      tier: x.tier,
+      side: x.spec?.side === 'short' ? -1 : 1
+    }]));
   } catch (e) { SPF.regNames = {}; }
   return SPF.regNames;
 }
@@ -11428,6 +11436,59 @@ async function spfRegTrades(S) {
     SPF.regTrades[S] = {at: Date.now(), rows: rows || []};
   } catch (e) { SPF.regTrades[S] = {at: Date.now(), rows: []}; }
   return SPF.regTrades[S].rows;
+}
+async function spfBars(S, key0) {
+  const c = SPF.bars[S];
+  if (c && c.days && Date.now() - c.at < 10 * 6e4) return c;
+  if (c?.p) return c.p;
+  const entry = SPF.bars[S] = {at: Date.now(), days: null, close: null, idx: null, loading: true, p: null};
+  entry.p = (async () => {
+    try {
+      const k = key0 || (typeof SS !== 'undefined' && SS[S]?.v?.strategies?.find(x => !x.error)?.key) || 'R18L26';
+      const j = typeof rpFetch === 'function'
+        ? await rpFetch(S, k, 1300)
+        : await (async () => {
+            const token = await getToken();
+            const r = await fetch(`${SB_URL}/functions/v1/stock-signals`, {method: 'POST', headers: {Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({op: 'replay', symbol: S, key: k, days: 1300})});
+            return r.json();
+          })();
+      if (j?.ok && Array.isArray(j.days) && Array.isArray(j.close)) {
+        entry.days = j.days;
+        entry.close = j.close;
+        entry.idx = Object.fromEntries(j.days.map((d, i) => [d, i]));
+      }
+    } catch (e) {}
+    entry.loading = false; entry.at = Date.now(); entry.p = null;
+    return entry;
+  })();
+  return entry.p;
+}
+function spfBizDays(d0, d1) {
+  if (!d0 || !d1 || d1 <= d0) return 0;
+  let n = 0; const cur = new Date(d0 + 'T12:00:00Z'), end = new Date(d1 + 'T12:00:00Z');
+  while (cur < end && n < 500) { cur.setUTCDate(cur.getUTCDate() + 1); const w = cur.getUTCDay(); if (w !== 0 && w !== 6) n++; }
+  return n;
+}
+function spfHeldDays(d0, d1, bars) {
+  if (!d0 || !d1) return null;
+  if (bars?.idx && bars.idx[d0] != null && bars.idx[d1] != null) return Math.max(0, bars.idx[d1] - bars.idx[d0]);
+  return spfBizDays(d0, d1);
+}
+function spfFwdRet(bars, entryDay, hDays, sideSign = 1) {
+  if (!bars?.days?.length || !bars.idx) return {status: 'no_bars'};
+  if (entryDay < bars.days[0]) return {status: 'pre_bars'};
+  let i0 = bars.idx[entryDay];
+  if (i0 == null) { i0 = bars.days.findIndex(d => d >= entryDay); if (i0 < 0) return {status: 'no_bars'}; }
+  const c0 = bars.close[i0];
+  if (!(c0 > 0)) return {status: 'no_bars'};
+  const i1 = i0 + hDays, n = bars.close.length;
+  if (i1 >= n) {
+    const cl = bars.close[n - 1];
+    return {status: 'pending', elapsed: Math.max(0, n - 1 - i0), curRet: cl > 0 ? sideSign * (cl / c0 - 1) : null};
+  }
+  const c1 = bars.close[i1];
+  if (!(c1 > 0)) return {status: 'no_bars'};
+  return {status: 'ok', ret: sideSign * (c1 / c0 - 1), exitDay: bars.days[i1], days: hDays};
 }
 async function spfFullTrades(S, regKeys) {
   const c = SPF.fullTrades[S];
@@ -11475,30 +11536,36 @@ function spfMergeTrades(a, b) {
   }
   return [...map.values()].sort((x, y) => y.entry.localeCompare(x.entry));
 }
-function spfSummary(A, S) {
+function spfSummary(A, S, bars, libHor = 5) {
   const days = [...new Set(A.map(x => x.first))].sort().reverse(), w = Math.min(SPF.win, days.length), cut = days[w - 1] || '';
   const X = A.filter(x => x.first >= cut), sg = x => x.side === 'short' ? -1 : 1, fam = (typeof SSF_MAP !== 'undefined' && SSF_MAP?.v) || null;
   const famOf = {}; if (fam) for (const [f, ids] of Object.entries(fam)) for (const id of ids) famOf[id] = f;
   const pc = v => v == null ? '–' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%', cl = v => v == null ? '' : v >= 0 ? 'v2-up' : 'v2-dn';
   const avg = a => a.length ? a.reduce((p, q) => p + q, 0) / a.length : null;
-  const D = {}; for (const x of X) if (x.r5 != null && x.side !== 'short') D[x.first] = x.r5;
-  const d5 = Object.values(D), up = d5.filter(v => v > 0).length, since = avg(X.filter(x => x.r_now != null).map(x => sg(x) * x.r_now));
+  const D = {};
+  for (const x of X) {
+    if (x.side === 'short' || D[x.first] !== undefined) continue;
+    const fw = spfFwdRet(bars, x.first, libHor, 1);
+    if (fw.status === 'ok') D[x.first] = fw.ret;
+    else if (libHor === 5 && x.r5 != null) D[x.first] = x.r5;
+  }
+  const dH = Object.values(D), up = dH.filter(v => v > 0).length, since = avg(X.filter(x => x.r_now != null).map(x => sg(x) * x.r_now));
   const nE = X.filter(x => x.class === 'proven').length, nP = X.filter(x => x.class === 'promising').length, nN = X.length - nE - nP;
   const ver = [[nE, 'edge'], [nP, 'promising'], [nN, 'no edge']].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(' · ');
   const fams = {}; for (const x of X) (fams[famOf[x.id] || 'Other'] ||= []).push(x);
   const FR = Object.entries(fams).sort((a, b) => b[1].length - a[1].length), mx = Math.max(1, ...FR.map(([, L]) => L.length));
-  const bars = fam ? FR.map(([f, L]) => { const v = avg(L.filter(x => x.r_now != null).map(x => sg(x) * x.r_now));
+  const barsHtml = fam ? FR.map(([f, L]) => { const v = avg(L.filter(x => x.r_now != null).map(x => sg(x) * x.r_now));
     return `<div class="spf-fb"><span class="spf-fbn">${esc(f)}</span><span class="spf-fbb"><i style="width:${(L.length / mx * 100).toFixed(0)}%"></i></span><span class="spf-fbc">${L.length}</span><span class="spf-fbv ${cl(v)}">${pc(v)}</span></div>`; }).join('') : '';
-  const tip = `${S}'s own move after the buys. 5 days later: per buy day (strategies buying the same day share one move). Since: to the latest close, per strategy. Short strategies reversed. Past, not a forecast.`;
+  const tip = `${S}'s own move after the buys. ${libHor}d later: per buy day (strategies buying the same day share one move). Since: to the latest close, per strategy. Short strategies reversed. Past, not a forecast.`;
   return `<div class="spf-sum"><div class="spf-sum-h"><b>${X.length} library strateg${X.length === 1 ? 'y' : 'ies'} signalled ${esc(S)}</b>
       <span class="spf-sum-w">${(() => {
         const W = [5, 10, 20].filter((n, i, A) => i === 0 || A[i - 1] < days.length);
         return W.length > 1 ? W.map(n => `<button type="button" class="spf-wc${w === Math.min(n, days.length) && (SPF.win === n || (SPF.win > n && n >= days.length)) ? ' on' : ''}" data-spfw="${n}">${n}d</button>`).join('')
           : `<small class="spf-sum-only">only ${days.length} trading day${days.length === 1 ? '' : 's'} of data</small>`; })()}</span></div>
     <div class="spf-kp"><div><b>${X.length}</b><small>${esc(ver)}</small></div>
-      <div><b class="${cl(avg(d5))}">${pc(avg(d5))}</b><small>5 days later, all strategies · ${d5.length ? `${up}/${d5.length} days up` : 'too recent'}</small></div>
+      <div><b class="${cl(avg(dH))}">${pc(avg(dH))}</b><small>${libHor} day${libHor === 1 ? '' : 's'} later, all strategies · ${dH.length ? `${up}/${dH.length} days up` : `<${libHor}d elapsed`}</small></div>
       <div><b class="${cl(since)}">${pc(since)}</b><small>since the buy</small></div></div>
-    ${bars ? `<div class="spf-fbs"><div class="spf-fbh"><span>by family</span><span>since</span></div>${bars}</div>` : ''}
+    ${barsHtml ? `<div class="spf-fbs"><div class="spf-fbh"><span>by family</span><span>since</span></div>${barsHtml}</div>` : ''}
     <p class="spf-sum-n" title="${esc(tip)}">ⓘ last ${w} trading day${w === 1 ? '' : 's'} nightly scan · past moves, not a forecast</p></div>`;
 }
 async function spfFetch(S) {
@@ -11528,7 +11595,7 @@ function spfCalTile(t) {
   if (!C) return `<div class="spf-cal pending"><b>Chance it is higher a week from now</b><span>being calibrated on 2021+ history: every S&amp;P 500 stock-day, which strategies bought, and whether the stock was up 5 trading days later</span></div>`;
   const kb = spfVB(t.valid), ab = spfAB(t.all), g = C.grid?.[`${kb}|${ab}`], use = g && g.n >= 300 ? g : C.by_valid?.[kb], why = g && g.n >= 300 ? `${t.valid} validated + ${t.all} library strategies buying` : `${t.valid} validated strategies buying`;
   if (!use?.n) return '';
-  const cmp = C.cmp || {}, ms = Object.keys(cmp).filter(k => k !== 'M0'), best = ms.sort((a, b) => cmp[a].brier - cmp[b].brier)[0], beats = !!(best && cmp.M0 && 1 - cmp.M0.brier + cmp.M0.brier && 1 - cmp[best].brier / cmp.M0.brier >= 0.002 && (cmp[best].auc ?? 0) >= 0.52);
+  const cmp = C.cmp || {}, ms = Object.keys(cmp).filter(k => k !== 'M0'), best = ms.sort((a, b) => cmp[a].brier - cmp[b].brier)[0], beats = !!(best && cmp.M0 && 1 - cmp[best].brier / cmp.M0.brier >= 0.002 && (cmp[best].auc ?? 0) >= 0.52);
   const mp = beats && (best === 'M3' || best === 'M4') ? spfModelP(C.fin, t) : null, pm = mp ? (best === 'M4' ? [mp.p, mp.lo, mp.hi] : [mp.raw, mp.rlo, mp.rhi]) : null, shown = pm ? pm[0] : beats ? use.up : C.base.up;
   const tbl = cmp.M0 ? `<p class="v2-note">Methods compared out of sample (each year predicted from earlier years only, 5-day gap): ${['M0', 'M1', 'M2', 'M3', 'M4'].filter(k => cmp[k]).map(k => `${SPF_MN[k]}: Brier ${cmp[k].brier.toFixed(5)}, AUC ${cmp[k].auc ?? '–'}, calibration error ${(cmp[k].ece * 100).toFixed(2)} pts`).join('; ')}. Lower Brier is better; AUC 0.5 = no ranking skill. ${beats ? `${SPF_MN[best]} did best and is shown.` : 'No method beat the plain base rate by a real margin: how many strategies buy a stock did not predict its next week in 2022-26 (AUC below 0.5 means, if anything, slightly the other way). The number shown is the historical rate of similar days, close to normal.'}</p>` : '';
   const d = (shown - C.base.up) * 100, w = x => Math.max(2, Math.min(98, x * 100));
@@ -11559,7 +11626,16 @@ async function spfRender(card, S) {
   spfCalLoad();
   let box = card.querySelector('.spf'); if (!box) { (card.querySelector('.ssf-info') || card.lastElementChild || card).insertAdjacentHTML('afterend', '<div class="spf"></div>'); box = card.querySelector('.spf'); }
   if (!box) return; box.innerHTML = '<p class="note">Loading who bought it…</p>';
-  let v, rec, rtr, rnm; try { [v, , rec, rtr, rnm] = await Promise.all([spfFetch(S), spfCalLoad(), spfRecords(S), spfRegTrades(S), spfRegMeta()]); } catch (e) { box.innerHTML = `<p class="note">Could not load the strategies that bought ${esc(S)}: ${esc(e.message)}</p>`; return; }
+  const initKey = (typeof SS !== 'undefined' && SS[S]?.v?.strategies?.find(x => !x.error)?.key) || null;
+  let v, rec, rtr, rnm, bars;
+  try {
+    [v, , rec, rtr, rnm, bars] = await Promise.all([
+      spfFetch(S), spfCalLoad(), spfRecords(S), spfRegTrades(S), spfRegMeta(),
+      initKey ? spfBars(S, initKey) : Promise.resolve(null)
+    ]);
+    if (!bars?.days && Object.keys(rnm || {}).length) bars = await spfBars(S, Object.keys(rnm)[0]);
+  } catch (e) { box.innerHTML = `<p class="note">Could not load the strategies that bought ${esc(S)}: ${esc(e.message)}</p>`; return; }
+
   const regKeys = Object.keys(rnm || {});
   const COST_RT = 0.001;   // 0.05% per side = 0.10% round-trip, matching swing.py COST and swing_reg_closed
   const getCardRng = () => card.querySelector('.ss-range-bar .ss-range-btn.on')?.dataset.rng || window.SS_RNG || '1Y';
@@ -11571,6 +11647,8 @@ async function spfRender(card, S) {
   card._spfOnRange = () => { SPF.custom = false; SPF.selBin = null; if (card.dataset.sym === S) draw(); };
 
   const draw = () => {
+    bars = SPF.bars[S] || bars;
+    const libHor = SPF.libHor || 5;
     const SB = spfStockBayes(v.strategies || [], rec || {});
     const VS = new Set(v.valid_ids || []), A = (v.strategies || []).map(x => ({...x, ok: v.valid_ids ? VS.has(x.id) : spfValidOld(x)})), V = A.filter(x => x.ok), SC = A.filter(x => { const b = SB.by[x.id]; return b && b.n >= 5 && b.w / b.n > b.p && b.lo > 0.5; }), L = SPF.mode === 'all' ? A : SPF.mode === 'valid' ? V : SC;
     const pc = x => x == null ? '–' : `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%`, cls = x => x == null ? '' : x >= 0 ? 'v2-up' : 'v2-dn';
@@ -11585,16 +11663,21 @@ async function spfRender(card, S) {
     const Lw = SPF.mode === 'all' ? L.filter(x => x.first >= wCut) : L;
     const DY = {};
     for (const x of Lw) {
-      const dd = DY[x.first] ||= {d: x.first, n: 0, v: 0, r5: null, rn: null, strats: []};
+      const dd = DY[x.first] ||= {d: x.first, n: 0, v: 0, rH: null, rn: null, strats: []};
       dd.n++; if (x.ok) dd.v++; dd.strats.push(String(x.name || x.id).replace(/\s*\[.*$/, '').slice(0, 32));
-      if (x.side !== 'short') { if (x.r5 != null) dd.r5 = x.r5; if (x.r_now != null) dd.rn = x.r_now; }
-      else { if (dd.r5 == null && x.r5 != null) dd.r5 = -x.r5; if (dd.rn == null && x.r_now != null) dd.rn = -x.r_now; }
+      const sg = x.side === 'short' ? -1 : 1;
+      if (dd.rH == null) {
+        const fw = spfFwdRet(bars, x.first, libHor, sg);
+        if (fw.status === 'ok') dd.rH = fw.ret;
+        else if (libHor === 5 && x.r5 != null) dd.rH = sg * x.r5;
+      }
+      if (dd.rn == null && x.r_now != null) dd.rn = sg * x.r_now;
     }
     const byDay = {}; for (const x of Lw) (byDay[x.first] ||= []).push(x);
     const rank = x => (x.ok ? 1 : 0) * 10 + (x.wr ?? 0);
-    const rowsF = () => Object.keys(byDay).sort().reverse().map(d => { const X = byDay[d].sort((a, b) => rank(b) - rank(a)), D0 = DY[d] || {}, r = D0.r5 ?? D0.rn;
+    const rowsF = () => Object.keys(byDay).sort().reverse().map(d => { const X = byDay[d].sort((a, b) => rank(b) - rank(a)), D0 = DY[d] || {}, r = D0.rH ?? D0.rn;
       return `<div class="spf-g"><div class="spf-gh"><b>${esc(dmo(d))}</b><span>${X.length} strateg${X.length === 1 ? 'y' : 'ies'} bought${D0.v ? ` (${D0.v} validated)` : ''}</span>
-          <span class="spf-gv ${cls(r)}">${r == null ? '' : `${S} ${pc(r)} ${D0.r5 != null ? 'in the next 5 days' : 'so far'}`}</span></div>
+          <span class="spf-gv ${cls(r)}">${r == null ? '' : `${S} ${pc(r)} ${D0.rH != null ? `in ${libHor}d` : `so far (<${libHor}d)`}`}</span></div>
         ${X.slice(0, 5).map(x => `<div class="spf-r spf-r2"><span class="spf-n"><b>${esc(String(x.name).replace(/\s*\[.*$/, '').slice(0, 46))}</b><small>${esc(x.id)}${x.side === 'short' ? ' · short' : ''}</small></span>${vtag(x)}${own(x)}</div>`).join('')}
         ${X.length > 5 ? `<p class="spf-more">+ ${X.length - 5} more on ${esc(dmo(d))}</p>` : ''}</div>`; }).join('');
 
@@ -11610,7 +11693,7 @@ async function spfRender(card, S) {
     const cardRng = getCardRng();
     if (!(rtr || []).length || cardRng === 'All' || (SPF.custom && SPF.from && minRegDate && SPF.from < minRegDate)) ensureFull();
 
-    const refStr = v.as_of || (typeof SS !== 'undefined' && SS[S]?.v?.as_of) || (pool[0] && (pool[0].exit || pool[0].entry)) || new Date().toISOString().slice(0, 10);
+    const refStr = v.as_of || (typeof SS !== 'undefined' && SS[S]?.v?.as_of) || (bars?.days?.length && bars.days[bars.days.length - 1]) || (pool[0] && (pool[0].exit || pool[0].entry)) || new Date().toISOString().slice(0, 10);
     const refMs = Date.parse(refStr + 'T12:00:00Z');
     const RW_DAYS = {'1W': 7, '1M': 31, '3M': 92, '6M': 183, '1Y': 365};
     let fromDate, toDate = refStr, shortLbl, rngSpan;
@@ -11629,47 +11712,90 @@ async function spfRender(card, S) {
       rngSpan = (cardRng === '1W' || cardRng === '1M') ? `${cardRng} · ${dmo(fromDate)} – ${dmo(toDate)}` : `${cardRng} · ${monYr(fromDate)} – ${monYr(toDate)}`;
     }
 
-    const inRange = closedPool.filter(t => t.entry >= fromDate && t.entry <= toDate);
-    const openInRange = openPool.filter(t => t.entry >= fromDate && t.entry <= toDate);
+    const isExitMode = SPF.hor === 'exit';
+    const horDays = isExitMode ? null : +SPF.hor;
+    let evalRows = [], pendingCnt = 0, preBarsCnt = 0;
+
+    if (isExitMode) {
+      evalRows = closedPool.filter(t => t.entry >= fromDate && t.entry <= toDate).map(t => ({
+        key: t.key,
+        entry: t.entry,
+        exit: t.exit,
+        ret: +t.ret - COST_RT,
+        held: spfHeldDays(t.entry, t.exit, bars),
+        sname: rnm?.[t.key]?.name || t.key
+      }));
+      pendingCnt = openPool.filter(t => t.entry >= fromDate && t.entry <= toDate).length;
+    } else {
+      const cand = pool.filter(t => t.entry >= fromDate && t.entry <= toDate);
+      for (const t of cand) {
+        const sideSign = rnm?.[t.key]?.side || 1;
+        const fw = spfFwdRet(bars, t.entry, horDays, sideSign);
+        if (fw.status === 'ok') {
+          evalRows.push({
+            key: t.key,
+            entry: t.entry,
+            exit: fw.exitDay,
+            ret: fw.ret - COST_RT,
+            held: horDays,
+            sname: rnm?.[t.key]?.name || t.key
+          });
+        } else if (fw.status === 'pending') pendingCnt++;
+        else if (fw.status === 'pre_bars') preBarsCnt++;
+      }
+    }
+
     const useRegLedger = SPF.mode === 'valid' && (pool.length > 0 || !!fullEntry?.loading || regKeys.length > 0);
     let dayBlock = '';
 
     if (useRegLedger) {
       const byStrat = {};
-      for (const t of inRange) (byStrat[t.key] ||= []).push(t);
+      for (const t of evalRows) (byStrat[t.key] ||= []).push(t);
       const stratList = Object.entries(byStrat).sort((a, b) => b[1].length - a[1].length);
       if (SPF.strat !== 'all' && !byStrat[SPF.strat]) SPF.strat = 'all';
-      const activeTrades = (SPF.strat === 'all' ? inRange : (byStrat[SPF.strat] || [])).map(t => ({
-        ...t, ret: +t.ret - COST_RT, sname: (rnm?.[t.key]?.name || t.key)
-      }));
+      const activeTrades = SPF.strat === 'all' ? evalRows : (byStrat[SPF.strat] || []);
       const HB = BR.map(() => ({d: 0, items: []}));
       for (const t of activeTrades) { const b = BE.filter(e => t.ret >= e).length; HB[b].d++; HB[b].items.push(t); }
       const hmax = Math.max(1, ...HB.map(b => b.d)), yMax = Math.max(2, hmax % 2 === 0 ? hmax + 2 : hmax + 1), yMid = yMax / 2;
       const nWon = activeTrades.filter(t => t.ret > 0).length;
       const avgT = activeTrades.length ? activeTrades.reduce((a, t) => a + t.ret, 0) / activeTrades.length : null;
+      const heldArr = activeTrades.map(t => t.held).filter(h => h != null && isFinite(h));
+      const avgHeld = heldArr.length ? heldArr.reduce((a, b) => a + b, 0) / heldArr.length : null;
+      const minHeld = heldArr.length ? Math.min(...heldArr) : null, maxHeld = heldArr.length ? Math.max(...heldArr) : null;
+      const heldSummary = isExitMode
+        ? (avgHeld != null ? (minHeld === maxHeld ? `${minHeld}d held` : `avg ${avgHeld.toFixed(1)}d held (${minHeld}–${maxHeld}d)`) : 'strategy exit')
+        : `${horDays} trading day${horDays === 1 ? '' : 's'} after buy`;
+      const horShort = isExitMode ? (avgHeld != null ? `own exit · avg ${avgHeld.toFixed(1)}d` : 'own exit') : `+${horDays}d after buy`;
       const tmx = Math.max(0.01, ...activeTrades.map(t => Math.abs(t.ret)));
-      const selKey = `${S}|reg|${fromDate}|${toDate}|${SPF.strat}`, selIdx = SPF.selKey === selKey && SPF.selBin != null && HB[SPF.selBin]?.d ? SPF.selBin : null;
+      const selKey = `${S}|reg|${fromDate}|${toDate}|${SPF.hor}|${SPF.strat}`, selIdx = SPF.selKey === selKey && SPF.selBin != null && HB[SPF.selBin]?.d ? SPF.selBin : null;
       const selB = selIdx != null ? HB[selIdx] : null;
       const stratPills = stratList.length ? `<div class="spf-hstrats">
-          <button type="button" class="spf-sp${SPF.strat === 'all' ? ' on' : ''}" data-spfs="all">All validated <b>${inRange.length}</b></button>
+          <button type="button" class="spf-sp${SPF.strat === 'all' ? ' on' : ''}" data-spfs="all">All validated <b>${evalRows.length}</b></button>
           ${stratList.map(([k, arr]) => {
-            const nm = rnm?.[k]?.name || k, w = Math.round(arr.filter(x => (+x.ret - COST_RT) > 0).length / arr.length * 100);
-            return `<button type="button" class="spf-sp${SPF.strat === k ? ' on' : ''}" data-spfs="${esc(k)}" title="${esc(nm)} (${esc(k)}): ${arr.length} trade${arr.length === 1 ? '' : 's'} on ${esc(S)} in ${rngSpan}, ${w}% won">${esc(nm)} <b>${arr.length}</b></button>`;
+            const nm = rnm?.[k]?.name || k, w = Math.round(arr.filter(x => x.ret > 0).length / arr.length * 100);
+            return `<button type="button" class="spf-sp${SPF.strat === k ? ' on' : ''}" data-spfs="${esc(k)}" title="${esc(nm)} (${esc(k)}): ${arr.length} trade${arr.length === 1 ? '' : 's'} on ${esc(S)} in ${rngSpan} (${horShort}), ${w}% won">${esc(nm)} <b>${arr.length}</b></button>`;
           }).join('')}
         </div>` : '';
       const rwBtns = `<div class="spf-rw" role="group" aria-label="Selected date range">${['1W', '1M', '3M', '6M', '1Y', 'All'].map(lbl => `<button type="button" class="${!SPF.custom && shortLbl === lbl ? 'on' : ''}" data-spfrw="${lbl}">${lbl}</button>`).join('')}<button type="button" class="${SPF.custom ? 'on' : ''}" data-spfrw="Custom" title="Pick custom From and To dates">Dates</button></div>`;
+      const horBtns = `<div class="spf-rw spf-hw" role="group" aria-label="Days after buy">${[['exit', 'Own exit', 'Each strategy\'s own tested exit rule (stop, target, rule exit or time hold)'], [1, '1d', '1 trading day after buy'], [3, '3d', '3 trading days after buy'], [5, '5d', '5 trading days (1 week) after buy'], [10, '10d', '10 trading days (2 weeks) after buy'], [20, '20d', '20 trading days (~1 month) after buy'], [60, '60d', '60 trading days (~3 months) after buy']].map(([v0, lbl, tip]) => `<button type="button" class="${String(SPF.hor) === String(v0) ? 'on' : ''}" data-spfh="${v0}" title="${esc(tip)}">${lbl}</button>`).join('')}</div>`;
       const custBar = SPF.custom ? `<div class="spf-cust"><span>From</span><input type="date" data-spfd="from" value="${esc(fromDate)}" max="${esc(refStr)}" aria-label="Start date"><span>to</span><input type="date" data-spfd="to" value="${esc(toDate)}" max="${esc(refStr)}" aria-label="End date"></div>` : '';
-      const openNote = openInRange.length ? ` · ${openInRange.length} open now` : '';
+      const pendNote = pendingCnt ? (isExitMode ? ` · ${pendingCnt} open now` : ` · ${pendingCnt} recent <${horDays}d old`) : '';
+      const preNote = (!isExitMode && preBarsCnt && bars?.days?.[0]) ? ` · ${horDays}d bars cover since ${monYr(bars.days[0])}` : '';
+
       const detHtml = selB ? (() => {
         const grpS = {}; for (const t of selB.items) grpS[t.sname] = (grpS[t.sname] || 0) + 1;
         const headS = Object.entries(grpS).map(([nm, c]) => `${esc(nm)} (${c})`).join(', ');
-        const chips = selB.items.slice(0, 12).map(t => `<span class="spf-tchip"><b>${esc(t.sname)}</b> · ${esc(dmoYr(t.entry))} → ${esc(dmoYr(t.exit))} <i class="${cls(t.ret)}">${pc(t.ret)}</i></span>`).join('');
+        const chips = selB.items.slice(0, 12).map(t => `<span class="spf-tchip"><b>${esc(t.sname)}</b> · ${esc(dmoYr(t.entry))} → ${esc(dmoYr(t.exit))}${t.held != null ? ` <em>(${t.held}d)</em>` : ''} <i class="${cls(t.ret)}">${pc(t.ret)}</i></span>`).join('');
         const extra = selB.items.length > 12 ? `<span class="spf-tmore">+${selB.items.length - 12} more</span>` : '';
-        return `<div class="spf-hdet-h"><b class="${selIdx >= 4 ? 'v2-up' : 'v2-dn'}">${BR[selIdx]}</b> · <b>${selB.d}</b> trade${selB.d === 1 ? '' : 's'} — ${headS}</div><div class="spf-tchips">${chips}${extra}</div>`;
-      })() : (activeTrades.length ? `Tap any bar to see exact strategies, entry → exit dates &amp; net returns` : (fullEntry?.loading ? `Loading validated trade history for ${esc(S)}…` : `No completed validated trades on ${esc(S)} in ${esc(rngSpan)}${openNote} (select a wider timeframe above, e.g. 6M, 1Y or All).`));
+        return `<div class="spf-hdet-h"><b class="${selIdx >= 4 ? 'v2-up' : 'v2-dn'}">${BR[selIdx]}</b> · <b>${selB.d}</b> ${isExitMode ? 'trade' : 'buy'}${selB.d === 1 ? '' : 's'} — ${headS}</div><div class="spf-tchips">${chips}${extra}</div>`;
+      })() : (activeTrades.length ? `Tap any bar to see exact strategies, entry → exit dates (${isExitMode ? 'days held' : `${horDays}d horizon`}) &amp; net returns` : (fullEntry?.loading ? `Loading validated trade history for ${esc(S)}…` : `No completed ${isExitMode ? 'validated trades' : `${horDays}d post-buy windows`} on ${esc(S)} in ${esc(rngSpan)}${esc(pendNote)} (select a wider range like 6M, 1Y or All).`));
+
+      const xTitle = isExitMode
+        ? `Realized return on ${esc(S)} at strategy exit (${esc(heldSummary)}, after 0.10% costs)`
+        : `${esc(S)} return ${horDays} trading day${horDays === 1 ? '' : 's'} after validated buy close (after 0.10% costs)`;
 
       const hist = `<div class="spf-hwrap">
-          <div class="spf-htop"><span class="spf-hyu">↑ Trades (${esc(rngSpan)})</span><span class="spf-hdir"><i class="dn">← Loss</i><i class="up">Gain →</i></span></div>
+          <div class="spf-htop"><span class="spf-hyu">↑ ${isExitMode ? 'Trades' : 'Buys'} (${esc(rngSpan)} · ${esc(horShort)})</span><span class="spf-hdir"><i class="dn">← Loss</i><i class="up">Gain →</i></span></div>
           <div class="spf-hgrid">
             <div class="spf-hy"><span>${yMax}</span><span>${yMid}</span><span>0</span></div>
             <div class="spf-hplot">
@@ -11677,7 +11803,7 @@ async function spfRender(card, S) {
               <div class="spf-hbars">${HB.map((b, i) => {
                 const pct = b.d ? (b.d / yMax * 100) : 0;
                 const sNames = [...new Set(b.items.map(t => t.sname))].join(', ');
-                const tip = `${BR[i]}: ${b.d} trade${b.d === 1 ? '' : 's'}${sNames ? ' (' + sNames + ')' : ''}`;
+                const tip = `${BR[i]} (${horShort}): ${b.d} ${isExitMode ? 'trade' : 'buy'}${b.d === 1 ? '' : 's'}${sNames ? ' (' + sNames + ')' : ''}`;
                 return `<button type="button" class="spf-hbar ${i >= 4 ? 'up' : 'dn'}${b.d ? ' has' : ''}${selIdx === i ? ' is-on' : ''}" data-hbin="${i}" data-hkey="${esc(selKey)}" ${b.d ? '' : 'disabled'} title="${esc(tip)}">
                   <span class="spf-htrk"></span>
                   ${b.d ? `<i class="spf-hfill" style="height:${pct.toFixed(1)}%"></i><b class="spf-hcnt" style="bottom:calc(${pct.toFixed(1)}% + 4px)">${b.d}</b>` : ''}
@@ -11686,38 +11812,43 @@ async function spfRender(card, S) {
             </div>
           </div>
           <div class="spf-hx">${XT.map(([lbl, left]) => `<span class="${lbl === '0%' ? 'zero' : ''}" style="left:${left}%">${lbl}</span>`).join(' ')}</div>
-          <div class="spf-hxlbl">Realized strategy trade return on ${esc(S)} (entry → exit, after 0.10% costs)</div>
+          <div class="spf-hxlbl">${xTitle}</div>
           <div class="spf-hdet${selB ? ' on' : ''}">${detHtml}</div>
         </div>`;
       const chron = activeTrades.slice().reverse();
       dayBlock = `<div class="sw-hero spf-hero">
-        <div class="spf-dh"><div class="spf-dht"><b>${esc(S)} · Validated strategy trades (${esc(shortLbl)})</b><span>${activeTrades.length ? `<b>${nWon} of ${activeTrades.length}</b> trade${activeTrades.length === 1 ? '' : 's'} won (${Math.round(nWon / activeTrades.length * 100)}%)${avgT != null ? ` · avg <b class="${cls(avgT)}">${pc(avgT)}</b>` : ''}${esc(openNote)}` : `0 completed trades in ${esc(rngSpan)}${esc(openNote)}`}</span></div>
-          <div class="spf-hact">${rwBtns}<div class="spf-vtog"><button type="button" class="${!SPF.byDay ? 'on' : ''}" data-spfv="hist">Histogram</button><button type="button" class="${SPF.byDay ? 'on' : ''}" data-spfv="day">By date</button></div></div></div>
+        <div class="spf-dh"><div class="spf-dht"><b>${esc(S)} · Validated ${isExitMode ? `strategy trades (${esc(shortLbl)} · own exit)` : `buys ${horDays}d after entry (${esc(shortLbl)})`}</b><span>${activeTrades.length ? `<b>${nWon} of ${activeTrades.length}</b> ${isExitMode ? 'won' : `up after ${horDays}d`} (${Math.round(nWon / activeTrades.length * 100)}%)${avgT != null ? ` · avg <b class="${cls(avgT)}">${pc(avgT)}</b>` : ''} · ${esc(heldSummary)}${esc(pendNote)}${esc(preNote)}` : `0 completed in ${esc(rngSpan)}${esc(pendNote)}${esc(preNote)}`}</span></div>
+          <div class="spf-vtog"><button type="button" class="${!SPF.byDay ? 'on' : ''}" data-spfv="hist">Histogram</button><button type="button" class="${SPF.byDay ? 'on' : ''}" data-spfv="day">By date</button></div></div>
+        <div class="spf-hctl">
+          <div class="spf-hcrow"><span class="spf-hclbl">Range</span>${rwBtns}</div>
+          <div class="spf-hcrow"><span class="spf-hclbl">After buy</span>${horBtns}</div>
+        </div>
         ${custBar}${stratPills}
-        ${SPF.byDay ? `<div class="spf-days">${chron.map(t => `<div class="spf-day" title="${esc(t.sname)} (${esc(t.key)}): ${esc(t.entry)} → ${esc(t.exit)} (${pc(t.ret)})">
+        ${SPF.byDay ? `<div class="spf-days">${chron.map(t => `<div class="spf-day" title="${esc(t.sname)} (${esc(t.key)}): ${esc(t.entry)} → ${esc(t.exit)}${t.held != null ? ` (${t.held}d)` : ''} · ${pc(t.ret)}">
           <span class="spf-dv ${cls(t.ret)}">${pc(t.ret)}</span><span class="spf-dbar"><i class="${t.ret >= 0 ? 'up' : 'dn'}" style="height:${Math.max(4, Math.abs(t.ret) / tmx * 50).toFixed(0)}%"></i></span>
-          <span class="spf-dd">${esc(dmoYr(t.entry))}</span><span class="spf-dn">${esc(t.sname.slice(0, 12))}</span></div>`).join('')}</div>
-        <div class="sw-hero-s">All ${activeTrades.length} executed backtest trade${activeTrades.length === 1 ? '' : 's'} on ${esc(S)} in ${esc(rngSpan)} (chronological, net of 0.10% round-trip costs).</div>` : hist}
+          <span class="spf-dd">${esc(dmoYr(t.entry))}${t.held != null ? ` · ${t.held}d` : ''}</span><span class="spf-dn">${esc(t.sname.slice(0, 12))}</span></div>`).join('')}</div>
+        <div class="sw-hero-s">All ${activeTrades.length} ${isExitMode ? 'executed backtest trade' : `${horDays}d post-buy outcome`}${activeTrades.length === 1 ? '' : 's'} on ${esc(S)} in ${esc(rngSpan)} (${esc(heldSummary)}, net of 0.10% round-trip costs).</div>` : hist}
       </div>`;
     } else {
-      const days = Object.values(DY).sort((a, b) => a.d.localeCompare(b.d)), dk = days.filter(d => d.r5 != null), dup = dk.filter(d => d.r5 > 0).length;
-      const dmx = Math.max(0.01, ...days.map(d => Math.abs(d.r5 ?? d.rn ?? 0)));
+      const days = Object.values(DY).sort((a, b) => a.d.localeCompare(b.d)), dk = days.filter(d => d.rH != null), dup = dk.filter(d => d.rH > 0).length;
+      const dmx = Math.max(0.01, ...days.map(d => Math.abs(d.rH ?? d.rn ?? 0)));
       const HB = BR.map(() => ({d: 0, n: 0, days: [], strats: []}));
-      for (const d of dk) { const b = BE.filter(e => d.r5 >= e).length; HB[b].d++; HB[b].n += d.n; HB[b].days.push(d); HB[b].strats.push(...d.strats); }
+      for (const d of dk) { const b = BE.filter(e => d.rH >= e).length; HB[b].d++; HB[b].n += d.n; HB[b].days.push(d); HB[b].strats.push(...d.strats); }
       const hmax = Math.max(1, ...HB.map(b => b.d)), yMax = Math.max(2, hmax % 2 === 0 ? hmax + 2 : hmax + 1), yMid = yMax / 2;
-      const avgD = dk.length ? dk.reduce((a, d) => a + d.r5, 0) / dk.length : null;
-      const selKey = `${S}|${SPF.mode}|${SPF.win}`, selIdx = SPF.selKey === selKey && SPF.selBin != null && HB[SPF.selBin]?.d ? SPF.selBin : null;
+      const avgD = dk.length ? dk.reduce((a, d) => a + d.rH, 0) / dk.length : null;
+      const selKey = `${S}|${SPF.mode}|${SPF.win}|${libHor}`, selIdx = SPF.selKey === selKey && SPF.selBin != null && HB[SPF.selBin]?.d ? SPF.selBin : null;
       const selB = selIdx != null ? HB[selIdx] : null;
       const uniqS = selB ? [...new Set(selB.strats)] : [];
+      const libHorBtns = `<div class="spf-rw spf-hw" role="group" aria-label="Days after buy">${[1, 3, 5, 10, 15, 20].map(h0 => `<button type="button" class="${libHor === h0 ? 'on' : ''}" data-spflh="${h0}" title="${h0} trading day${h0 === 1 ? '' : 's'} after buy">${h0}d</button>`).join('')}</div>`;
       const hist = `<div class="spf-hwrap">
-          <div class="spf-htop"><span class="spf-hyu">↑ Buy days (${SPF.win}d)</span><span class="spf-hdir"><i class="dn">← Fell</i><i class="up">Rose →</i></span></div>
+          <div class="spf-htop"><span class="spf-hyu">↑ Buy days (last ${SPF.win}d · +${libHor}d after buy)</span><span class="spf-hdir"><i class="dn">← Fell</i><i class="up">Rose →</i></span></div>
           <div class="spf-hgrid">
             <div class="spf-hy"><span>${yMax}</span><span>${yMid}</span><span>0</span></div>
             <div class="spf-hplot">
               <i class="spf-hgl mid"></i><i class="spf-hzero"></i>
               <div class="spf-hbars">${HB.map((b, i) => {
                 const pct = b.d ? (b.d / yMax * 100) : 0;
-                const tip = `${BR[i]}: ${b.d} buy day${b.d === 1 ? '' : 's'} (${b.n} strateg${b.n === 1 ? 'y' : 'ies'})`;
+                const tip = `${BR[i]} (${libHor}d after buy): ${b.d} buy day${b.d === 1 ? '' : 's'} (${b.n} strateg${b.n === 1 ? 'y' : 'ies'})`;
                 return `<button type="button" class="spf-hbar ${i >= 4 ? 'up' : 'dn'}${b.d ? ' has' : ''}${selIdx === i ? ' is-on' : ''}" data-hbin="${i}" data-hkey="${esc(selKey)}" ${b.d ? '' : 'disabled'} title="${esc(tip)}">
                   <span class="spf-htrk"></span>
                   ${b.d ? `<i class="spf-hfill" style="height:${pct.toFixed(1)}%"></i><b class="spf-hcnt" style="bottom:calc(${pct.toFixed(1)}% + 4px)">${b.d}</b>` : ''}
@@ -11726,30 +11857,31 @@ async function spfRender(card, S) {
             </div>
           </div>
           <div class="spf-hx">${XT.map(([lbl, left]) => `<span class="${lbl === '0%' ? 'zero' : ''}" style="left:${left}%">${lbl}</span>`).join(' ')}</div>
-          <div class="spf-hxlbl">5-day stock move after buy signal (last ${SPF.win}d library scan)</div>
+          <div class="spf-hxlbl">${libHor}-day stock move on ${esc(S)} after library buy signal (last ${SPF.win}d scan)</div>
           <div class="spf-hdet${selB ? ' on' : ''}">${selB
-            ? `<div class="spf-hdet-h"><b class="${selIdx >= 4 ? 'v2-up' : 'v2-dn'}">${BR[selIdx]}</b> · <b>${selB.d}</b> buy day${selB.d === 1 ? '' : 's'} (${selB.days.map(x => `${dmo(x.d)} ${pc(x.r5)}`).join(', ')})</div><div class="spf-tchips">${uniqS.slice(0, 8).map(nm => `<span class="spf-tchip"><b>${esc(nm)}</b></span>`).join('')}${uniqS.length > 8 ? `<span class="spf-tmore">+${uniqS.length - 8} more strategies</span>` : ''}</div>`
-            : `Tap a bar to see buy dates &amp; strategies${dk.length < days.length ? ` · ${days.length - dk.length} recent day${days.length - dk.length === 1 ? '' : 's'} still open (<5d)` : ''}`}</div>
+            ? `<div class="spf-hdet-h"><b class="${selIdx >= 4 ? 'v2-up' : 'v2-dn'}">${BR[selIdx]}</b> · <b>${selB.d}</b> buy day${selB.d === 1 ? '' : 's'} after ${libHor}d (${selB.days.map(x => `${dmo(x.d)} ${pc(x.rH)}`).join(', ')})</div><div class="spf-tchips">${uniqS.slice(0, 8).map(nm => `<span class="spf-tchip"><b>${esc(nm)}</b></span>`).join('')}${uniqS.length > 8 ? `<span class="spf-tmore">+${uniqS.length - 8} more strategies</span>` : ''}</div>`
+            : `Tap a bar to see buy dates &amp; strategies${dk.length < days.length ? ` · ${days.length - dk.length} recent day${days.length - dk.length === 1 ? '' : 's'} still <${libHor}d old` : ''}`}</div>
         </div>`;
-      dayBlock = `<div class="sw-hero spf-hero"><div class="spf-dh"><div class="spf-dht"><b>${esc(S)} · 5 days after library buy days (last ${SPF.win}d)</b><span>${dk.length ? `<b>${dup} of ${dk.length}</b> buy day${dk.length === 1 ? '' : 's'} rose${avgD != null ? ` · avg <b class="${cls(avgD)}">${pc(avgD)}</b>` : ''}` : 'too recent to tell (<5 trading days)'}</span></div>
+      dayBlock = `<div class="sw-hero spf-hero"><div class="spf-dh"><div class="spf-dht"><b>${esc(S)} · ${libHor} trading day${libHor === 1 ? '' : 's'} after library buy days (last ${SPF.win}d)</b><span>${dk.length ? `<b>${dup} of ${dk.length}</b> buy day${dk.length === 1 ? '' : 's'} rose after ${libHor}d${avgD != null ? ` · avg <b class="${cls(avgD)}">${pc(avgD)}</b>` : ''}` : `too recent (<${libHor} trading days elapsed)`}</span></div>
           <div class="spf-vtog"><button type="button" class="${!SPF.byDay ? 'on' : ''}" data-spfv="hist">Histogram</button><button type="button" class="${SPF.byDay ? 'on' : ''}" data-spfv="day">By date</button></div></div>
-        ${SPF.byDay ? `<div class="spf-days">${days.map(d => { const r = d.r5 ?? d.rn; return `<div class="spf-day" title="${esc(d.d)}: ${d.n} strateg${d.n === 1 ? 'y' : 'ies'} bought; ${S} ${pc(r)}">
-          <span class="spf-dv ${cls(r)}">${pc(r)}</span><span class="spf-dbar"><i class="${r == null ? '' : r >= 0 ? 'up' : 'dn'}${d.r5 == null ? ' open' : ''}" style="height:${r == null ? 0 : Math.max(4, Math.abs(r) / dmx * 50).toFixed(0)}%"></i></span>
+        <div class="spf-hctl"><div class="spf-hcrow"><span class="spf-hclbl">After buy</span>${libHorBtns}</div></div>
+        ${SPF.byDay ? `<div class="spf-days">${days.map(d => { const r = d.rH ?? d.rn; return `<div class="spf-day" title="${esc(d.d)}: ${d.n} strateg${d.n === 1 ? 'y' : 'ies'} bought; ${S} ${pc(r)} (${d.rH != null ? libHor + 'd' : 'open'})">
+          <span class="spf-dv ${cls(r)}">${pc(r)}</span><span class="spf-dbar"><i class="${r == null ? '' : r >= 0 ? 'up' : 'dn'}${d.rH == null ? ' open' : ''}" style="height:${r == null ? 0 : Math.max(4, Math.abs(r) / dmx * 50).toFixed(0)}%"></i></span>
           <span class="spf-dd">${esc(dmo(d.d))}</span><span class="spf-dn">${d.n} strat${d.n === 1 ? '' : 's'}</span></div>`; }).join('')}</div>
-        <div class="sw-hero-s">Each column is one buy date in the last ${SPF.win} trading days (faded = fewer than 5 trading days elapsed).</div>` : hist}</div>`;
+        <div class="sw-hero-s">Each column is one buy date in the last ${SPF.win} trading days measured ${libHor} trading day${libHor === 1 ? '' : 's'} after buy (faded = fewer than ${libHor} trading days elapsed).</div>` : hist}</div>`;
     }
 
-    const valChipTxt = useRegLedger ? `✓ Validated (${inRange.length} in ${shortLbl})` : `✓ Validated (${V.length})`;
+    const valChipTxt = useRegLedger ? `✓ Validated (${evalRows.length} in ${shortLbl})` : `✓ Validated (${V.length})`;
     const scanFold = (A.length || Lw.length) ? `<details class="about spf-scan-fold"><summary>Recent ${v.days}-day nightly scan (${V.length} validated · ${A.length} library signals)</summary>
-        ${A.length ? spfSummary(A, S) : ''}${Lw.length ? `<div class="spf-list">${rowsF()}</div>` : ''}</details>` : '';
+        ${A.length ? spfSummary(A, S, bars, libHor) : ''}${Lw.length ? `<div class="spf-list">${rowsF()}</div>` : ''}</details>` : '';
 
-    box.innerHTML = `<div class="v2-lh"><b>Who bought ${esc(S)}</b><span>${useRegLedger ? `${inRange.length} trade${inRange.length === 1 ? '' : 's'} in ${esc(rngSpan)}` : `last ${v.days}d nightly scan`}</span></div>
+    box.innerHTML = `<div class="v2-lh"><b>Who bought ${esc(S)}</b><span>${useRegLedger ? `${evalRows.length} ${isExitMode ? 'trade' : 'buy'}${evalRows.length === 1 ? '' : 's'} in ${esc(rngSpan)}` : `last ${v.days}d nightly scan`}</span></div>
       <div class="sw-filt"><button class="hs-tier-chip${SPF.mode === 'valid' ? ' on' : ''}" data-spf="v">${esc(valChipTxt)}</button><button class="hs-tier-chip${SPF.mode === 'all' ? ' on' : ''}" data-spf="a">All library (${A.length} in ${v.days}d)</button></div>
       ${SPF.mode === 'succ' ? `<p class="spf-bx">★ = strategies that bought ${esc(S)} lately and won more often on ${esc(S)} than on other stocks.</p>` : ''}
       ${useRegLedger
-        ? `<p class="spf-fd">ⓘ Synced with your selected timeframe (${esc(rngSpan)}): shows every executed backtest trade on ${esc(S)} by the validated swing strategies. Tap a strategy pill to filter, or tap a bar for exact dates.</p>${dayBlock}${scanFold}`
-        : `${A.length ? spfSummary(A, S) : ''}${Lw.length ? `<p class="spf-fd">ⓘ Rolling ${SPF.win}-day scan across all library strategies; each strategy is counted on its first buy signal in the window.</p>${dayBlock}<div class="spf-list">${rowsF()}</div>` : `<p class="note">No ${SPF.mode === 'all' ? '' : 'validated '}strategy bought ${esc(S)} in this window${SPF.mode !== 'all' && A.length ? ` (${A.length} library strategies signalled in the last ${v.days} days: tap All library)` : ''}.</p>`}`}
-      <p class="v2-note">${useRegLedger ? `Validated histogram shows realized strategy entry → exit returns (after 0.05%/side = 0.10% round-trip costs) within ${esc(rngSpan)}.` : `Library scan covers the last ${v.days} trading days (as of ${esc(v.as_of || '')}); "5 days" = the stock's move over the next 5 trading days.`}</p>`;
+        ? `<p class="spf-fd">ⓘ Synced with ${esc(rngSpan)} · choose <b>After buy</b> to switch between each strategy's own exit rule and fixed 1d–60d horizons.</p>${dayBlock}${scanFold}`
+        : `${A.length ? spfSummary(A, S, bars, libHor) : ''}${Lw.length ? `<p class="spf-fd">ⓘ Rolling ${SPF.win}-day scan across all library strategies; choose <b>After buy</b> (1d–20d) to see how ${esc(S)} moved N trading days after each buy day.</p>${dayBlock}<div class="spf-list">${rowsF()}</div>` : `<p class="note">No ${SPF.mode === 'all' ? '' : 'validated '}strategy bought ${esc(S)} in this window${SPF.mode !== 'all' && A.length ? ` (${A.length} library strategies signalled in the last ${v.days} days: tap All library)` : ''}.</p>`}`}
+      <p class="v2-note">${useRegLedger ? `Validated histogram shows ${isExitMode ? 'strategy entry → exit returns' : `${horDays}-trading-day post-buy returns`} (after 0.05%/side = 0.10% round-trip costs) within ${esc(rngSpan)}.` : `Library scan covers the last ${v.days} trading days (as of ${esc(v.as_of || '')}); "${libHor}d" = ${esc(S)}'s move ${libHor} trading day${libHor === 1 ? '' : 's'} after the buy close.`}</p>`;
 
     box.querySelectorAll('[data-spf]').forEach(b => b.onclick = () => { SPF.mode = {s: 'succ', v: 'valid', a: 'all'}[b.dataset.spf]; SPF.all = SPF.mode === 'all'; SPF.selBin = null; draw(); });
     box.querySelectorAll('[data-spfv]').forEach(b => b.onclick = () => { SPF.byDay = b.dataset.spfv === 'day'; draw(); });
@@ -11764,6 +11896,18 @@ async function spfRender(card, S) {
         const topBtn = card.querySelector(`.ss-range-bar .ss-range-btn[data-rng="${r}"]`);
         if (topBtn) topBtn.click(); else { window.SS_RNG = r; draw(); }
       }
+    });
+    box.querySelectorAll('[data-spfh]').forEach(b => b.onclick = () => {
+      const v0 = b.dataset.spfh;
+      SPF.hor = v0 === 'exit' ? 'exit' : +v0;
+      if (v0 !== 'exit' && +v0 <= 20) SPF.libHor = +v0;
+      SPF.selBin = null; draw();
+    });
+    box.querySelectorAll('[data-spflh]').forEach(b => b.onclick = () => {
+      const h0 = +b.dataset.spflh;
+      SPF.libHor = h0;
+      if (SPF.hor !== 'exit') SPF.hor = h0;
+      SPF.selBin = null; draw();
     });
     box.querySelectorAll('[data-spfd]').forEach(inp => inp.onchange = () => {
       if (inp.dataset.spfd === 'from') SPF.from = inp.value; else SPF.to = inp.value;
