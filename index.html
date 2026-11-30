@@ -1866,6 +1866,38 @@
   .lc-own{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-2)} .lc-own b{color:var(--ink)}
   .lc-tw{overflow-x:auto} .lc-t{white-space:nowrap} .lc-t small{display:block;font-size:10.5px;color:var(--muted)}
   .rs-inline{font:inherit;font-weight:700;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+  .stx-presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .stx-builder{margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-line)}
+  .stx-builder summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;cursor:pointer;font-size:12.5px} .stx-builder summary span{color:var(--muted);font-size:11.5px}
+  .stx-bbody{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .stx-nl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-bottom:7px;border-bottom:1px dashed var(--glass-line)}
+  .stx-nl input{flex:1 1 260px;padding:6px 10px;border-radius:8px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:500 12px var(--font-ui)}
+  .stx-rrow{display:grid;grid-template-columns:1.4fr .9fr .9fr auto;gap:6px;align-items:center}
+  .stx-rrow select,.stx-rrow input{padding:6px 8px;border-radius:8px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:500 12px var(--font-ui);min-width:0}
+  .stx-rx{width:28px;height:28px;border-radius:8px;border:1px solid var(--glass-line);background:var(--glass-2);color:var(--muted);cursor:pointer;font-size:15px}
+  .stx-bbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:4px;padding-top:8px;border-top:1px solid var(--glass-line)}
+  .stx-chk{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-2);cursor:pointer} .stx-chk select{padding:3px 6px;border-radius:6px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font-size:11.5px}
+  .stx-apply{margin-left:auto;padding:6px 14px;border-radius:999px;font-size:12px}
+  .stx-basket{margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--glass-line)}
+  .stx-bh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px} .stx-bh>b{font:700 13px var(--font-ui)}
+  .stx-pinadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .stx-pinadd input{padding:5px 9px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);font-size:12px;width:190px;max-width:100%}
+  .stx-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .stx-tk{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 8px;border-radius:999px;background:var(--glass-2);border:1px solid var(--glass-line);font-size:11.5px}
+  .stx-tk.pin{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-line))} .stx-tk.buy{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
+  .stx-tkm{border:0;background:none;padding:2px 4px 2px 0;color:var(--ink);font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .stx-tkm small{color:var(--muted)} .stx-tkm i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+  .stx-nb{font-style:normal;font:700 10px var(--font-ui);padding:1px 5px;border-radius:999px;background:var(--good);color:#fff}
+  .stx-tkp,.stx-tkx{border:0;background:none;color:var(--muted);cursor:pointer;padding:1px 4px;font-size:12px;line-height:1} .stx-tk.pin .stx-tkp{color:#f59e0b}
+  .stx-tabs-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:8px 0 10px}
+  .stx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:8px 0}
+  .stx-card{padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--glass-line)} .stx-card.on{border-color:color-mix(in srgb,var(--good) 50%,var(--glass-line));background:color-mix(in srgb,var(--good) 6%,var(--surface))}
+  .stx-ch{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+  .stx-sym{border:0;background:none;padding:0;color:var(--ink);font:700 14px var(--font-ui);cursor:pointer;display:inline-flex;gap:5px;align-items:baseline} .stx-sym span{font-weight:600;font-size:12.5px;color:var(--ink-2)} .stx-sym i{font-style:normal;font-size:12px}
+  .stx-meta{font-size:11px;color:var(--muted)}
+  .stx-slist{display:flex;flex-direction:column;gap:5px} .stx-srow{font-size:12px;line-height:1.35} .stx-srow small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+  .stx-empty,.stx-aud-note{padding:10px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);font-size:12px;line-height:1.45;color:var(--ink-2);margin:8px 0}
+  .stx-tbl td,.stx-tbl th{padding:7px 8px;font-size:12px;vertical-align:top}
+  @media (max-width:600px){ .stx-rrow{grid-template-columns:1fr 1fr} .stx-rrow select:first-child{grid-column:1 / -1} .stx-apply{margin-left:0;width:100%} }
   @media (max-width:560px){ .v2-panel{padding:20px 16px 14px} .v2-st b{font-size:17px} .v2-list{grid-template-columns:1fr} .fwd-st b{font-size:16px} }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1315"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
@@ -1949,6 +1981,14 @@
     <h2 class="ak-h">This month's <em>picks.</em></h2>
     <p class="ak-sub">Each month we list the S&amp;P 500 stocks that several of our best strategies own. The list is frozen on day one and checked against the market every evening, so you can see exactly how it is doing.</p>
     <div id="v2-body"><p class="note">Loading this month's picks…</p></div>
+  </section>
+
+  <section class="panel v2-panel stx-panel" id="stx-panel" data-view="analyze">
+    <div class="kente" aria-hidden="true"></div><svg class="adk-wm v2-wm" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.5" width="11.5" height="9" rx="4.5"/><rect x="10" y="7.5" width="11.5" height="9" rx="4.5"/></svg>
+    <span class="hero-kick"><i></i>NASDAQ &amp; NYSE outside S&amp;P 500 · 21 swing strategies</span>
+    <h2 class="ak-h">Custom NASDAQ &amp; NYSE <em>screener.</em></h2>
+    <p class="ak-sub">Build a cheaper, faster-moving NASDAQ &amp; NYSE stock pool using Stoxy's 268 TradingView factors (or pin your own basket), and run all 21 edge, validated &amp; promising swing strategies on it.</p>
+    <div id="stx-body"><p class="note">Tap to screen NASDAQ &amp; NYSE…</p></div>
   </section>
 
   <section class="panel v2-panel fwd-panel" id="fwd-panel" data-view="analyze">
@@ -9361,10 +9401,13 @@ const v2viewSetHS = viewSet; viewSet = function (v, push) { v2viewSetHS(v, push)
 // Every other Analyze section is folded into a slim row (tap to open, "Hide" to fold again). Ask Finny's "Go to" buttons, "Jump to",
 // research links and any code that scrolls to a section open it first (anOpen; scrollIntoView is wrapped). Folded again on every app load.
 const AN_KEEP = new Set(['an-hero', 'ask-panel']);
-const AN_SUB = {'v2-panel': 'The stocks our best strategies agree on this month', 'fwd-panel': 'Try a stock or strategy with pretend money',
+const AN_SUB = {'v2-panel': 'The stocks our best strategies agree on this month', 'stx-panel': 'Screen NASDAQ & NYSE outside S&P 500 + run all 21 swing strategies',
+  'fwd-panel': 'Try a stock or strategy with pretend money',
   'hs-panel': 'What our strongest strategies own right now', 'od-panel': 'What a stock is, how it moved, which strategy profiles it fits (no odds)',
   'tl-panel': 'Which of our strategies would buy a stock today', 'nw-panel': "Today's headlines with their usual effect", 'mv-fold': "Today's biggest risers and fallers"};
-const AN_IC = {'v2-panel': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', 'fwd-panel': '<path d="M3 12h13"/><path d="M12 7l5 5-5 5"/><path d="M20 5v14"/>',
+const AN_IC = {'v2-panel': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  'stx-panel': '<path d="M3 6h18M6 12h12M10 18h4"/>',
+  'fwd-panel': '<path d="M3 12h13"/><path d="M12 7l5 5-5 5"/><path d="M20 5v14"/>',
   'hs-panel': '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>', 'od-panel': '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4.5-5"/>',
   'nw-panel': '<rect x="3" y="5" width="14" height="15" rx="2"/><path d="M17 9h3v9a2 2 0 0 1-2 2"/><path d="M7 9h6M7 13h6"/>',
   'tl-panel': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>', 'mv-fold': '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'};
@@ -12411,6 +12454,792 @@ async function pushPaint() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.finny === 'open-watchlist') wlOpen(true); });
   if (location.hash === '#watchlist') setTimeout(() => wlOpen(true), 1500);
 })();
+
+// ---------------- Custom NASDAQ & NYSE Pool: Stoxy TradingView Screener + Manual Basket + All 21 Swing Strategies ----------------
+// Ports Stoxy's 268-column TradingView Query/Column filter builder (stoxy_returns_H0_classes_v3_old.py) + the smart screener pipeline
+// from ai_screener_backtest_final.py (K/M/B/% parser, MAPPING_OVERRIDES + fuzzy column mapper, HTTP 400 categorical filter sanitize/retry,
+// Critic threshold relaxer, and per-ticker best-strategy 1Y ranking) directly into Finny, evaluating all 21 edge, validated, and promising
+// swing strategies via the standalone read-only stoxy-pool Edge Function.
+
+const STX_COLS = {"1-Month High": "High.1M", "1-Month Low": "Low.1M", "1-Year Beta": "beta_1_year", "3-Month High": "High.3M", "3-Month Low": "Low.3M", "3-Month Performance": "Perf.3M", "52 Week High": "price_52_week_high", "52 Week Low": "price_52_week_low", "5Y Performance": "Perf.5Y", "6-Month High": "High.6M", "6-Month Low": "Low.6M", "6-Month Performance": "Perf.6M", "All Time High": "High.All", "All Time Low": "Low.All", "All Time Performance": "Perf.All", "Aroon Down (14)": "Aroon.Down", "Aroon Up (14)": "Aroon.Up", "Average Day Range (14)": "ADR", "Average Directional Index (14)": "ADX", "Average True Range (14)": "ATR", "Average Volume (10 day)": "average_volume_10d_calc", "Average Volume (30 day)": "average_volume_30d_calc", "Average Volume (60 day)": "average_volume_60d_calc", "Average Volume (90 day)": "average_volume_90d_calc", "Awesome Oscillator": "AO", "Basic EPS (FY)": "basic_eps_net_income", "Basic EPS (TTM)": "earnings_per_share_basic_ttm", "Bollinger Lower Band (20)": "BB.lower", "Bollinger Upper Band (20)": "BB.upper", "Bull Bear Power": "BBPower", "Cash & Equivalents (FY)": "cash_n_equivalents_fy", "Cash & Equivalents (MRQ)": "cash_n_equivalents_fq", "Cash and short term investments (FY)": "cash_n_short_term_invest_fy", "Cash and short term investments (MRQ)": "cash_n_short_term_invest_fq", "Chaikin Money Flow (20)": "ChaikinMoneyFlow", "Change": "change_abs", "Change %": "change", "Change 15m": "change_abs.15", "Change 15m, %": "change.15", "Change 1h": "change_abs.60", "Change 1h, %": "change.60", "Change 1m": "change_abs.1", "Change 1M": "change_abs.1M", "Change 1m, %": "change.1", "Change 1M, %": "change.1M", "Change 1W": "change_abs.1W", "Change 1W, %": "change.1W", "Change 4h": "change_abs.240", "Change 4h, %": "change.240", "Change 5m": "change_abs.5", "Change 5m, %": "change.5", "Change from Open": "change_from_open_abs", "Change from Open %": "change_from_open", "Commodity Channel Index (20)": "CCI20", "Country": "country", "Current Ratio (MRQ)": "current_ratio", "Debt to Equity Ratio (MRQ)": "debt_to_equity", "Dividend Yield Forward": "dividend_yield_recent", "Dividends Paid (FY)": "dividends_paid", "Dividends per share (Annual YoY Growth)": "dps_common_stock_prim_issue_yoy_growth_fy", "Dividends per Share (FY)": "dps_common_stock_prim_issue_fy", "Dividends per Share (MRQ)": "dividends_per_share_fq", "Donchian Channels Lower Band (20)": "DonchCh20.Lower", "Donchian Channels Upper Band (20)": "DonchCh20.Upper", "EBITDA (Annual YoY Growth)": "ebitda_yoy_growth_fy", "EBITDA (Quarterly QoQ Growth)": "ebitda_qoq_growth_fq", "EBITDA (Quarterly YoY Growth)": "ebitda_yoy_growth_fq", "EBITDA (TTM YoY Growth)": "ebitda_yoy_growth_ttm", "EBITDA (TTM)": "ebitda", "Enterprise Value (MRQ)": "enterprise_value_fq", "Enterprise Value/EBITDA (TTM)": "enterprise_value_ebitda_ttm", "EPS Diluted (Annual YoY Growth)": "earnings_per_share_diluted_yoy_growth_fy", "EPS Diluted (FY)": "last_annual_eps", "EPS Diluted (MRQ)": "earnings_per_share_fq", "EPS Diluted (Quarterly QoQ Growth)": "earnings_per_share_diluted_qoq_growth_fq", "EPS Diluted (Quarterly YoY Growth)": "earnings_per_share_diluted_yoy_growth_fq", "EPS Diluted (TTM YoY Growth)": "earnings_per_share_diluted_yoy_growth_ttm", "EPS Diluted (TTM)": "earnings_per_share_diluted_ttm", "EPS Forecast (MRQ)": "earnings_per_share_forecast_next_fq", "Exchange": "exchange", "Exponential Moving Average (10)": "EMA10", "Exponential Moving Average (100)": "EMA100", "Exponential Moving Average (20)": "EMA20", "Exponential Moving Average (200)": "EMA200", "Exponential Moving Average (30)": "EMA30", "Exponential Moving Average (5)": "EMA5", "Exponential Moving Average (50)": "EMA50", "Free Cash Flow (Annual YoY Growth)": "free_cash_flow_yoy_growth_fy", "Free Cash Flow (Quarterly QoQ Growth)": "free_cash_flow_qoq_growth_fq", "Free Cash Flow (Quarterly YoY Growth)": "free_cash_flow_yoy_growth_fq", "Free Cash Flow (TTM YoY Growth)": "free_cash_flow_yoy_growth_ttm", "Free Cash Flow Margin (FY)": "free_cash_flow_margin_fy", "Free Cash Flow Margin (TTM)": "free_cash_flow_margin_ttm", "Gap %": "gap", "Goodwill": "goodwill", "Gross Margin (FY)": "gross_profit_margin_fy", "Gross Margin (TTM)": "gross_margin", "Gross Profit (Annual YoY Growth)": "gross_profit_yoy_growth_fy", "Gross Profit (FY)": "gross_profit", "Gross Profit (MRQ)": "gross_profit_fq", "Gross Profit (Quarterly QoQ Growth)": "gross_profit_qoq_growth_fq", "Gross Profit (Quarterly YoY Growth)": "gross_profit_yoy_growth_fq", "Gross Profit (TTM YoY Growth)": "gross_profit_yoy_growth_ttm", "High": "high", "Hull Moving Average (9)": "HullMA9", "Ichimoku Base Line (9, 26, 52, 26)": "Ichimoku.BLine", "Ichimoku Conversion Line (9, 26, 52, 26)": "Ichimoku.CLine", "Ichimoku Leading Span A (9, 26, 52, 26)": "Ichimoku.Lead1", "Ichimoku Leading Span B (9, 26, 52, 26)": "Ichimoku.Lead2", "Industry": "industry", "Keltner Channels Lower Band (20)": "KltChnl.lower", "Keltner Channels Upper Band (20)": "KltChnl.upper", "Last Year Revenue (FY)": "last_annual_revenue", "Low": "low", "MACD Level (12, 26)": "MACD.macd", "MACD Signal (12, 26)": "MACD.signal", "Market Capitalization": "market_cap_basic", "Momentum (10)": "Mom", "Money Flow (14)": "MoneyFlow", "Monthly Performance": "Perf.1M", "Moving Averages Rating": "Recommend.MA", "Negative Directional Indicator (14)": "ADX-DI", "Net Debt (MRQ)": "net_debt", "Net Income (Annual YoY Growth)": "net_income_yoy_growth_fy", "Net Income (FY)": "net_income", "Net Income (Quarterly QoQ Growth)": "net_income_qoq_growth_fq", "Net Income (Quarterly YoY Growth)": "net_income_yoy_growth_fq", "Net Income (TTM YoY Growth)": "net_income_yoy_growth_ttm", "Net Margin (FY)": "net_income_bef_disc_oper_margin_fy", "Net Margin (TTM)": "after_tax_margin", "Number of Employees": "number_of_employees", "Number of Shareholders": "number_of_shareholders", "Open": "open", "Operating Margin (FY)": "oper_income_margin_fy", "Operating Margin (TTM)": "operating_margin", "Oscillators Rating": "Recommend.Other", "Parabolic SAR": "P.SAR", "Pattern": "candlestick", "Pivot Camarilla P": "Pivot.M.Camarilla.Middle", "Pivot Camarilla R1": "Pivot.M.Camarilla.R1", "Pivot Camarilla R2": "Pivot.M.Camarilla.R2", "Pivot Camarilla R3": "Pivot.M.Camarilla.R3", "Pivot Camarilla S1": "Pivot.M.Camarilla.S1", "Pivot Camarilla S2": "Pivot.M.Camarilla.S2", "Pivot Camarilla S3": "Pivot.M.Camarilla.S3", "Pivot Classic P": "Pivot.M.Classic.Middle", "Pivot Classic R1": "Pivot.M.Classic.R1", "Pivot Classic R2": "Pivot.M.Classic.R2", "Pivot Classic R3": "Pivot.M.Classic.R3", "Pivot Classic S1": "Pivot.M.Classic.S1", "Pivot Classic S2": "Pivot.M.Classic.S2", "Pivot Classic S3": "Pivot.M.Classic.S3", "Pivot DM P": "Pivot.M.Demark.Middle", "Pivot DM R1": "Pivot.M.Demark.R1", "Pivot DM S1": "Pivot.M.Demark.S1", "Pivot Fibonacci P": "Pivot.M.Fibonacci.Middle", "Pivot Fibonacci R1": "Pivot.M.Fibonacci.R1", "Pivot Fibonacci R2": "Pivot.M.Fibonacci.R2", "Pivot Fibonacci R3": "Pivot.M.Fibonacci.R3", "Pivot Fibonacci S1": "Pivot.M.Fibonacci.S1", "Pivot Fibonacci S2": "Pivot.M.Fibonacci.S2", "Pivot Fibonacci S3": "Pivot.M.Fibonacci.S3", "Pivot Woodie P": "Pivot.M.Woodie.Middle", "Pivot Woodie R1": "Pivot.M.Woodie.R1", "Pivot Woodie R2": "Pivot.M.Woodie.R2", "Pivot Woodie R3": "Pivot.M.Woodie.R3", "Pivot Woodie S1": "Pivot.M.Woodie.S1", "Pivot Woodie S2": "Pivot.M.Woodie.S2", "Pivot Woodie S3": "Pivot.M.Woodie.S3", "Positive Directional Indicator (14)": "ADX+DI", "Post-market Change": "postmarket_change_abs", "Post-market Change %": "postmarket_change", "Post-market Close": "postmarket_close", "Post-market High": "postmarket_high", "Post-market Low": "postmarket_low", "Post-market Open": "postmarket_open", "Post-market Volume": "postmarket_volume", "Pre-market Change": "premarket_change_abs", "Pre-market Change %": "premarket_change", "Pre-market Change from Open": "premarket_change_from_open_abs", "Pre-market Change from Open %": "premarket_change_from_open", "Pre-market Close": "premarket_close", "Pre-market Gap %": "premarket_gap", "Pre-market High": "premarket_high", "Pre-market Low": "premarket_low", "Pre-market Open": "premarket_open", "Pre-market Volume": "premarket_volume", "Pretax Margin (TTM)": "pre_tax_margin", "Price": "close", "Price to Book (FY)": "price_book_ratio", "Price to Book (MRQ)": "price_book_fq", "Price to Earnings Ratio (TTM)": "price_earnings_ttm", "Price to Free Cash Flow (TTM)": "price_free_cash_flow_ttm", "Price to Revenue Ratio (TTM)": "price_revenue_ttm", "Price to Sales (FY)": "price_sales_ratio", "Quick Ratio (MRQ)": "quick_ratio", "Rate Of Change (9)": "ROC", "Recent Earnings Date": "earnings_release_date", "Relative Strength Index (14)": "RSI", "Relative Strength Index (7)": "RSI7", "Relative Volume": "relative_volume_10d_calc", "Relative Volume at Time": "relative_volume_intraday|5", "Research & development Ratio (FY)": "research_and_dev_ratio_fy", "Research & development Ratio (TTM)": "research_and_dev_ratio_ttm", "Return on Assets (TTM)": "return_on_assets", "Return on Equity (TTM)": "return_on_equity", "Return on Invested Capital (TTM)": "return_on_invested_capital", "Revenue (Annual YoY Growth)": "total_revenue_yoy_growth_fy", "Revenue (Quarterly QoQ Growth)": "total_revenue_qoq_growth_fq", "Revenue (Quarterly YoY Growth)": "total_revenue_yoy_growth_fq", "Revenue (TTM YoY Growth)": "total_revenue_yoy_growth_ttm", "Revenue per Employee (FY)": "revenue_per_employee", "Sector": "sector", "Selling General & Admin expenses Ratio (FY)": "sell_gen_admin_exp_other_ratio_fy", "Selling General & Admin expenses Ratio (TTM)": "sell_gen_admin_exp_other_ratio_ttm", "Shares Float": "float_shares_outstanding", "Simple Moving Average (10)": "SMA10", "Simple Moving Average (100)": "SMA100", "Simple Moving Average (20)": "SMA20", "Simple Moving Average (200)": "SMA200", "Simple Moving Average (30)": "SMA30", "Simple Moving Average (5)": "SMA5", "Simple Moving Average (50)": "SMA50", "Stochastic %D (14, 3, 3)": "Stoch.D", "Stochastic %K (14, 3, 3)": "Stoch.K", "Stochastic RSI Fast (3, 3, 14, 14)": "Stoch.RSI.K", "Stochastic RSI Slow (3, 3, 14, 14)": "Stoch.RSI.D", "Submarket": "submarket", "Technical Rating": "Recommend.All", "Total Assets (Annual YoY Growth)": "total_assets_yoy_growth_fy", "Total Assets (MRQ)": "total_assets", "Total Assets (Quarterly QoQ Growth)": "total_assets_qoq_growth_fq", "Total Assets (Quarterly YoY Growth)": "total_assets_yoy_growth_fq", "Total Current Assets (MRQ)": "total_current_assets", "Total Debt (Annual YoY Growth)": "total_debt_yoy_growth_fy", "Total Debt (MRQ)": "total_debt", "Total Debt (Quarterly QoQ Growth)": "total_debt_qoq_growth_fq", "Total Debt (Quarterly YoY Growth)": "total_debt_yoy_growth_fq", "Total Liabilities (FY)": "total_liabilities_fy", "Total Liabilities (MRQ)": "total_liabilities_fq", "Total Revenue (FY)": "total_revenue", "Total Shares Outstanding": "total_shares_outstanding_fundamental", "Ultimate Oscillator (7, 14, 28)": "UO", "Upcoming Earnings Date": "earnings_release_next_date", "Volatility": "Volatility.D", "Volatility Month": "Volatility.M", "Volatility Week": "Volatility.W", "Volume": "volume", "Volume Weighted Average Price": "VWAP", "Volume Weighted Moving Average (20)": "VWMA", "Volume*Price": "Value.Traded", "Weekly Performance": "Perf.W", "Williams Percent Range (14)": "W.R", "Yearly Performance": "Perf.Y", "YTD Performance": "Perf.YTD", "type": "type", "subtype": "subtype", "name": "name", "logoid": "logoid", "market": "market", "description": "description", "update_mode": "update_mode", "pricescale": "pricescale", "minmov": "minmov", "minmove2": "minmove2", "fractional": "fractional", "currency": "currency", "fundamental_currency_code": "fundamental_currency_code"};
+const STX_CATS = [["Performance", ["3-Month Performance", "5Y Performance", "6-Month Performance", "All Time Performance", "Monthly Performance", "Weekly Performance", "Yearly Performance", "YTD Performance"]], ["Change", ["Change", "Change %", "Change 15m", "Change 15m, %", "Change 1h", "Change 1h, %", "Change 1m", "Change 1M", "Change 1m, %", "Change 1M, %", "Change 1W", "Change 1W, %", "Change 4h", "Change 4h, %", "Change 5m", "Change 5m, %", "Change from Open", "Change from Open %", "Gap %", "Post-market Change", "Post-market Change %", "Pre-market Change", "Pre-market Change %", "Pre-market Change from Open", "Pre-market Change from Open %", "Pre-market Gap %"]], ["Highs/Lows", ["1-Month High", "1-Month Low", "3-Month High", "3-Month Low", "52 Week High", "52 Week Low", "6-Month High", "6-Month Low", "All Time High", "All Time Low", "High", "Low", "Open", "Post-market Close", "Post-market High", "Post-market Low", "Post-market Open", "Pre-market Close", "Pre-market High", "Pre-market Low", "Pre-market Open", "Price"]], ["Technical", ["Aroon Down (14)", "Aroon Up (14)", "Average Day Range (14)", "Average Directional Index (14)", "Average True Range (14)", "Awesome Oscillator", "Bollinger Lower Band (20)", "Bollinger Upper Band (20)", "Bull Bear Power", "Chaikin Money Flow (20)", "Commodity Channel Index (20)", "Donchian Channels Lower Band (20)", "Donchian Channels Upper Band (20)", "Exponential Moving Average (10)", "Exponential Moving Average (100)", "Exponential Moving Average (20)", "Exponential Moving Average (200)", "Exponential Moving Average (30)", "Exponential Moving Average (5)", "Exponential Moving Average (50)", "Hull Moving Average (9)", "Ichimoku Base Line (9, 26, 52, 26)", "Ichimoku Conversion Line (9, 26, 52, 26)", "Ichimoku Leading Span A (9, 26, 52, 26)", "Ichimoku Leading Span B (9, 26, 52, 26)", "Keltner Channels Lower Band (20)", "Keltner Channels Upper Band (20)", "MACD Level (12, 26)", "MACD Signal (12, 26)", "Momentum (10)", "Money Flow (14)", "Moving Averages Rating", "Negative Directional Indicator (14)", "Oscillators Rating", "Parabolic SAR", "Pivot Camarilla P", "Pivot Camarilla R1", "Pivot Camarilla R2", "Pivot Camarilla R3", "Pivot Camarilla S1", "Pivot Camarilla S2", "Pivot Camarilla S3", "Pivot Classic P", "Pivot Classic R1", "Pivot Classic R2", "Pivot Classic R3", "Pivot Classic S1", "Pivot Classic S2", "Pivot Classic S3", "Pivot DM P", "Pivot DM R1", "Pivot DM S1", "Pivot Fibonacci P", "Pivot Fibonacci R1", "Pivot Fibonacci R2", "Pivot Fibonacci R3", "Pivot Fibonacci S1", "Pivot Fibonacci S2", "Pivot Fibonacci S3", "Pivot Woodie P", "Pivot Woodie R1", "Pivot Woodie R2", "Pivot Woodie R3", "Pivot Woodie S1", "Pivot Woodie S2", "Pivot Woodie S3", "Positive Directional Indicator (14)", "Rate Of Change (9)", "Relative Strength Index (14)", "Relative Strength Index (7)", "Simple Moving Average (10)", "Simple Moving Average (100)", "Simple Moving Average (20)", "Simple Moving Average (200)", "Simple Moving Average (30)", "Simple Moving Average (5)", "Simple Moving Average (50)", "Stochastic %D (14, 3, 3)", "Stochastic %K (14, 3, 3)", "Stochastic RSI Fast (3, 3, 14, 14)", "Stochastic RSI Slow (3, 3, 14, 14)", "Technical Rating", "Ultimate Oscillator (7, 14, 28)", "Volatility", "Volatility Month", "Volatility Week", "Williams Percent Range (14)"]], ["Volume", ["Average Volume (10 day)", "Average Volume (30 day)", "Average Volume (60 day)", "Average Volume (90 day)", "Post-market Volume", "Pre-market Volume", "Relative Volume", "Relative Volume at Time", "Volume", "Volume Weighted Average Price", "Volume Weighted Moving Average (20)", "Volume*Price"]], ["Fundamentals", ["1-Year Beta", "Basic EPS (FY)", "Basic EPS (TTM)", "Cash & Equivalents (FY)", "Cash & Equivalents (MRQ)", "Cash and short term investments (FY)", "Cash and short term investments (MRQ)", "Current Ratio (MRQ)", "Debt to Equity Ratio (MRQ)", "Dividend Yield Forward", "Dividends Paid (FY)", "Dividends per share (Annual YoY Growth)", "Dividends per Share (FY)", "Dividends per Share (MRQ)", "EBITDA (Annual YoY Growth)", "EBITDA (Quarterly QoQ Growth)", "EBITDA (Quarterly YoY Growth)", "EBITDA (TTM YoY Growth)", "EBITDA (TTM)", "Enterprise Value (MRQ)", "Enterprise Value/EBITDA (TTM)", "EPS Diluted (Annual YoY Growth)", "EPS Diluted (FY)", "EPS Diluted (MRQ)", "EPS Diluted (Quarterly QoQ Growth)", "EPS Diluted (Quarterly YoY Growth)", "EPS Diluted (TTM YoY Growth)", "EPS Diluted (TTM)", "EPS Forecast (MRQ)", "Free Cash Flow (Annual YoY Growth)", "Free Cash Flow (Quarterly QoQ Growth)", "Free Cash Flow (Quarterly YoY Growth)", "Free Cash Flow (TTM YoY Growth)", "Free Cash Flow Margin (FY)", "Free Cash Flow Margin (TTM)", "Goodwill", "Gross Margin (FY)", "Gross Margin (TTM)", "Gross Profit (Annual YoY Growth)", "Gross Profit (FY)", "Gross Profit (MRQ)", "Gross Profit (Quarterly QoQ Growth)", "Gross Profit (Quarterly YoY Growth)", "Gross Profit (TTM YoY Growth)", "Last Year Revenue (FY)", "Net Debt (MRQ)", "Net Income (Annual YoY Growth)", "Net Income (FY)", "Net Income (Quarterly QoQ Growth)", "Net Income (Quarterly YoY Growth)", "Net Income (TTM YoY Growth)", "Net Margin (FY)", "Net Margin (TTM)", "Operating Margin (FY)", "Operating Margin (TTM)", "Pretax Margin (TTM)", "Price to Book (FY)", "Price to Book (MRQ)", "Price to Earnings Ratio (TTM)", "Price to Free Cash Flow (TTM)", "Price to Revenue Ratio (TTM)", "Price to Sales (FY)", "Quick Ratio (MRQ)", "Research & development Ratio (FY)", "Research & development Ratio (TTM)", "Return on Assets (TTM)", "Return on Equity (TTM)", "Return on Invested Capital (TTM)", "Revenue (Annual YoY Growth)", "Revenue (Quarterly QoQ Growth)", "Revenue (Quarterly YoY Growth)", "Revenue (TTM YoY Growth)", "Revenue per Employee (FY)", "Selling General & Admin expenses Ratio (FY)", "Selling General & Admin expenses Ratio (TTM)", "Total Assets (Annual YoY Growth)", "Total Assets (MRQ)", "Total Assets (Quarterly QoQ Growth)", "Total Assets (Quarterly YoY Growth)", "Total Current Assets (MRQ)", "Total Debt (Annual YoY Growth)", "Total Debt (MRQ)", "Total Debt (Quarterly QoQ Growth)", "Total Debt (Quarterly YoY Growth)", "Total Liabilities (FY)", "Total Liabilities (MRQ)", "Total Revenue (FY)"]], ["Meta", ["Country", "currency", "description", "Exchange", "fractional", "fundamental_currency_code", "Industry", "logoid", "market", "Market Capitalization", "minmov", "minmove2", "name", "Number of Employees", "Number of Shareholders", "Pattern", "pricescale", "Recent Earnings Date", "Sector", "Shares Float", "Submarket", "subtype", "Total Shares Outstanding", "type", "Upcoming Earnings Date", "update_mode"]]];
+
+// Ported directly from MAPPING_OVERRIDES + TradingViewFieldValidator in ai_screener_backtest_final.py (lines 887-921, 958-964)
+const STX_OVERRIDES = [
+  ["market cap", "Market Capitalization"], ["market capitalization", "Market Capitalization"], ["mcap", "Market Capitalization"],
+  ["dollar volume", "Volume*Price"], ["value traded", "Volume*Price"], ["volume*price", "Volume*Price"],
+  ["relative volume", "Relative Volume"], ["relvol", "Relative Volume"], ["rvol", "Relative Volume"], ["rel vol", "Relative Volume"],
+  ["avg volume", "Average Volume (10 day)"], ["average volume", "Average Volume (10 day)"],
+  ["shares float", "Shares Float"], ["float", "Shares Float"],
+  ["price to earnings", "Price to Earnings Ratio (TTM)"], ["pe ratio", "Price to Earnings Ratio (TTM)"], ["p/e", "Price to Earnings Ratio (TTM)"],
+  ["rsi(7)", "Relative Strength Index (7)"], ["rsi 7", "Relative Strength Index (7)"], ["rsi", "Relative Strength Index (14)"],
+  ["average true range", "Average True Range (14)"], ["atr", "Average True Range (14)"],
+  ["volatility week", "Volatility Week"], ["volatility month", "Volatility Month"], ["volatility", "Volatility"],
+  ["monthly performance", "Monthly Performance"], ["1-month performance", "Monthly Performance"], ["1 month performance", "Monthly Performance"], ["1m perf", "Monthly Performance"],
+  ["weekly performance", "Weekly Performance"], ["1-week performance", "Weekly Performance"], ["1 week performance", "Weekly Performance"], ["1w perf", "Weekly Performance"],
+  ["3-month performance", "3-Month Performance"], ["3m perf", "3-Month Performance"],
+  ["6-month performance", "6-Month Performance"], ["6m perf", "6-Month Performance"],
+  ["yearly performance", "Yearly Performance"], ["1-year performance", "Yearly Performance"], ["1 year performance", "Yearly Performance"], ["1y perf", "Yearly Performance"],
+  ["ytd performance", "YTD Performance"], ["ytd", "YTD Performance"],
+  ["price change", "Change %"], ["change %", "Change %"], ["daily change", "Change %"], ["gap", "Gap %"],
+  ["beta", "1-Year Beta"], ["debt to equity", "Debt to Equity Ratio (MRQ)"], ["return on equity", "Return on Equity (TTM)"], ["roe", "Return on Equity (TTM)"],
+  ["gross margin", "Gross Margin (TTM)"], ["price", "Price"], ["close", "Price"], ["volume", "Volume"]
+];
+const STX_CAT_FIELDS = new Set(["market", "submarket", "sector", "industry", "country", "currency", "description", "name", "subtype", "fundamental_currency_code", "update_mode"]);
+
+// Ported from parse_token_to_number in ai_screener_backtest_final.py (lines 540-591): handles K/M/B, Thousand/Million/Billion, $, %, and negatives
+function stxParseNum(tok) {
+  if (tok == null) return NaN;
+  let s = String(tok).trim().replace(/[\u2013\u2014]/g, '-').replace(/[$,\s]/g, '');
+  if (!s) return NaN;
+  if (s.endsWith('%')) s = s.slice(0, -1);
+  let sign = 1;
+  if (s.startsWith('-')) { sign = -1; s = s.slice(1); }
+  else if (s.startsWith('+')) s = s.slice(1);
+  let mult = 1;
+  if (/billion$/i.test(s)) { mult = 1e9; s = s.replace(/billion$/i, ''); }
+  else if (/million$/i.test(s)) { mult = 1e6; s = s.replace(/million$/i, ''); }
+  else if (/thousand$/i.test(s)) { mult = 1e3; s = s.replace(/thousand$/i, ''); }
+  else if (/[bB]$/.test(s)) { mult = 1e9; s = s.slice(0, -1); }
+  else if (/[mM]$/.test(s)) { mult = 1e6; s = s.slice(0, -1); }
+  else if (/[kK]$/.test(s)) { mult = 1e3; s = s.slice(0, -1); }
+  const v = Number(s);
+  return isFinite(v) && s !== '' ? sign * v * mult : NaN;
+}
+
+function stxFmtNum(n) {
+  if (!isFinite(n)) return '';
+  const a = Math.abs(n);
+  if (a >= 1e9 && a % 1e7 === 0) return (n / 1e9) + 'B';
+  if (a >= 1e6 && a % 1e4 === 0) return (n / 1e6) + 'M';
+  if (a >= 1e3 && a % 100 === 0) return (n / 1e3) + 'K';
+  return Number(n.toFixed(3)).toString();
+}
+
+function stxDiceSim(a, b) {
+  const x = a.toLowerCase().replace(/[^a-z0-9]/g, ''), y = b.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!x || !y) return 0;
+  if (x === y) return 1;
+  if (x.length < 2 || y.length < 2) return y.includes(x) ? 0.8 : 0;
+  const bg = new Map();
+  for (let i = 0; i < x.length - 1; i++) { const g = x.slice(i, i + 2); bg.set(g, (bg.get(g) || 0) + 1); }
+  let hit = 0;
+  for (let i = 0; i < y.length - 1; i++) { const g = y.slice(i, i + 2), c = bg.get(g) || 0; if (c > 0) { bg.set(g, c - 1); hit++; } }
+  return (2 * hit) / (x.length + y.length - 2);
+}
+
+// Ported from map_filter_names + hybrid_best_match in ai_screener_backtest_final.py (lines 818-1003)
+function stxMatchCol(rawName) {
+  let q = String(rawName || '').trim();
+  if (!q) return null;
+  // Indicator shorthand normalizer (e.g. "50-day SMA" / "SMA(50)" -> "Simple Moving Average (50)")
+  const mSma = q.match(/^(?:(\d+)[\-\s]*day\s*sma|sma\s*\(?\s*(\d+)\s*\)?)$/i);
+  if (mSma) { const n = mSma[1] || mSma[2], cand = `Simple Moving Average (${n})`; if (STX_COLS[cand]) return { label: cand, method: 'indicator' }; }
+  const mEma = q.match(/^(?:(\d+)[\-\s]*day\s*ema|ema\s*\(?\s*(\d+)\s*\)?)$/i);
+  if (mEma) { const n = mEma[1] || mEma[2], cand = `Exponential Moving Average (${n})`; if (STX_COLS[cand]) return { label: cand, method: 'indicator' }; }
+  const mRsi = q.match(/^(?:(\d+)[\-\s]*day\s*rsi|rsi\s*\(?\s*(\d+)\s*\)?)$/i);
+  if (mRsi) { const n = mRsi[1] || mRsi[2], cand = `Relative Strength Index (${n})`; if (STX_COLS[cand]) return { label: cand, method: 'indicator' }; }
+
+  const ql = q.toLowerCase();
+  if (ql === 'market') return { label: 'Market Capitalization', method: 'override(market->mcap)' };
+  for (const k of Object.keys(STX_COLS)) {
+    if (k.toLowerCase() === ql || STX_COLS[k].toLowerCase() === ql) return { label: k, method: 'exact' };
+  }
+  for (const [pat, target] of STX_OVERRIDES) {
+    if (ql.includes(pat)) return { label: target, method: 'override' };
+  }
+  let best = null, bestSc = 0;
+  for (const k of Object.keys(STX_COLS)) {
+    if (STX_CAT_FIELDS.has(STX_COLS[k].toLowerCase())) continue;
+    const sc = stxDiceSim(q, k);
+    if (sc > bestSc) { bestSc = sc; best = k; }
+  }
+  return best && bestSc >= 0.35 ? { label: best, method: 'fuzzy' } : null;
+}
+
+// Ported from parse_llm_filters in ai_screener_backtest_final.py (lines 613-692)
+function stxParseNaturalText(txt) {
+  const parts = String(txt || '').split(/[;\n]+|,(?=\s*[A-Za-z0-9\-\s()\/%*]+?(?::|\s*(?:>=|<=|>|<|=|\bbetween\b|\bfrom\b)))/i).map(s => s.trim()).filter(Boolean);
+  const out = [], notes = [], seen = new Set();
+  for (let p of parts) {
+    p = p.replace(/^\d+\.\s*/, '').replace(/^filter\s+/i, '').trim();
+    let mB = p.match(/^(.+?)(?::|\s+)\b(?:between|from)\s+([^\s,]+(?:\s*(?:thousand|million|billion))?)\s*(?:and|to|,|\.\.)\s*([^\s,]+(?:\s*(?:thousand|million|billion))?)$/i);
+    if (mB) {
+      const mc = stxMatchCol(mB[1]);
+      const a = stxParseNum(mB[2]), b = stxParseNum(mB[3]);
+      if (mc && isFinite(a) && isFinite(b)) {
+        const lo = Math.min(a, b), hi = Math.max(a, b), key = `${mc.label}|between|${lo},${hi}`;
+        if (!seen.has(key)) { seen.add(key); out.push({ left: mc.label, op: 'between', right: `${stxFmtNum(lo)}, ${stxFmtNum(hi)}` }); notes.push(`${mc.label} [${mc.method}]`); }
+      }
+      continue;
+    }
+    let mC = p.match(/^(.+?)\s*(?::\s*)?(>=|<=|>|<|==|=|\bat least\b|\bat most\b|\babove\b|\bbelow\b|\bover\b|\bunder\b)\s*(.+)$/i);
+    if (mC) {
+      const mc = stxMatchCol(mC[1]);
+      const rawOp = mC[2].toLowerCase();
+      const op = (rawOp === '<' || rawOp === '<=' || rawOp === 'at most' || rawOp === 'below' || rawOp === 'under') ? 'lte' : 'gte';
+      const v = stxParseNum(mC[3]);
+      if (mc && isFinite(v)) {
+        const key = `${mc.label}|${op}|${v}`;
+        if (!seen.has(key)) { seen.add(key); out.push({ left: mc.label, op, right: stxFmtNum(v) }); notes.push(`${mc.label} [${mc.method}]`); }
+      }
+    }
+  }
+  return { rows: out, notes };
+}
+
+const STX_AUDIT = {"completed_utc":"2026-11-30T15:10:30Z","date_range":{"first_bar":"2016-01-04","is_window":"2016-01-04..2020-12-31","oos_window":"2021-01-04..2026-11-30"},"universes":{"U1_Fast_3_80":{"rules":"NASDAQ/NYSE common stocks outside S&P 500 (PIT), $3 <= raw_close <= $80, 20d ADV >= $20M/day, 14d ATR% >= 2.0%, >=200 bars history, 30% delisting haircut","avg_daily_members_is":267.6,"avg_daily_members_oos":385.0,"total_unique_members":1088,"delisted_members_included":96},"U2_Broad_3_250":{"rules":"NASDAQ/NYSE common stocks outside S&P 500 (PIT), $3 <= raw_close <= $250, 20d ADV >= $25M/day, >=200 bars history, 30% delisting haircut","avg_daily_members_is":404.7,"avg_daily_members_oos":552.1,"total_unique_members":1141,"delisted_members_included":100}},"benchmarks":{"EW_U1_Fast_3_80":{"2021_oos":{"sharpe":0.6405876988202763,"cagr":0.14936855096274582,"mdd":-0.3750239952678628,"t":1.554516280377648,"expo":1.0,"corr_iwm":0.944,"corr_spy":0.834,"ret_1m":-0.05},"2016_20_is":{"sharpe":1.144739723568886,"cagr":0.2932159627788271,"mdd":-0.4567523688529759,"t":2.5586998765712483,"expo":0.9880857823669579,"corr_iwm":0.946,"corr_spy":0.887,"ret_1m":-0.05}},"EW_U2_Broad_3_250":{"2021_oos":{"sharpe":0.6452496613173051,"cagr":0.1391705526924738,"mdd":-0.35702655062190536,"t":1.565829480137006,"expo":1.0,"corr_iwm":0.953,"corr_spy":0.864,"ret_1m":-0.0413},"2016_20_is":{"sharpe":1.1479536987008778,"cagr":0.2683087351127931,"mdd":-0.43028734943289704,"t":2.5658836910263734,"expo":0.9880857823669579,"corr_iwm":0.947,"corr_spy":0.915,"ret_1m":-0.0413}},"IWM":{"2021_oos":{"sharpe":0.41507578157736813,"cagr":0.07024789067099624,"mdd":-0.3191386848037606,"t":1.0072657674207461,"expo":1.0,"corr_iwm":1.0,"corr_spy":0.837,"ret_1m":-0.0365},"2016_20_is":{"sharpe":0.6824974899490845,"cagr":0.13843377873361318,"mdd":-0.41272787905084984,"t":1.5255050622761264,"expo":0.9936457505957109,"corr_iwm":1.0,"corr_spy":0.893,"ret_1m":-0.0365}},"QQQ":{"2021_oos":{"sharpe":0.6873966503578002,"cagr":0.1402491439503919,"mdd":-0.35002555476848796,"t":1.6681077173760415,"expo":0.9993261455525606,"corr_iwm":0.754,"corr_spy":0.944,"ret_1m":-0.0829},"2016_20_is":{"sharpe":1.1088678600107345,"cagr":0.24543852459808724,"mdd":-0.28558220057337835,"t":2.4785197876227576,"expo":0.9968228752978554,"corr_iwm":0.774,"corr_spy":0.918,"ret_1m":-0.0829}},"SPY":{"2021_oos":{"sharpe":0.8365309556021003,"cagr":0.13520544005190294,"mdd":-0.2449649059767961,"t":2.0300124275227107,"expo":0.9986522911051213,"corr_iwm":0.837,"corr_spy":1.0,"ret_1m":-0.0493},"2016_20_is":{"sharpe":0.8657883106794181,"cagr":0.15235312791310318,"mdd":-0.3379389146437447,"t":1.9351931256179111,"expo":0.9952343129467831,"corr_iwm":0.893,"corr_spy":1.0,"ret_1m":-0.0493}}},"results":[{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"FB017","name":"Volume-exhaustion momentum dip","tier":"validated","origin":"swing_registry","sharpe_2021":0.186,"cagr_2021":0.0119,"mdd_2021":-0.4314,"expo_2021":0.832,"trades_2021":1945,"win_2021":0.5748,"avg_net_2021":0.00181,"sharpe_2016_20":0.739,"cagr_2016_20":0.1039,"trades_2016_20":1042,"ret_1m_nov26":-0.1343,"corr_iwm":0.453,"corr_spy":0.36,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"FB125","name":"Volume-exhaustion high-beta dip","tier":"validated","origin":"swing_registry","sharpe_2021":0.206,"cagr_2021":0.0179,"mdd_2021":-0.4401,"expo_2021":0.832,"trades_2021":1864,"win_2021":0.5724,"avg_net_2021":0.0021,"sharpe_2016_20":0.685,"cagr_2016_20":0.0939,"trades_2016_20":985,"ret_1m_nov26":-0.1361,"corr_iwm":0.446,"corr_spy":0.355,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"LE01","name":"Volume-Exhaustion Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":-0.125,"cagr_2021":-0.0705,"mdd_2021":-0.6155,"expo_2021":0.823,"trades_2021":1921,"win_2021":0.5544,"avg_net_2021":-0.00109,"sharpe_2016_20":0.278,"cagr_2016_20":0.0285,"trades_2016_20":1022,"ret_1m_nov26":-0.0628,"corr_iwm":0.437,"corr_spy":0.333,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"LE02","name":"Coiled-Spring Squeeze Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":-0.131,"cagr_2021":-0.0311,"mdd_2021":-0.4632,"expo_2021":0.741,"trades_2021":869,"win_2021":0.519,"avg_net_2021":-0.00128,"sharpe_2016_20":0.792,"cagr_2016_20":0.056,"trades_2016_20":422,"ret_1m_nov26":-0.0068,"corr_iwm":0.34,"corr_spy":0.272,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R18L26","name":"Leader Dip","tier":"edge","origin":"swing_registry","sharpe_2021":-0.043,"cagr_2021":-0.0868,"mdd_2021":-0.6691,"expo_2021":0.846,"trades_2021":2695,"win_2021":0.5217,"avg_net_2021":-0.00022,"sharpe_2016_20":0.397,"cagr_2016_20":0.0629,"trades_2016_20":1776,"ret_1m_nov26":-0.0814,"corr_iwm":0.427,"corr_spy":0.317,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R2A03_v06","name":"Williams 3-bar channel","tier":"validated","origin":"swing_registry","sharpe_2021":-0.167,"cagr_2021":-0.0927,"mdd_2021":-0.6904,"expo_2021":0.999,"trades_2021":4529,"win_2021":0.6125,"avg_net_2021":-0.00216,"sharpe_2016_20":0.049,"cagr_2016_20":-0.0089,"trades_2016_20":3715,"ret_1m_nov26":-0.1145,"corr_iwm":0.661,"corr_spy":0.603,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R2D08_v08","name":"Volume zone oscillator (13)","tier":"validated","origin":"swing_registry","sharpe_2021":0.449,"cagr_2021":0.1062,"mdd_2021":-0.6162,"expo_2021":1.0,"trades_2021":86,"win_2021":0.6512,"avg_net_2021":0.13841,"sharpe_2016_20":0.843,"cagr_2016_20":0.2137,"trades_2016_20":89,"ret_1m_nov26":-0.2218,"corr_iwm":0.767,"corr_spy":0.688,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"S14A10","name":"High-Beta Momentum Dip (S14A10)","tier":"validated","origin":"swing_registry","sharpe_2021":-0.055,"cagr_2021":-0.0807,"mdd_2021":-0.6528,"expo_2021":0.84,"trades_2021":2551,"win_2021":0.5331,"avg_net_2021":-0.00045,"sharpe_2016_20":0.668,"cagr_2016_20":0.1118,"trades_2016_20":1566,"ret_1m_nov26":-0.1496,"corr_iwm":0.464,"corr_spy":0.367,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"S4P23","name":"High-Beta Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":0.025,"cagr_2021":-0.0604,"mdd_2021":-0.608,"expo_2021":0.84,"trades_2021":2434,"win_2021":0.5164,"avg_net_2021":-0.00039,"sharpe_2016_20":0.621,"cagr_2016_20":0.1052,"trades_2016_20":1560,"ret_1m_nov26":-0.1108,"corr_iwm":0.461,"corr_spy":0.362,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"BASE_R18L26","name":"Leader Dip","tier":"proven","origin":"nightly_specs","sharpe_2021":-0.043,"cagr_2021":-0.0868,"mdd_2021":-0.6691,"expo_2021":0.846,"trades_2021":2695,"win_2021":0.5217,"avg_net_2021":-0.00022,"sharpe_2016_20":0.397,"cagr_2016_20":0.0629,"trades_2016_20":1776,"ret_1m_nov26":-0.0814,"corr_iwm":0.427,"corr_spy":0.317,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"D30_S14_SP_P10_G100","name":"S14A10 S&P500 (max_pos 10, gross 1.0)","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.055,"cagr_2021":-0.0807,"mdd_2021":-0.6528,"expo_2021":0.84,"trades_2021":2551,"win_2021":0.5331,"avg_net_2021":-0.00045,"sharpe_2016_20":0.668,"cagr_2016_20":0.1118,"trades_2016_20":1566,"ret_1m_nov26":-0.1496,"corr_iwm":0.464,"corr_spy":0.367,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"D30_S14_SP_P10_G120","name":"S14A10 S&P500 (max_pos 10, gross 1.2)","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.057,"cagr_2021":-0.1105,"mdd_2021":-0.728,"expo_2021":0.84,"trades_2021":2551,"win_2021":0.5331,"avg_net_2021":-0.00045,"sharpe_2016_20":0.666,"cagr_2016_20":0.1307,"trades_2016_20":1566,"ret_1m_nov26":-0.1777,"corr_iwm":0.464,"corr_spy":0.367,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R32_15","name":"Cross-Sectional Peer Gap Reversal with Long-Memory Trend Drift","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.242,"cagr_2021":-0.1975,"mdd_2021":-0.8094,"expo_2021":0.847,"trades_2021":1158,"win_2021":0.538,"avg_net_2021":-0.00427,"sharpe_2016_20":-0.259,"cagr_2016_20":-0.0777,"trades_2016_20":741,"ret_1m_nov26":-0.1172,"corr_iwm":0.492,"corr_spy":0.366,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R36_07","name":"Chan_svol_id_dip_vix","tier":"promising","origin":"nightly_specs","sharpe_2021":0.742,"cagr_2021":0.1517,"mdd_2021":-0.2619,"expo_2021":0.78,"trades_2021":494,"win_2021":0.5243,"avg_net_2021":0.01099,"sharpe_2016_20":1.018,"cagr_2016_20":0.1787,"trades_2016_20":392,"ret_1m_nov26":-0.0232,"corr_iwm":0.498,"corr_spy":0.4,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R38_17","name":"Peer-Group Relative Trend Dislocation Credit-Breadth Shield","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.297,"cagr_2021":-0.1706,"mdd_2021":-0.8025,"expo_2021":0.629,"trades_2021":604,"win_2021":0.5315,"avg_net_2021":-0.00625,"sharpe_2016_20":-0.088,"cagr_2016_20":-0.0515,"trades_2016_20":561,"ret_1m_nov26":0.0,"corr_iwm":0.387,"corr_spy":0.278,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R39_15","name":"SP500 Fast Decoupled Elasticity","tier":"promising","origin":"nightly_specs","sharpe_2021":0.043,"cagr_2021":-0.046,"mdd_2021":-0.6389,"expo_2021":0.614,"trades_2021":649,"win_2021":0.5624,"avg_net_2021":-0.0005,"sharpe_2016_20":0.034,"cagr_2016_20":-0.0182,"trades_2016_20":623,"ret_1m_nov26":0.0,"corr_iwm":0.387,"corr_spy":0.273,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R40_02","name":"Information Discreteness Tail-Convex Pullback Low Correlation","tier":"promising","origin":"nightly_specs","sharpe_2021":0.677,"cagr_2021":0.1441,"mdd_2021":-0.2496,"expo_2021":0.593,"trades_2021":330,"win_2021":0.6909,"avg_net_2021":0.0124,"sharpe_2016_20":0.996,"cagr_2016_20":0.1936,"trades_2016_20":388,"ret_1m_nov26":0.0,"corr_iwm":0.333,"corr_spy":0.263,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"R40_08","name":"Volume-Accumulated Continuous Flow Rachev Dislocation Long","tier":"promising","origin":"nightly_specs","sharpe_2021":1.053,"cagr_2021":0.2167,"mdd_2021":-0.2101,"expo_2021":0.495,"trades_2021":224,"win_2021":0.7366,"avg_net_2021":0.02482,"sharpe_2016_20":0.706,"cagr_2016_20":0.0978,"trades_2016_20":264,"ret_1m_nov26":0.0,"corr_iwm":0.273,"corr_spy":0.207,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"S14L08","name":"High-beta dip, 2-day exit (S14L08)","tier":"validated","origin":"v2_elite","sharpe_2021":0.259,"cagr_2021":0.0334,"mdd_2021":-0.5311,"expo_2021":0.815,"trades_2021":3571,"win_2021":0.5027,"avg_net_2021":0.00129,"sharpe_2016_20":0.235,"cagr_2016_20":0.0239,"trades_2016_20":1937,"ret_1m_nov26":-0.0977,"corr_iwm":0.394,"corr_spy":0.297,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"S14L19","name":"High-beta dip, time stop (S14L19)","tier":"validated","origin":"v2_elite","sharpe_2021":0.005,"cagr_2021":-0.0673,"mdd_2021":-0.6511,"expo_2021":0.84,"trades_2021":2494,"win_2021":0.5164,"avg_net_2021":-6e-05,"sharpe_2016_20":0.547,"cagr_2016_20":0.0878,"trades_2016_20":1581,"ret_1m_nov26":-0.1166,"corr_iwm":0.467,"corr_spy":0.368,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"S1L20","name":"Bear-market rebound (S1L20)","tier":"validated","origin":"v2_elite","sharpe_2021":0.68,"cagr_2021":0.1217,"mdd_2021":-0.2654,"expo_2021":0.115,"trades_2021":250,"win_2021":0.644,"avg_net_2021":0.02842,"sharpe_2016_20":0.376,"cagr_2016_20":0.0721,"trades_2016_20":143,"ret_1m_nov26":0.0395,"corr_iwm":0.351,"corr_spy":0.402,"open_now":""},{"config":"U1_Fast_3_80_10bps","cost_bps_side":10.0,"id":"S7P21","name":"High-beta dip in calm markets (S7P21)","tier":"validated","origin":"v2_elite","sharpe_2021":-0.027,"cagr_2021":-0.0832,"mdd_2021":-0.7105,"expo_2021":0.761,"trades_2021":2231,"win_2021":0.5128,"avg_net_2021":-0.00071,"sharpe_2016_20":0.11,"cagr_2016_20":0.0047,"trades_2016_20":1282,"ret_1m_nov26":-0.0471,"corr_iwm":0.435,"corr_spy":0.34,"open_now":""},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"FB017","name":"Volume-exhaustion momentum dip","tier":"validated","origin":"swing_registry","sharpe_2021":0.072,"cagr_2021":-0.0211,"mdd_2021":-0.4672,"expo_2021":0.832,"trades_2021":1945,"win_2021":0.5686,"avg_net_2021":0.00081,"sharpe_2016_20":0.598,"cagr_2016_20":0.0812,"trades_2016_20":1042,"ret_1m_nov26":-0.1366,"corr_iwm":0.454,"corr_spy":0.361,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"FB125","name":"Volume-exhaustion high-beta dip","tier":"validated","origin":"swing_registry","sharpe_2021":0.097,"cagr_2021":-0.014,"mdd_2021":-0.4804,"expo_2021":0.832,"trades_2021":1864,"win_2021":0.5671,"avg_net_2021":0.0011,"sharpe_2016_20":0.55,"cagr_2016_20":0.0726,"trades_2016_20":985,"ret_1m_nov26":-0.1382,"corr_iwm":0.447,"corr_spy":0.355,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"LE01","name":"Volume-Exhaustion Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":-0.242,"cagr_2021":-0.1005,"mdd_2021":-0.6454,"expo_2021":0.823,"trades_2021":1921,"win_2021":0.5508,"avg_net_2021":-0.00209,"sharpe_2016_20":0.124,"cagr_2016_20":0.0077,"trades_2016_20":1022,"ret_1m_nov26":-0.0652,"corr_iwm":0.438,"corr_spy":0.333,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"LE02","name":"Coiled-Spring Squeeze Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":-0.228,"cagr_2021":-0.0454,"mdd_2021":-0.494,"expo_2021":0.741,"trades_2021":869,"win_2021":0.5132,"avg_net_2021":-0.00228,"sharpe_2016_20":0.674,"cagr_2016_20":0.0471,"trades_2016_20":422,"ret_1m_nov26":-0.0081,"corr_iwm":0.341,"corr_spy":0.273,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R18L26","name":"Leader Dip","tier":"edge","origin":"swing_registry","sharpe_2021":-0.162,"cagr_2021":-0.1278,"mdd_2021":-0.7307,"expo_2021":0.846,"trades_2021":2695,"win_2021":0.5139,"avg_net_2021":-0.00122,"sharpe_2016_20":0.226,"cagr_2016_20":0.0258,"trades_2016_20":1776,"ret_1m_nov26":-0.0851,"corr_iwm":0.428,"corr_spy":0.318,"open_now":"TREX,TXG,VNT"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R2A03_v06","name":"Williams 3-bar channel","tier":"validated","origin":"swing_registry","sharpe_2021":-0.294,"cagr_2021":-0.127,"mdd_2021":-0.7278,"expo_2021":0.999,"trades_2021":4529,"win_2021":0.6054,"avg_net_2021":-0.00316,"sharpe_2016_20":-0.147,"cagr_2016_20":-0.045,"trades_2016_20":3715,"ret_1m_nov26":-0.1174,"corr_iwm":0.661,"corr_spy":0.603,"open_now":"MSTR"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R2D08_v08","name":"Volume zone oscillator (13)","tier":"validated","origin":"swing_registry","sharpe_2021":0.446,"cagr_2021":0.1044,"mdd_2021":-0.617,"expo_2021":1.0,"trades_2021":86,"win_2021":0.6512,"avg_net_2021":0.13741,"sharpe_2016_20":0.837,"cagr_2016_20":0.2117,"trades_2016_20":89,"ret_1m_nov26":-0.2218,"corr_iwm":0.767,"corr_spy":0.688,"open_now":"AMKR,BMNR,DKNG,FSLY,HIMS,IONQ,ONDS,PAAS,RIVN,RKLB"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"S14A10","name":"High-Beta Momentum Dip (S14A10)","tier":"validated","origin":"swing_registry","sharpe_2021":-0.176,"cagr_2021":-0.1199,"mdd_2021":-0.6926,"expo_2021":0.84,"trades_2021":2551,"win_2021":0.5276,"avg_net_2021":-0.00145,"sharpe_2016_20":0.496,"cagr_2016_20":0.0775,"trades_2016_20":1566,"ret_1m_nov26":-0.153,"corr_iwm":0.465,"corr_spy":0.368,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"S4P23","name":"High-Beta Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":-0.084,"cagr_2021":-0.0986,"mdd_2021":-0.6608,"expo_2021":0.84,"trades_2021":2434,"win_2021":0.5094,"avg_net_2021":-0.00139,"sharpe_2016_20":0.456,"cagr_2016_20":0.0712,"trades_2016_20":1560,"ret_1m_nov26":-0.1137,"corr_iwm":0.461,"corr_spy":0.362,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"BASE_R18L26","name":"Leader Dip","tier":"proven","origin":"nightly_specs","sharpe_2021":-0.162,"cagr_2021":-0.1278,"mdd_2021":-0.7307,"expo_2021":0.846,"trades_2021":2695,"win_2021":0.5139,"avg_net_2021":-0.00122,"sharpe_2016_20":0.226,"cagr_2016_20":0.0258,"trades_2016_20":1776,"ret_1m_nov26":-0.0851,"corr_iwm":0.428,"corr_spy":0.318,"open_now":"TREX,TXG,VNT"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"D30_S14_SP_P10_G100","name":"S14A10 S&P500 (max_pos 10, gross 1.0)","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.176,"cagr_2021":-0.1199,"mdd_2021":-0.6926,"expo_2021":0.84,"trades_2021":2551,"win_2021":0.5276,"avg_net_2021":-0.00145,"sharpe_2016_20":0.496,"cagr_2016_20":0.0775,"trades_2016_20":1566,"ret_1m_nov26":-0.153,"corr_iwm":0.465,"corr_spy":0.368,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"D30_S14_SP_P10_G120","name":"S14A10 S&P500 (max_pos 10, gross 1.2)","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.178,"cagr_2021":-0.1559,"mdd_2021":-0.7673,"expo_2021":0.84,"trades_2021":2551,"win_2021":0.5276,"avg_net_2021":-0.00145,"sharpe_2016_20":0.495,"cagr_2016_20":0.089,"trades_2016_20":1566,"ret_1m_nov26":-0.1818,"corr_iwm":0.465,"corr_spy":0.368,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R32_15","name":"Cross-Sectional Peer Gap Reversal with Long-Memory Trend Drift","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.313,"cagr_2021":-0.2233,"mdd_2021":-0.842,"expo_2021":0.847,"trades_2021":1158,"win_2021":0.5311,"avg_net_2021":-0.00527,"sharpe_2016_20":-0.372,"cagr_2016_20":-0.1,"trades_2016_20":741,"ret_1m_nov26":-0.1185,"corr_iwm":0.492,"corr_spy":0.366,"open_now":""},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R36_07","name":"Chan_svol_id_dip_vix","tier":"promising","origin":"nightly_specs","sharpe_2021":0.693,"cagr_2021":0.1392,"mdd_2021":-0.2717,"expo_2021":0.78,"trades_2021":494,"win_2021":0.5182,"avg_net_2021":0.00999,"sharpe_2016_20":0.963,"cagr_2016_20":0.1672,"trades_2016_20":392,"ret_1m_nov26":-0.0233,"corr_iwm":0.498,"corr_spy":0.4,"open_now":""},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R38_17","name":"Peer-Group Relative Trend Dislocation Credit-Breadth Shield","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.351,"cagr_2021":-0.1874,"mdd_2021":-0.8148,"expo_2021":0.629,"trades_2021":604,"win_2021":0.5232,"avg_net_2021":-0.00725,"sharpe_2016_20":-0.178,"cagr_2016_20":-0.0724,"trades_2016_20":561,"ret_1m_nov26":0.0,"corr_iwm":0.387,"corr_spy":0.278,"open_now":""},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R39_15","name":"SP500 Fast Decoupled Elasticity","tier":"promising","origin":"nightly_specs","sharpe_2021":-0.01,"cagr_2021":-0.0633,"mdd_2021":-0.6618,"expo_2021":0.614,"trades_2021":649,"win_2021":0.5562,"avg_net_2021":-0.0015,"sharpe_2016_20":-0.056,"cagr_2016_20":-0.0382,"trades_2016_20":623,"ret_1m_nov26":0.0,"corr_iwm":0.387,"corr_spy":0.273,"open_now":""},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R40_02","name":"Information Discreteness Tail-Convex Pullback Low Correlation","tier":"promising","origin":"nightly_specs","sharpe_2021":0.631,"cagr_2021":0.1312,"mdd_2021":-0.252,"expo_2021":0.593,"trades_2021":330,"win_2021":0.6879,"avg_net_2021":0.0114,"sharpe_2016_20":0.92,"cagr_2016_20":0.1754,"trades_2016_20":388,"ret_1m_nov26":0.0,"corr_iwm":0.333,"corr_spy":0.263,"open_now":""},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"R40_08","name":"Volume-Accumulated Continuous Flow Rachev Dislocation Long","tier":"promising","origin":"nightly_specs","sharpe_2021":1.018,"cagr_2021":0.2075,"mdd_2021":-0.2127,"expo_2021":0.495,"trades_2021":224,"win_2021":0.7366,"avg_net_2021":0.02382,"sharpe_2016_20":0.637,"cagr_2016_20":0.0864,"trades_2016_20":264,"ret_1m_nov26":0.0,"corr_iwm":0.273,"corr_spy":0.207,"open_now":""},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"S14L08","name":"High-beta dip, 2-day exit (S14L08)","tier":"validated","origin":"v2_elite","sharpe_2021":0.061,"cagr_2021":-0.0276,"mdd_2021":-0.6004,"expo_2021":0.815,"trades_2021":3571,"win_2021":0.4892,"avg_net_2021":0.00029,"sharpe_2016_20":-0.033,"cagr_2016_20":-0.0151,"trades_2016_20":1937,"ret_1m_nov26":-0.1018,"corr_iwm":0.395,"corr_spy":0.299,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"S14L19","name":"High-beta dip, time stop (S14L19)","tier":"validated","origin":"v2_elite","sharpe_2021":-0.106,"cagr_2021":-0.1062,"mdd_2021":-0.6937,"expo_2021":0.84,"trades_2021":2494,"win_2021":0.51,"avg_net_2021":-0.00106,"sharpe_2016_20":0.375,"cagr_2016_20":0.0539,"trades_2016_20":1581,"ret_1m_nov26":-0.1196,"corr_iwm":0.468,"corr_spy":0.369,"open_now":"TXG"},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"S1L20","name":"Bear-market rebound (S1L20)","tier":"validated","origin":"v2_elite","sharpe_2021":0.658,"cagr_2021":0.117,"mdd_2021":-0.2677,"expo_2021":0.115,"trades_2021":250,"win_2021":0.64,"avg_net_2021":0.02742,"sharpe_2016_20":0.366,"cagr_2016_20":0.069,"trades_2016_20":143,"ret_1m_nov26":0.0385,"corr_iwm":0.352,"corr_spy":0.404,"open_now":""},{"config":"U1_Fast_3_80_15bps","cost_bps_side":15.0,"id":"S7P21","name":"High-beta dip in calm markets (S7P21)","tier":"validated","origin":"v2_elite","sharpe_2021":-0.133,"cagr_2021":-0.1208,"mdd_2021":-0.7593,"expo_2021":0.761,"trades_2021":2231,"win_2021":0.5069,"avg_net_2021":-0.00171,"sharpe_2016_20":-0.063,"cagr_2016_20":-0.0233,"trades_2016_20":1282,"ret_1m_nov26":-0.0479,"corr_iwm":0.436,"corr_spy":0.341,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"FB017","name":"Volume-exhaustion momentum dip","tier":"validated","origin":"swing_registry","sharpe_2021":0.165,"cagr_2021":0.0038,"mdd_2021":-0.4446,"expo_2021":0.836,"trades_2021":2165,"win_2021":0.5677,"avg_net_2021":0.00152,"sharpe_2016_20":0.996,"cagr_2016_20":0.1563,"trades_2016_20":1306,"ret_1m_nov26":-0.1485,"corr_iwm":0.46,"corr_spy":0.368,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"FB125","name":"Volume-exhaustion high-beta dip","tier":"validated","origin":"swing_registry","sharpe_2021":0.205,"cagr_2021":0.0163,"mdd_2021":-0.4494,"expo_2021":0.835,"trades_2021":2077,"win_2021":0.5696,"avg_net_2021":0.00191,"sharpe_2016_20":0.904,"cagr_2016_20":0.1362,"trades_2016_20":1214,"ret_1m_nov26":-0.1312,"corr_iwm":0.457,"corr_spy":0.364,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"LE01","name":"Volume-Exhaustion Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":-0.154,"cagr_2021":-0.0844,"mdd_2021":-0.5713,"expo_2021":0.824,"trades_2021":2181,"win_2021":0.5571,"avg_net_2021":-0.00111,"sharpe_2016_20":0.642,"cagr_2016_20":0.0837,"trades_2016_20":1297,"ret_1m_nov26":-0.0623,"corr_iwm":0.446,"corr_spy":0.351,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"LE02","name":"Coiled-Spring Squeeze Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":-0.303,"cagr_2021":-0.0635,"mdd_2021":-0.5322,"expo_2021":0.757,"trades_2021":1092,"win_2021":0.5082,"avg_net_2021":-0.00258,"sharpe_2016_20":0.372,"cagr_2016_20":0.0273,"trades_2016_20":583,"ret_1m_nov26":0.0135,"corr_iwm":0.375,"corr_spy":0.304,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R18L26","name":"Leader Dip","tier":"edge","origin":"swing_registry","sharpe_2021":0.037,"cagr_2021":-0.0581,"mdd_2021":-0.6478,"expo_2021":0.848,"trades_2021":2820,"win_2021":0.5248,"avg_net_2021":0.00027,"sharpe_2016_20":0.64,"cagr_2016_20":0.1179,"trades_2016_20":1994,"ret_1m_nov26":-0.1129,"corr_iwm":0.43,"corr_spy":0.323,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R2A03_v06","name":"Williams 3-bar channel","tier":"validated","origin":"swing_registry","sharpe_2021":-0.303,"cagr_2021":-0.1248,"mdd_2021":-0.7001,"expo_2021":0.998,"trades_2021":4454,"win_2021":0.6167,"avg_net_2021":-0.00314,"sharpe_2016_20":-0.005,"cagr_2016_20":-0.0175,"trades_2016_20":3686,"ret_1m_nov26":-0.1773,"corr_iwm":0.627,"corr_spy":0.609,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R2D08_v08","name":"Volume zone oscillator (13)","tier":"validated","origin":"swing_registry","sharpe_2021":0.095,"cagr_2021":-0.0463,"mdd_2021":-0.744,"expo_2021":1.0,"trades_2021":81,"win_2021":0.6296,"avg_net_2021":0.02788,"sharpe_2016_20":1.019,"cagr_2016_20":0.2633,"trades_2016_20":100,"ret_1m_nov26":-0.2244,"corr_iwm":0.759,"corr_spy":0.728,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"S14A10","name":"High-Beta Momentum Dip (S14A10)","tier":"validated","origin":"swing_registry","sharpe_2021":0.07,"cagr_2021":-0.0396,"mdd_2021":-0.6813,"expo_2021":0.836,"trades_2021":2741,"win_2021":0.5403,"avg_net_2021":0.00063,"sharpe_2016_20":0.734,"cagr_2016_20":0.1292,"trades_2016_20":1855,"ret_1m_nov26":-0.1223,"corr_iwm":0.472,"corr_spy":0.374,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"S4P23","name":"High-Beta Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":-0.157,"cagr_2021":-0.1248,"mdd_2021":-0.6665,"expo_2021":0.833,"trades_2021":2637,"win_2021":0.5207,"avg_net_2021":-0.00172,"sharpe_2016_20":0.627,"cagr_2016_20":0.1089,"trades_2016_20":1847,"ret_1m_nov26":-0.1263,"corr_iwm":0.473,"corr_spy":0.375,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"BASE_R18L26","name":"Leader Dip","tier":"proven","origin":"nightly_specs","sharpe_2021":0.037,"cagr_2021":-0.0581,"mdd_2021":-0.6478,"expo_2021":0.848,"trades_2021":2820,"win_2021":0.5248,"avg_net_2021":0.00027,"sharpe_2016_20":0.64,"cagr_2016_20":0.1179,"trades_2016_20":1994,"ret_1m_nov26":-0.1129,"corr_iwm":0.43,"corr_spy":0.323,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"D30_S14_SP_P10_G100","name":"S14A10 S&P500 (max_pos 10, gross 1.0)","tier":"promising","origin":"nightly_specs","sharpe_2021":0.07,"cagr_2021":-0.0396,"mdd_2021":-0.6813,"expo_2021":0.836,"trades_2021":2741,"win_2021":0.5403,"avg_net_2021":0.00063,"sharpe_2016_20":0.734,"cagr_2016_20":0.1292,"trades_2016_20":1855,"ret_1m_nov26":-0.1223,"corr_iwm":0.472,"corr_spy":0.374,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"D30_S14_SP_P10_G120","name":"S14A10 S&P500 (max_pos 10, gross 1.2)","tier":"promising","origin":"nightly_specs","sharpe_2021":0.067,"cagr_2021":-0.0631,"mdd_2021":-0.7539,"expo_2021":0.836,"trades_2021":2741,"win_2021":0.5403,"avg_net_2021":0.00063,"sharpe_2016_20":0.731,"cagr_2016_20":0.1513,"trades_2016_20":1855,"ret_1m_nov26":-0.1459,"corr_iwm":0.472,"corr_spy":0.374,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R32_15","name":"Cross-Sectional Peer Gap Reversal with Long-Memory Trend Drift","tier":"promising","origin":"nightly_specs","sharpe_2021":0.212,"cagr_2021":-0.0059,"mdd_2021":-0.5791,"expo_2021":0.852,"trades_2021":1193,"win_2021":0.5759,"avg_net_2021":0.00198,"sharpe_2016_20":-0.252,"cagr_2016_20":-0.0696,"trades_2016_20":744,"ret_1m_nov26":-0.1953,"corr_iwm":0.488,"corr_spy":0.396,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R36_07","name":"Chan_svol_id_dip_vix","tier":"promising","origin":"nightly_specs","sharpe_2021":0.372,"cagr_2021":0.0633,"mdd_2021":-0.283,"expo_2021":0.792,"trades_2021":581,"win_2021":0.4991,"avg_net_2021":0.00327,"sharpe_2016_20":0.648,"cagr_2016_20":0.1009,"trades_2016_20":431,"ret_1m_nov26":-0.0232,"corr_iwm":0.505,"corr_spy":0.428,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R38_17","name":"Peer-Group Relative Trend Dislocation Credit-Breadth Shield","tier":"promising","origin":"nightly_specs","sharpe_2021":0.166,"cagr_2021":-0.0105,"mdd_2021":-0.5384,"expo_2021":0.691,"trades_2021":687,"win_2021":0.5648,"avg_net_2021":0.00167,"sharpe_2016_20":0.132,"cagr_2016_20":0.0049,"trades_2016_20":593,"ret_1m_nov26":-0.0466,"corr_iwm":0.391,"corr_spy":0.305,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R39_15","name":"SP500 Fast Decoupled Elasticity","tier":"promising","origin":"nightly_specs","sharpe_2021":0.251,"cagr_2021":0.0266,"mdd_2021":-0.4105,"expo_2021":0.644,"trades_2021":731,"win_2021":0.5568,"avg_net_2021":0.00251,"sharpe_2016_20":-0.116,"cagr_2016_20":-0.0467,"trades_2016_20":652,"ret_1m_nov26":0.0,"corr_iwm":0.376,"corr_spy":0.296,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R40_02","name":"Information Discreteness Tail-Convex Pullback Low Correlation","tier":"promising","origin":"nightly_specs","sharpe_2021":0.545,"cagr_2021":0.1103,"mdd_2021":-0.4074,"expo_2021":0.66,"trades_2021":442,"win_2021":0.6787,"avg_net_2021":0.00772,"sharpe_2016_20":1.016,"cagr_2016_20":0.1935,"trades_2016_20":509,"ret_1m_nov26":0.0,"corr_iwm":0.373,"corr_spy":0.306,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"R40_08","name":"Volume-Accumulated Continuous Flow Rachev Dislocation Long","tier":"promising","origin":"nightly_specs","sharpe_2021":0.665,"cagr_2021":0.1284,"mdd_2021":-0.3111,"expo_2021":0.627,"trades_2021":360,"win_2021":0.7083,"avg_net_2021":0.00954,"sharpe_2016_20":0.719,"cagr_2016_20":0.1059,"trades_2016_20":401,"ret_1m_nov26":0.0,"corr_iwm":0.334,"corr_spy":0.259,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"S14L08","name":"High-beta dip, 2-day exit (S14L08)","tier":"validated","origin":"v2_elite","sharpe_2021":0.197,"cagr_2021":0.0136,"mdd_2021":-0.5646,"expo_2021":0.814,"trades_2021":4051,"win_2021":0.5093,"avg_net_2021":0.00087,"sharpe_2016_20":0.159,"cagr_2016_20":0.0129,"trades_2016_20":2439,"ret_1m_nov26":-0.0975,"corr_iwm":0.408,"corr_spy":0.31,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"S14L19","name":"High-beta dip, time stop (S14L19)","tier":"validated","origin":"v2_elite","sharpe_2021":-0.226,"cagr_2021":-0.145,"mdd_2021":-0.705,"expo_2021":0.833,"trades_2021":2721,"win_2021":0.5215,"avg_net_2021":-0.00181,"sharpe_2016_20":0.548,"cagr_2016_20":0.091,"trades_2016_20":1891,"ret_1m_nov26":-0.1319,"corr_iwm":0.468,"corr_spy":0.372,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"S1L20","name":"Bear-market rebound (S1L20)","tier":"validated","origin":"v2_elite","sharpe_2021":0.752,"cagr_2021":0.1394,"mdd_2021":-0.2628,"expo_2021":0.115,"trades_2021":251,"win_2021":0.6534,"avg_net_2021":0.03181,"sharpe_2016_20":0.333,"cagr_2016_20":0.0584,"trades_2016_20":143,"ret_1m_nov26":0.0373,"corr_iwm":0.357,"corr_spy":0.416,"open_now":""},{"config":"U2_Broad_3_250_10bps","cost_bps_side":10.0,"id":"S7P21","name":"High-beta dip in calm markets (S7P21)","tier":"validated","origin":"v2_elite","sharpe_2021":-0.187,"cagr_2021":-0.1407,"mdd_2021":-0.7628,"expo_2021":0.758,"trades_2021":2402,"win_2021":0.5137,"avg_net_2021":-0.00184,"sharpe_2016_20":0.033,"cagr_2016_20":-0.0091,"trades_2016_20":1547,"ret_1m_nov26":-0.0834,"corr_iwm":0.444,"corr_spy":0.35,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"FB017","name":"Volume-exhaustion momentum dip","tier":"validated","origin":"swing_registry","sharpe_2021":1.521,"cagr_2021":0.1881,"mdd_2021":-0.115,"expo_2021":0.782,"trades_2021":1252,"win_2021":0.6398,"avg_net_2021":0.00841,"sharpe_2016_20":1.296,"cagr_2016_20":0.1147,"trades_2016_20":1095,"ret_1m_nov26":-0.0385,"corr_iwm":0.435,"corr_spy":0.397,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"FB125","name":"Volume-exhaustion high-beta dip","tier":"validated","origin":"swing_registry","sharpe_2021":1.591,"cagr_2021":0.1887,"mdd_2021":-0.1247,"expo_2021":0.761,"trades_2021":1124,"win_2021":0.645,"avg_net_2021":0.00935,"sharpe_2016_20":1.521,"cagr_2016_20":0.1236,"trades_2016_20":937,"ret_1m_nov26":-0.0448,"corr_iwm":0.423,"corr_spy":0.387,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"LE01","name":"Volume-Exhaustion Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":1.229,"cagr_2021":0.1565,"mdd_2021":-0.154,"expo_2021":0.758,"trades_2021":1227,"win_2021":0.6267,"avg_net_2021":0.00735,"sharpe_2016_20":1.369,"cagr_2016_20":0.1087,"trades_2016_20":1004,"ret_1m_nov26":-0.0281,"corr_iwm":0.395,"corr_spy":0.357,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"LE02","name":"Coiled-Spring Squeeze Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":1.028,"cagr_2021":0.0755,"mdd_2021":-0.1049,"expo_2021":0.582,"trades_2021":534,"win_2021":0.6423,"avg_net_2021":0.00819,"sharpe_2016_20":0.845,"cagr_2016_20":0.0459,"trades_2016_20":517,"ret_1m_nov26":0.0058,"corr_iwm":0.302,"corr_spy":0.289,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R18L26","name":"Leader Dip","tier":"edge","origin":"swing_registry","sharpe_2021":1.325,"cagr_2021":0.2157,"mdd_2021":-0.1361,"expo_2021":0.828,"trades_2021":2209,"win_2021":0.603,"avg_net_2021":0.00548,"sharpe_2016_20":1.282,"cagr_2016_20":0.1361,"trades_2016_20":1372,"ret_1m_nov26":-0.0716,"corr_iwm":0.437,"corr_spy":0.413,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R2A03_v06","name":"Williams 3-bar channel","tier":"validated","origin":"swing_registry","sharpe_2021":0.318,"cagr_2021":0.0387,"mdd_2021":-0.2673,"expo_2021":0.999,"trades_2021":4453,"win_2021":0.6434,"avg_net_2021":0.00113,"sharpe_2016_20":0.357,"cagr_2016_20":0.0446,"trades_2016_20":3700,"ret_1m_nov26":-0.0083,"corr_iwm":0.599,"corr_spy":0.724,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R2D08_v08","name":"Volume zone oscillator (13)","tier":"validated","origin":"swing_registry","sharpe_2021":0.982,"cagr_2021":0.2037,"mdd_2021":-0.2654,"expo_2021":1.0,"trades_2021":81,"win_2021":0.7407,"avg_net_2021":0.13494,"sharpe_2016_20":0.874,"cagr_2016_20":0.1713,"trades_2016_20":78,"ret_1m_nov26":-0.0888,"corr_iwm":0.72,"corr_spy":0.876,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"S14A10","name":"High-Beta Momentum Dip (S14A10)","tier":"validated","origin":"swing_registry","sharpe_2021":1.32,"cagr_2021":0.2413,"mdd_2021":-0.1462,"expo_2021":0.804,"trades_2021":1891,"win_2021":0.6066,"avg_net_2021":0.00716,"sharpe_2016_20":1.303,"cagr_2016_20":0.1539,"trades_2016_20":1553,"ret_1m_nov26":-0.0523,"corr_iwm":0.453,"corr_spy":0.424,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"S4P23","name":"High-Beta Leader Dip","tier":"validated","origin":"swing_registry","sharpe_2021":1.431,"cagr_2021":0.2723,"mdd_2021":-0.1739,"expo_2021":0.804,"trades_2021":1923,"win_2021":0.6157,"avg_net_2021":0.00774,"sharpe_2016_20":1.362,"cagr_2016_20":0.1588,"trades_2016_20":1587,"ret_1m_nov26":-0.0412,"corr_iwm":0.453,"corr_spy":0.428,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"BASE_R18L26","name":"Leader Dip","tier":"proven","origin":"nightly_specs","sharpe_2021":1.325,"cagr_2021":0.2157,"mdd_2021":-0.1361,"expo_2021":0.828,"trades_2021":2209,"win_2021":0.603,"avg_net_2021":0.00548,"sharpe_2016_20":1.282,"cagr_2016_20":0.1361,"trades_2016_20":1372,"ret_1m_nov26":-0.0716,"corr_iwm":0.437,"corr_spy":0.413,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"D30_S14_SP_P10_G100","name":"S14A10 S&P500 (max_pos 10, gross 1.0)","tier":"promising","origin":"nightly_specs","sharpe_2021":1.32,"cagr_2021":0.2413,"mdd_2021":-0.1462,"expo_2021":0.804,"trades_2021":1891,"win_2021":0.6066,"avg_net_2021":0.00716,"sharpe_2016_20":1.303,"cagr_2016_20":0.1539,"trades_2016_20":1553,"ret_1m_nov26":-0.0523,"corr_iwm":0.453,"corr_spy":0.424,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"D30_S14_SP_P10_G120","name":"S14A10 S&P500 (max_pos 10, gross 1.2)","tier":"promising","origin":"nightly_specs","sharpe_2021":1.317,"cagr_2021":0.2906,"mdd_2021":-0.1737,"expo_2021":0.804,"trades_2021":1891,"win_2021":0.6066,"avg_net_2021":0.00716,"sharpe_2016_20":1.298,"cagr_2016_20":0.1847,"trades_2016_20":1553,"ret_1m_nov26":-0.0629,"corr_iwm":0.453,"corr_spy":0.424,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R32_15","name":"Cross-Sectional Peer Gap Reversal with Long-Memory Trend Drift","tier":"promising","origin":"nightly_specs","sharpe_2021":0.881,"cagr_2021":0.1949,"mdd_2021":-0.3526,"expo_2021":0.863,"trades_2021":1079,"win_2021":0.5996,"avg_net_2021":0.00672,"sharpe_2016_20":0.612,"cagr_2016_20":0.0745,"trades_2016_20":657,"ret_1m_nov26":0.024,"corr_iwm":0.445,"corr_spy":0.449,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R36_07","name":"Chan_svol_id_dip_vix","tier":"promising","origin":"nightly_specs","sharpe_2021":1.143,"cagr_2021":0.1894,"mdd_2021":-0.2165,"expo_2021":0.803,"trades_2021":598,"win_2021":0.5702,"avg_net_2021":0.01239,"sharpe_2016_20":0.637,"cagr_2016_20":0.0687,"trades_2016_20":434,"ret_1m_nov26":0.005,"corr_iwm":0.472,"corr_spy":0.459,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R38_17","name":"Peer-Group Relative Trend Dislocation Credit-Breadth Shield","tier":"promising","origin":"nightly_specs","sharpe_2021":1.043,"cagr_2021":0.2106,"mdd_2021":-0.2744,"expo_2021":0.718,"trades_2021":625,"win_2021":0.6016,"avg_net_2021":0.00977,"sharpe_2016_20":0.85,"cagr_2016_20":0.1152,"trades_2016_20":513,"ret_1m_nov26":-0.0502,"corr_iwm":0.364,"corr_spy":0.381,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R39_15","name":"SP500 Fast Decoupled Elasticity","tier":"promising","origin":"nightly_specs","sharpe_2021":1.09,"cagr_2021":0.1963,"mdd_2021":-0.1835,"expo_2021":0.702,"trades_2021":656,"win_2021":0.5976,"avg_net_2021":0.01011,"sharpe_2016_20":0.324,"cagr_2016_20":0.0344,"trades_2016_20":552,"ret_1m_nov26":-0.0331,"corr_iwm":0.388,"corr_spy":0.403,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R40_02","name":"Information Discreteness Tail-Convex Pullback Low Correlation","tier":"promising","origin":"nightly_specs","sharpe_2021":1.017,"cagr_2021":0.1575,"mdd_2021":-0.2289,"expo_2021":0.64,"trades_2021":477,"win_2021":0.7212,"avg_net_2021":0.0092,"sharpe_2016_20":0.927,"cagr_2016_20":0.1095,"trades_2016_20":464,"ret_1m_nov26":0.0,"corr_iwm":0.352,"corr_spy":0.352,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"R40_08","name":"Volume-Accumulated Continuous Flow Rachev Dislocation Long","tier":"promising","origin":"nightly_specs","sharpe_2021":1.229,"cagr_2021":0.1517,"mdd_2021":-0.2011,"expo_2021":0.62,"trades_2021":383,"win_2021":0.7128,"avg_net_2021":0.0108,"sharpe_2016_20":0.355,"cagr_2016_20":0.0316,"trades_2016_20":371,"ret_1m_nov26":0.0,"corr_iwm":0.334,"corr_spy":0.324,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"S14L08","name":"High-beta dip, 2-day exit (S14L08)","tier":"validated","origin":"v2_elite","sharpe_2021":1.579,"cagr_2021":0.2252,"mdd_2021":-0.1528,"expo_2021":0.759,"trades_2021":2422,"win_2021":0.5846,"avg_net_2021":0.00518,"sharpe_2016_20":0.922,"cagr_2016_20":0.0806,"trades_2016_20":1968,"ret_1m_nov26":0.0042,"corr_iwm":0.342,"corr_spy":0.321,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"S14L19","name":"High-beta dip, time stop (S14L19)","tier":"validated","origin":"v2_elite","sharpe_2021":1.427,"cagr_2021":0.262,"mdd_2021":-0.18,"expo_2021":0.803,"trades_2021":1965,"win_2021":0.6204,"avg_net_2021":0.00735,"sharpe_2016_20":1.367,"cagr_2016_20":0.1548,"trades_2016_20":1618,"ret_1m_nov26":-0.0496,"corr_iwm":0.444,"corr_spy":0.414,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"S1L20","name":"Bear-market rebound (S1L20)","tier":"validated","origin":"v2_elite","sharpe_2021":0.873,"cagr_2021":0.1254,"mdd_2021":-0.1339,"expo_2021":0.11,"trades_2021":244,"win_2021":0.6844,"avg_net_2021":0.02958,"sharpe_2016_20":0.167,"cagr_2016_20":0.01,"trades_2016_20":155,"ret_1m_nov26":0.0253,"corr_iwm":0.362,"corr_spy":0.453,"open_now":""},{"config":"SP500_PIT_5bps","cost_bps_side":5.0,"id":"S7P21","name":"High-beta dip in calm markets (S7P21)","tier":"validated","origin":"v2_elite","sharpe_2021":1.462,"cagr_2021":0.293,"mdd_2021":-0.1542,"expo_2021":0.745,"trades_2021":1820,"win_2021":0.6143,"avg_net_2021":0.00796,"sharpe_2016_20":0.992,"cagr_2016_20":0.1057,"trades_2016_20":1366,"ret_1m_nov26":-0.0376,"corr_iwm":0.441,"corr_spy":0.418,"open_now":""}],"provenance":{"instance_id":"63342789","dph_usd":0.0724,"billed_seconds":690,"cost_usd":0.01494,"utc_completed":"2026-11-30T15:10:58Z"}};
+
+const STX_PRESETS = {
+  fast: {
+    label: 'Fast Movers ($5–$60)',
+    desc: 'Affordable liquid NASDAQ/NYSE stocks ($5–$60, $20M+/day volume, ≥2.5% daily volatility) outside S&P 500',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '5, 60' },
+      { left: 'Volume*Price', op: 'gte', right: '20M' },
+      { left: 'Volatility', op: 'gte', right: '2.5' }
+    ]
+  },
+  dip: {
+    label: 'Pullback Leaders ($5–$80)',
+    desc: 'Uptrending non-S&P stocks (+15%+ 1Y) pulling back this week (≤−3% 1W) — ideal for dip-buying strategies',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '5, 80' },
+      { left: 'Volume*Price', op: 'gte', right: '20M' },
+      { left: 'Yearly Performance', op: 'gte', right: '15' },
+      { left: 'Weekly Performance', op: 'lte', right: '-3' }
+    ]
+  },
+  rvol: {
+    label: 'Low-Float RelVol ($3–$50)',
+    desc: 'Stoxy / ai_screener momentum style: $3–$50 share price, Shares Float ≤ 150M, ≥1.8× relative volume, $15M+/day volume',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'relative_volume_10d_calc', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '3, 50' },
+      { left: 'Shares Float', op: 'lte', right: '150M' },
+      { left: 'Volume*Price', op: 'gte', right: '15M' },
+      { left: 'Relative Volume', op: 'gte', right: '1.8' }
+    ]
+  },
+  manual: {
+    label: 'Manual Basket Only',
+    desc: 'Skip TradingView screening and run all 21 swing strategies strictly on your pinned tickers',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: []
+  }
+};
+
+const STX = (() => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('finny_stx_v1') || 'null'); } catch (e) {}
+  const def = STX_PRESETS.fast;
+  return {
+    inited: false,
+    preset: saved?.preset || 'fast',
+    rows: Array.isArray(saved?.rows) ? saved.rows : def.rows.map(r => ({...r})),
+    exch: Array.isArray(saved?.exch) && saved.exch.length ? saved.exch : ['NASDAQ', 'NYSE'],
+    exclSp500: saved?.exclSp500 ?? true,
+    sortBy: saved?.sortBy || 'Value.Traded',
+    limit: saved?.limit || 25,
+    pinned: Array.isArray(saved?.pinned) ? saved.pinned : ['SOFI', 'HOOD', 'NU', 'RKLB', 'HIMS'],
+    dropped: new Set(),
+    screened: [],
+    tvTotal: null,
+    scanRes: null,
+    tier: 'all',
+    tab: 'live',
+    costBps: 10,
+    busyScreen: false,
+    busyScan: false,
+    err: null,
+    msg: null,
+    nlDraft: '',
+    builderOpen: false
+  };
+})();
+
+function stxSave() {
+  try {
+    localStorage.setItem('finny_stx_v1', JSON.stringify({
+      preset: STX.preset, rows: STX.rows, exch: STX.exch, exclSp500: STX.exclSp500,
+      sortBy: STX.sortBy, limit: STX.limit, pinned: STX.pinned
+    }));
+  } catch (e) {}
+}
+
+async function stxSp500Set() {
+  if (typeof TL !== 'undefined' && TL.prof?.length) return new Set(TL.prof.map(r => r.ticker));
+  if (typeof tlLoad === 'function') {
+    try { await tlLoad(); if (TL.prof?.length) return new Set(TL.prof.map(r => r.ticker)); } catch (e) {}
+  }
+  return new Set();
+}
+
+function stxBuildTvPayload(dropCols = null) {
+  const filter = [{ left: 'type', operation: 'equal', right: 'stock' }];
+  if (STX.exch.length) filter.push({ left: 'exchange', operation: 'in_range', right: STX.exch });
+  const extraCols = [], skipped = [];
+  for (const r of STX.rows) {
+    if (!r?.left || r.right == null || String(r.right).trim() === '') continue;
+    let col = STX_COLS[r.left] || r.left;
+    if (col.toLowerCase() === 'market') col = 'market_cap_basic'; // ai_screener_backtest_final.py line 959 guard
+    if (col.toLowerCase() === 'exchange') continue;
+    if (STX_CAT_FIELDS.has(col.toLowerCase()) || (dropCols && dropCols.has(col))) {
+      skipped.push(r.left);
+      continue;
+    }
+    extraCols.push(col);
+    const raw = String(r.right).trim();
+    if (r.op === 'between') {
+      const parts = raw.split(/\s*(?:,|to|\.\.|\band\b)\s*/i);
+      if (parts.length >= 2) {
+        const a = stxParseNum(parts[0]), b = stxParseNum(parts[1]);
+        if (isFinite(a) && isFinite(b)) filter.push({ left: col, operation: 'in_range', right: [Math.min(a, b), Math.max(a, b)] });
+      }
+    } else {
+      const v = stxParseNum(raw);
+      if (isFinite(v)) filter.push({ left: col, operation: r.op === 'lte' ? 'eless' : 'egreater', right: v });
+    }
+  }
+  const baseCols = ['name', 'description', 'exchange', 'close', 'change', 'Perf.W', 'Value.Traded', 'Volatility.D', 'relative_volume_10d_calc', 'float_shares_outstanding', 'ATR', 'sector'];
+  const columns = [...new Set([...baseCols, ...extraCols])];
+  const fetchLim = Math.min(250, Math.max(STX.limit * (STX.exclSp500 ? 3 : 1) + 20, 60));
+  return {
+    payload: { columns, filter, sort: { sortBy: STX.sortBy || 'Value.Traded', sortOrder: 'desc' }, range: [0, fetchLim] },
+    skipped
+  };
+}
+
+// Ported from Stage 4 Critic Loop in ai_screener_backtest_final.py (lines 2011-2044): relaxes overly strict numeric bounds by ~30%
+function stxRelaxRules() {
+  if (!STX.rows.length) return;
+  STX.rows = STX.rows.map(r => {
+    const raw = String(r.right || '').trim();
+    if (r.op === 'between') {
+      const parts = raw.split(/\s*(?:,|to|\.\.|\band\b)\s*/i);
+      if (parts.length >= 2) {
+        const a = stxParseNum(parts[0]), b = stxParseNum(parts[1]);
+        if (isFinite(a) && isFinite(b)) {
+          const lo = Math.min(a, b), hi = Math.max(a, b);
+          return { ...r, right: `${stxFmtNum(lo >= 0 ? lo * 0.7 : lo * 1.3)}, ${stxFmtNum(hi >= 0 ? hi * 1.35 : hi * 0.7)}` };
+        }
+      }
+    } else {
+      const v = stxParseNum(raw);
+      if (isFinite(v)) {
+        const nv = r.op === 'gte' ? (v >= 0 ? v * 0.72 : v * 1.28) : (v >= 0 ? v * 1.32 : v * 0.72);
+        return { ...r, right: stxFmtNum(nv) };
+      }
+    }
+    return r;
+  });
+  STX.msg = '↻ Relaxed screener thresholds by ~30% (Stage-4 Critic mode) and re-scanning…';
+  stxSave();
+  stxRunScreener(true);
+}
+
+async function stxRunScreener(andScan = true) {
+  if (STX.preset === 'manual' || !STX.rows.length) {
+    STX.screened = []; STX.tvTotal = 0; STX.err = null; stxRender();
+    if (andScan) await stxScanBasket();
+    return;
+  }
+  STX.busyScreen = true; STX.err = null; stxRender();
+  try {
+    let { payload, skipped } = stxBuildTvPayload();
+    const spSet = STX.exclSp500 ? await stxSp500Set() : new Set();
+    let j = null;
+    try {
+      let r = await fetch('https://scanner.tradingview.com/america/scan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      // Ported from run_tradingview_query sanitize-on-400 retry in ai_screener_backtest_final.py (lines 1104-1130)
+      if (r.status === 400) {
+        const errTxt = await r.text().catch(() => '');
+        const bad = new Set();
+        for (const f of payload.filter) if (f.left && errTxt.includes(`"left":"${f.left}"`)) bad.add(f.left);
+        if (bad.size) {
+          const retry = stxBuildTvPayload(bad);
+          payload = retry.payload;
+          skipped = [...skipped, ...bad];
+          r = await fetch('https://scanner.tradingview.com/america/scan', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          });
+        }
+      }
+      if (r.ok) j = await r.json();
+    } catch (_) {}
+    if (!j) {
+      const token = await getToken();
+      const r2 = await fetch(`${SB_URL}/functions/v1/stoxy-pool`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ op: 'screen', payload })
+      });
+      j = await r2.json();
+      if (!r2.ok || j?.ok === false) throw new Error(j?.error || 'Screener HTTP ' + r2.status);
+      if (j.sanitized) skipped.push('categorical field');
+    }
+    if (skipped.length) STX.msg = `⚠ Auto-sanitized unsupported filter (${skipped.join(', ')}) and retried cleanly.`;
+    STX.tvTotal = j.totalCount ?? 0;
+    const cols = payload.columns;
+    const idx = Object.fromEntries(cols.map((c, i) => [c, i]));
+    const out = [], seen = new Set();
+    for (const item of j.data || []) {
+      const d = item.d || [];
+      const rawName = String(d[idx['name']] || '').trim();
+      const sym = rawName.split(/[./]/)[0].toUpperCase();
+      if (!sym || !/^[A-Z]{1,5}$/.test(sym) || seen.has(sym)) continue;
+      if (STX.exclSp500 && spSet.has(sym)) continue;
+      seen.add(sym);
+      out.push({
+        symbol: sym,
+        desc: d[idx['description']] || sym,
+        exchange: d[idx['exchange']] || '',
+        price: d[idx['close']],
+        chg1d: d[idx['change']],
+        perfW: d[idx['Perf.W']],
+        dvol: d[idx['Value.Traded']],
+        volD: d[idx['Volatility.D']],
+        rvol: d[idx['relative_volume_10d_calc']],
+        floatSh: d[idx['float_shares_outstanding']],
+        atr: d[idx['ATR']],
+        sector: d[idx['sector']] || ''
+      });
+      if (out.length >= STX.limit) break;
+    }
+    STX.screened = out;
+    STX.dropped.clear();
+  } catch (e) {
+    STX.err = 'Screener error: ' + (e.message || e);
+  } finally {
+    STX.busyScreen = false;
+    stxRender();
+  }
+  if (andScan && !STX.err) await stxScanBasket();
+}
+
+function stxActiveBasket() {
+  const out = [], seen = new Set();
+  for (const p of STX.pinned) {
+    const s = String(p || '').trim().toUpperCase();
+    if (s && !seen.has(s)) { seen.add(s); out.push({ symbol: s, pinned: true, tv: STX.screened.find(x => x.symbol === s) || null }); }
+  }
+  for (const x of STX.screened) {
+    if (!seen.has(x.symbol) && !STX.dropped.has(x.symbol)) {
+      seen.add(x.symbol);
+      out.push({ symbol: x.symbol, pinned: false, tv: x });
+    }
+  }
+  return out.slice(0, 40);
+}
+
+async function stxScanBasket() {
+  const basket = stxActiveBasket();
+  if (!basket.length) { STX.scanRes = null; stxRender(); return; }
+  STX.busyScan = true; STX.err = null; stxRender();
+  try {
+    const token = await getToken();
+    const r = await fetch(`${SB_URL}/functions/v1/stoxy-pool`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbols: basket.map(b => b.symbol), cost_bps: STX.costBps })
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j?.ok) throw new Error(j?.error || 'HTTP ' + r.status);
+    STX.scanRes = j;
+  } catch (e) {
+    STX.err = 'Strategy scan error: ' + (e.message || e);
+  } finally {
+    STX.busyScan = false;
+    stxRender();
+  }
+}
+
+async function stxSyncWatchlist() {
+  const basket = stxActiveBasket();
+  if (!basket.length || typeof wlUpsert !== 'function') return;
+  STX.msg = `Syncing ${basket.length} tickers to Watchlist…`; stxRender();
+  try {
+    for (const b of basket.slice(0, 35)) {
+      await wlUpsert(b.symbol, b.pinned ? 'Pinned in Custom NASDAQ/NYSE Pool' : 'Screened via Stoxy TradingView Pool', 'keep', 'screen');
+    }
+    if (typeof wlLoad === 'function') await wlLoad(true);
+    if (typeof wlRender === 'function') wlRender();
+    STX.msg = `✓ Synced ${Math.min(basket.length, 35)} tickers to your Watchlist (scanned every 15 min in market hours).`;
+  } catch (e) {
+    STX.msg = 'Could not sync watchlist: ' + e.message;
+  }
+  stxRender();
+}
+
+function stxColOpts(selected) {
+  return STX_CATS.map(([cat, items]) =>
+    `<optgroup label="${esc(cat)}">${items.map(lbl => `<option value="${esc(lbl)}"${lbl === selected ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</optgroup>`
+  ).join('');
+}
+
+function stxBadge(tier) {
+  const cls = tier === 'edge' || tier === 'proven' ? 'edge' : tier === 'validated' ? 'promising' : 'promising';
+  const lbl = tier === 'edge' || tier === 'proven' ? 'Has an edge' : tier === 'validated' ? 'Validated' : 'Promising';
+  return `<span class="v2-tag ${cls}">${lbl}</span>`;
+}
+
+function stxRender() {
+  const el = document.getElementById('stx-body');
+  if (!el) return;
+  const pc = (x, d = 1) => x == null || !isFinite(x) ? '–' : `${x >= 0 ? '+' : ''}${(x * 100).toFixed(d)}%`;
+  const cls = x => x == null || !isFinite(x) ? '' : x >= 0 ? 'v2-up' : 'v2-dn';
+  const fmtSh = v => !v ? '–' : v >= 1e9 ? `${(v / 1e9).toFixed(1)}B` : `${(v / 1e6).toFixed(0)}M`;
+
+  const basket = stxActiveBasket();
+  const R = STX.scanRes;
+  const stockMap = Object.fromEntries((R?.stocks || []).map(s => [s.symbol, s]));
+  const tvMap = Object.fromEntries(STX.screened.map(x => [x.symbol, x]));
+  const NONSP_WINNERS = new Set(['R40_08', 'R36_07', 'S1L20', 'R40_02']);
+  const tierMatch = (t, id) => STX.tier === 'all' ? true : STX.tier === 'nonsp' ? NONSP_WINNERS.has(id) : (STX.tier === 'edge' ? (t === 'edge' || t === 'proven') : t === STX.tier);
+
+  const presetsHtml = Object.entries(STX_PRESETS).map(([k, p]) =>
+    `<button type="button" class="hs-tier-chip${STX.preset === k ? ' on' : ''}" data-stxp="${k}" title="${esc(p.desc)}">${esc(p.label)}</button>`
+  ).join('');
+
+  const ruleRowsHtml = STX.rows.map((r, i) => `
+    <div class="stx-rrow">
+      <select data-stxl="${i}" aria-label="Screener column">${stxColOpts(r.left)}</select>
+      <select data-stxo="${i}" aria-label="Comparison">
+        <option value="gte"${r.op === 'gte' ? ' selected' : ''}>&ge; (at least)</option>
+        <option value="lte"${r.op === 'lte' ? ' selected' : ''}>&le; (at most)</option>
+        <option value="between"${r.op === 'between' ? ' selected' : ''}>Between (a, b)</option>
+      </select>
+      <input type="text" data-stxr="${i}" value="${esc(r.right ?? '')}" placeholder="${r.op === 'between' ? 'e.g. 5, 60 or 5M, 120M' : 'e.g. 20M or 1.8'}" aria-label="Filter value">
+      <button type="button" class="stx-rx" data-stxdel="${i}" title="Remove rule">×</button>
+    </div>`).join('');
+
+  const chipsHtml = basket.map(b => {
+    const st = stockMap[b.symbol], px = st?.price ?? b.tv?.price, mv = st?.move != null ? st.move * 100 : b.tv?.chg1d;
+    const nBuy = (st?.buy_strats || []).filter(x => tierMatch(x.tier, x.id)).length;
+    return `<span class="stx-tk${b.pinned ? ' pin' : ''}${nBuy ? ' buy' : ''}">
+      <button type="button" class="stx-tkm" data-stxgo="${esc(b.symbol)}" title="Open Stock Check &amp; histogram for ${esc(b.symbol)}">
+        <b>${b.pinned ? '📌 ' : ''}${esc(b.symbol)}</b>
+        ${px != null ? `<small>$${(+px).toFixed(2)}</small>` : ''}
+        ${mv != null && isFinite(mv) ? `<i class="${mv >= 0 ? 'v2-up' : 'v2-dn'}">${mv >= 0 ? '+' : ''}${(+mv).toFixed(1)}%</i>` : ''}
+        ${nBuy ? `<em class="stx-nb">${nBuy} buy</em>` : ''}
+      </button>
+      <button type="button" class="stx-tkp" data-stxpin="${esc(b.symbol)}" title="${b.pinned ? 'Unpin' : 'Pin to keep across screens'}">${b.pinned ? '★' : '☆'}</button>
+      <button type="button" class="stx-tkx" data-stxrm="${esc(b.symbol)}" title="Remove from basket">×</button>
+    </span>`;
+  }).join('');
+
+  const relaxBar = STX.preset !== 'manual' && STX.rows.length && STX.tvTotal != null && STX.screened.length < 3 ? `
+    <div class="stx-empty" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+      <span>Only <b>${STX.screened.length}</b> non-S&amp;P stock${STX.screened.length === 1 ? '' : 's'} matched your TradingView rules (${STX.tvTotal} before S&amp;P exclusion).</span>
+      <button type="button" class="rs-chip" id="stx-relax">↻ Relax strict rules (~30%) &amp; retry</button>
+    </div>` : '';
+
+  let resultsBody = '';
+  if (STX.tab === 'audit') {
+    if (!STX_AUDIT?.results?.length) {
+      resultsBody = `<p class="note">Point-in-Time Non-S&amp;P 500 backtest summary loading…</p>`;
+    } else {
+      const u1 = STX_AUDIT.universes?.U1_Fast_3_80 || {};
+      const bm = STX_AUDIT.benchmarks || {};
+      const spMap = Object.fromEntries(STX_AUDIT.results.filter(r => r.config === 'SP500_PIT_5bps').map(r => [r.id, r]));
+      const u10Map = Object.fromEntries(STX_AUDIT.results.filter(r => r.config === 'U1_Fast_3_80_10bps').map(r => [r.id, r]));
+      const rows = STX_AUDIT.results
+        .filter(r => r.config === 'U1_Fast_3_80_15bps' && r.id !== 'BASE_R18L26' && tierMatch(r.tier, r.id))
+        .sort((a, b) => b.sharpe_2021 - a.sharpe_2021);
+      resultsBody = `
+        <div class="stx-aud-note">
+          <b>Zero-Survivorship Point-in-Time Audit (${esc(STX_AUDIT.date_range?.oos_window || '2021–2026')}):</b>
+          Tested on <b>${u1.total_unique_members || '–'}</b> NASDAQ &amp; NYSE non-S&amp;P 500 common stocks (avg <b>${u1.avg_daily_members_oos || '–'}/day</b>, including <b>${u1.delisted_members_included || 0} delisted stocks</b> with a −30% delisting haircut),
+          filtering causally each day for <code>$3 &le; price &le; $80</code>, <code>20d vol &ge; $20M/d</code>, <code>ATR% &ge; 2%</code>, after <b>15 bps/side (0.30% round-trip)</b> friction.
+          <br><span>Benchmarks (2021+ OOS): <b>Russell 2000 (IWM)</b> Sharpe ${bm.IWM?.['2021_oos']?.sharpe?.toFixed(2) ?? '–'} (${pc(bm.IWM?.['2021_oos']?.cagr)}/yr) · <b>Equal-Weight Pool</b> Sharpe ${bm.EW_U1_Fast_3_80?.['2021_oos']?.sharpe?.toFixed(2) ?? '–'} (${pc(bm.EW_U1_Fast_3_80?.['2021_oos']?.cagr)}/yr)</span>
+        </div>
+        <div class="od-cmpw"><table class="v2-t stx-tbl">
+          <thead><tr><th>Strategy</th><th>Tier</th><th>Non-S&amp;P Sharpe (15bp)</th><th>10bp Sh</th><th>CAGR (2021+)</th><th>MaxDD</th><th>Won · Trades</th><th>2016–20 Sh</th><th>S&amp;P 500 Sh</th></tr></thead>
+          <tbody>${rows.map(r => {
+            const s0 = spMap[r.id], r10 = u10Map[r.id];
+            return `<tr>
+              <td><b>${esc(r.name)}</b><small style="display:block;color:var(--muted)">${esc(r.id)}</small></td>
+              <td>${stxBadge(r.tier)}</td>
+              <td class="${r.sharpe_2021 >= 0.8 ? 'pos' : r.sharpe_2021 < 0 ? 'neg' : ''}"><b>${r.sharpe_2021.toFixed(2)}</b></td>
+              <td>${r10 ? r10.sharpe_2021.toFixed(2) : '–'}</td>
+              <td class="${r.cagr_2021 >= 0 ? 'pos' : 'neg'}">${pc(r.cagr_2021)}</td>
+              <td class="neg">${pc(r.mdd_2021)}</td>
+              <td>${Math.round(r.win_2021 * 100)}% · ${r.trades_2021}</td>
+              <td>${r.sharpe_2016_20.toFixed(2)}</td>
+              <td>${s0 ? s0.sharpe_2021.toFixed(2) : '–'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+    }
+  } else if (STX.busyScreen || STX.busyScan) {
+    resultsBody = `<p class="note">${STX.busyScreen ? 'Screening NASDAQ &amp; NYSE via TradingView scanner…' : `Running all 21 edge, validated &amp; promising swing strategies across ${basket.length} stocks…`}</p>`;
+  } else if (R?.ok) {
+    const strats = (R.strategies || []).filter(s => tierMatch(s.tier, s.id));
+    const buyStocks = (R.stocks || []).filter(s => !s.error && (s.buy_strats || []).some(b => tierMatch(b.tier, b.id)));
+    const nearStocks = (R.stocks || []).filter(s => !s.error && !(s.buy_strats || []).some(b => tierMatch(b.tier, b.id)) && (s.near_strats || []).some(n => tierMatch(n.tier, n.id)));
+    const audMap = Object.fromEntries((STX_AUDIT?.results || []).filter(x => x.config === 'U1_Fast_3_80_15bps').map(x => [x.id, x]));
+
+    const buyCards = buyStocks.length ? `<div class="stx-sec">
+      <div class="v2-lh"><b>🟢 ${buyStocks.length} stock${buyStocks.length === 1 ? '' : 's'} in your pool triggered a BUY (${esc(R.as_of)}${R.live ? ' · ' + esc(R.session) : ' close'})</b><span>tap any stock for full rule chart &amp; trade histogram</span></div>
+      <div class="stx-cards">${buyStocks.map(s => {
+        const bs = s.buy_strats.filter(b => tierMatch(b.tier, b.id));
+        return `<div class="stx-card on">
+          <div class="stx-ch">
+            <button type="button" class="stx-sym" data-stxgo="${esc(s.symbol)}"><b>${esc(s.symbol)}</b> <span>$${s.price?.toFixed(2) ?? '–'}</span> <i class="${cls(s.move)}">${pc(s.move)}</i></button>
+            <span class="stx-meta">${s.member ? 'S&amp;P 500' : 'Outside S&amp;P 500'} · ${esc(s.sector)} · ${s.trades_1y ? `${Math.round((s.win_1y || 0) * 100)}% won (${s.trades_1y} tr 1Y)` : '0 tr 1Y'}</span>
+          </div>
+          <div class="stx-slist">${bs.map(b => `<div class="stx-srow">${stxBadge(b.tier)} <b>${esc(b.name)}</b> <small>Sell rule: ${esc(b.sell_rule)}</small></div>`).join('')}</div>
+        </div>`;
+      }).join('')}</div></div>` : `<div class="stx-empty"><b>0 active buy signals</b> across your ${basket.length} pool stocks at the ${esc(R.as_of)} ${R.live ? esc(R.session) + ' price' : 'close'} (many swing dip rules wait for market uptrend + sharp stock pullback).</div>`;
+
+    const nearHtml = nearStocks.length ? `<details class="about stx-near" open><summary><b>⏳ ${nearStocks.length} stock${nearStocks.length === 1 ? '' : 's'} one rule away (watchlist candidates)</b></summary>
+      <div class="stx-cards">${nearStocks.slice(0, 12).map(s => {
+        const ns = s.near_strats.filter(n => tierMatch(n.tier, n.id));
+        return `<div class="stx-card">
+          <div class="stx-ch"><button type="button" class="stx-sym" data-stxgo="${esc(s.symbol)}"><b>${esc(s.symbol)}</b> <span>$${s.price?.toFixed(2) ?? '–'}</span> <i class="${cls(s.move)}">${pc(s.move)}</i></button>
+            <span class="stx-meta">${esc(s.sector)}</span></div>
+          <div class="stx-slist">${ns.slice(0, 3).map(n => `<div class="stx-srow">${stxBadge(n.tier)} <b>${esc(n.name)}</b> <small>Needs: ${esc(n.missing)}</small></div>`).join('')}</div>
+        </div>`;
+      }).join('')}</div></details>` : '';
+
+    // Per-ticker best strategy fit (ported from backtest_summary_by_ticker in ai_screener_backtest_final.py lines 2232-2252)
+    const validStocks = (R.stocks || []).filter(s => !s.error);
+    const fitRows = validStocks.map(s => {
+      const tv = tvMap[s.symbol];
+      const bs = (s.top_strats_1y || []).find(f => tierMatch(f.tier, f.id)) || (s.best_strat_1y && tierMatch(s.best_strat_1y.tier, s.best_strat_1y.id) ? s.best_strat_1y : null);
+      const bNow = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id));
+      const nNow = (s.near_strats || []).filter(n => tierMatch(n.tier, n.id));
+      const statusHtml = bNow.length
+        ? `<span class="v2-up"><b>🟢 ${bNow.length} BUY</b></span>`
+        : nNow.length ? `<span>⏳ 1 rule away (${nNow.length})</span>` : '<span class="muted">Waiting</span>';
+      return `<tr>
+        <td><button type="button" class="rs-chip" data-stxgo="${esc(s.symbol)}"><b>${esc(s.symbol)}</b></button>
+          <small style="display:block;color:var(--muted)">$${s.price?.toFixed(2) ?? '–'} · <span class="${cls(s.move)}">${pc(s.move)}</span>${tv?.floatSh ? ` · Flt ${fmtSh(tv.floatSh)}` : ''}${tv?.rvol ? ` · RVol ${(+tv.rvol).toFixed(1)}×` : ''}</small></td>
+        <td>${statusHtml}</td>
+        <td>${bs ? `${stxBadge(bs.tier)} <b>${esc(bs.name)}</b><small style="display:block;color:var(--muted)">Sell: ${esc(bs.sell_rule)}</small>` : '<span class="muted">No 1Y trades</span>'}</td>
+        <td>${bs ? `<b class="${cls(bs.cum_ret)}">${pc(bs.cum_ret)}</b> · ${Math.round(bs.win * 100)}% won (${bs.trades} tr)` : '<span class="muted">–</span>'}</td>
+      </tr>`;
+    }).join('');
+
+    const stratRows = strats.slice().sort((a, b) => (b.buy_now.length - a.buy_now.length) || ((audMap[b.id]?.sharpe_2021 ?? -9) - (audMap[a.id]?.sharpe_2021 ?? -9))).map(s => {
+      const au = audMap[s.id];
+      return `<tr>
+        <td><b>${esc(s.name)}</b><small style="display:block;color:var(--muted)">${esc(s.id)} · Sell: ${esc(s.sell_rule)}</small></td>
+        <td>${stxBadge(s.tier)}</td>
+        <td>${s.buy_now.length ? s.buy_now.map(t => `<button type="button" class="rs-chip" data-stxgo="${esc(t)}">${esc(t)}</button>`).join(' ') : '<span class="muted">–</span>'}</td>
+        <td>${s.trades_1y ? `<b>${Math.round((s.win_1y || 0) * 100)}%</b> · <span class="${cls(s.avg_net_1y)}">${pc(s.avg_net_1y)}</span> (${s.trades_1y})` : '<span class="muted">0 tr</span>'}</td>
+        <td>${au ? `<b class="${au.sharpe_2021 >= 0.8 ? 'v2-up' : au.sharpe_2021 < 0 ? 'v2-dn' : ''}">${au.sharpe_2021.toFixed(2)} Sh</b> · ${pc(au.cagr_2021)}/yr` : '<span class="muted">–</span>'}</td>
+      </tr>`;
+    }).join('');
+
+    resultsBody = `${buyCards}${nearHtml}
+      <details class="about" open><summary><b>Best Strategy Fit per Stock in Pool (1Y realized after ${R.cost_bps_side}bp/side)</b></summary>
+        <div class="od-cmpw"><table class="v2-t stx-tbl">
+          <thead><tr><th>Stock</th><th>Today</th><th>Best-Fitting Strategy (1Y) &amp; Sell Rule</th><th>1Y Strategy Return · Win%</th></tr></thead>
+          <tbody>${fitRows}</tbody>
+        </table></div>
+      </details>
+      <details class="about"><summary><b>All ${strats.length} strategies across this basket (1Y pool summary + Non-S&amp;P 2021–26 audit)</b></summary>
+        <div class="od-cmpw"><table class="v2-t stx-tbl">
+          <thead><tr><th>Strategy &amp; Sell Rule</th><th>Tier</th><th>Buying Now</th><th>1Y on Current Basket (after ${R.cost_bps_side}bp/side)</th><th>Non-S&amp;P $3–$80 Audit (15bp/side)</th></tr></thead>
+          <tbody>${stratRows}</tbody>
+        </table></div>
+      </details>`;
+  }
+
+  const cntAll = 21, cntEdge = 1, cntVal = 12, cntProm = 8;
+  el.innerHTML = `
+    <div class="stx-presets">${presetsHtml}</div>
+    <details class="stx-builder" ${STX.builderOpen ? 'open' : ''}>
+      <summary><b>Stoxy TradingView Screener Rules (${STX.rows.length} active · 268 columns)</b><span>${STX.tvTotal != null ? `${STX.tvTotal.toLocaleString()} TV matches → ${STX.screened.length} kept` : 'tap to customize or type plain English'}</span></summary>
+      <div class="stx-bbody">
+        <div class="stx-nl">
+          <input type="text" id="stx-nl-in" value="${esc(STX.nlDraft)}" placeholder="Plain-English rules, e.g. Price: between 5 and 60; Float: < 120M; Relative Volume: > 1.6; RSI: < 40" aria-label="Plain-English TradingView rules">
+          <button type="button" class="rs-chip" id="stx-nl-btn" title="Map plain-English metrics (K/M/B/% supported) onto TradingView columns">✨ Map rules</button>
+        </div>
+        ${ruleRowsHtml || '<p class="note" style="margin:4px 0">No TradingView rules (Manual Basket mode). Type plain-English rules above or click "+ Add filter".</p>'}
+        <div class="stx-bbar">
+          <button type="button" class="rs-chip" id="stx-add">+ Add filter</button>
+          <label class="stx-chk"><input type="checkbox" data-stxex="NASDAQ" ${STX.exch.includes('NASDAQ') ? 'checked' : ''}> NASDAQ</label>
+          <label class="stx-chk"><input type="checkbox" data-stxex="NYSE" ${STX.exch.includes('NYSE') ? 'checked' : ''}> NYSE</label>
+          <label class="stx-chk"><input type="checkbox" data-stxex="AMEX" ${STX.exch.includes('AMEX') ? 'checked' : ''}> AMEX</label>
+          <label class="stx-chk"><input type="checkbox" id="stx-nosp" ${STX.exclSp500 ? 'checked' : ''}> <b>Exclude S&amp;P 500</b></label>
+          <label class="stx-chk">Max <select id="stx-lim">${[15, 25, 35, 40].map(n => `<option value="${n}"${STX.limit === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+          <button type="button" class="primary stx-apply" id="stx-run-tv">Apply &amp; Scan</button>
+        </div>
+      </div>
+    </details>
+
+    ${relaxBar}
+
+    <div class="stx-basket">
+      <div class="stx-bh">
+        <b>Active Pool (${basket.length}/40 stocks)</b>
+        <div class="stx-pinadd">
+          <input type="text" id="stx-pin-in" placeholder="Pin ticker(s), e.g. SOFI, IONQ, PLTR" aria-label="Pin tickers manually">
+          <button type="button" class="rs-chip" id="stx-pin-btn">+ Pin</button>
+          <button type="button" class="rs-chip" id="stx-rescan" title="Re-evaluate all 21 strategies on this basket">↻ Scan 21 strategies</button>
+          <button type="button" class="rs-chip" id="stx-sync-wl" title="Save basket to your Watchlist for 15-minute live alerts">★ Sync to Watchlist</button>
+        </div>
+      </div>
+      <div class="stx-chips">${chipsHtml || '<span class="muted">Basket is empty — pick a preset above or pin tickers.</span>'}</div>
+    </div>
+
+    ${STX.err ? `<p class="note" style="color:var(--bad)">${esc(STX.err)}</p>` : ''}
+    ${STX.msg ? `<p class="v2-note" style="color:var(--good)">${esc(STX.msg)}</p>` : ''}
+
+    <div class="stx-tabs-row">
+      <div class="sw-filt">
+        <button type="button" class="hs-tier-chip${STX.tab === 'live' ? ' on' : ''}" data-stxtab="live">Live Basket Scan</button>
+        <button type="button" class="hs-tier-chip${STX.tab === 'audit' ? ' on' : ''}" data-stxtab="audit">Non-S&amp;P Backtest Audit (2021–26)</button>
+      </div>
+      <div class="sw-filt">
+        <button type="button" class="hs-tier-chip${STX.tier === 'all' ? ' on' : ''}" data-stxt="all">All (${cntAll})</button>
+        <button type="button" class="hs-tier-chip${STX.tier === 'nonsp' ? ' on' : ''}" data-stxt="nonsp" title="Strategies with positive Sharpe (>0.60) on Non-S&amp;P NASDAQ/NYSE stocks after 15 bps/side">✓ Non-S&amp;P Winners (4)</button>
+        <button type="button" class="hs-tier-chip${STX.tier === 'edge' ? ' on' : ''}" data-stxt="edge">Edge (${cntEdge})</button>
+        <button type="button" class="hs-tier-chip${STX.tier === 'validated' ? ' on' : ''}" data-stxt="validated">Validated (${cntVal})</button>
+        <button type="button" class="hs-tier-chip${STX.tier === 'promising' ? ' on' : ''}" data-stxt="promising">Promising (${cntProm})</button>
+      </div>
+    </div>
+
+    ${resultsBody}
+    <p class="v2-note">Read-only research &amp; history, not investment advice. Non-S&amp;P mid/small-cap stocks carry wider bid-ask spreads (modeled at 10–15 bps/side) and higher single-stock gap risk than S&amp;P 500 mega-caps.</p>
+  `;
+
+  const det = el.querySelector('.stx-builder');
+  if (det) det.ontoggle = () => { STX.builderOpen = det.open; };
+
+  el.querySelectorAll('[data-stxp]').forEach(b => b.onclick = () => {
+    const k = b.dataset.stxp, p = STX_PRESETS[k];
+    if (!p) return;
+    STX.preset = k;
+    STX.rows = p.rows.map(r => ({...r}));
+    STX.exch = [...p.exch];
+    STX.exclSp500 = p.exclSp500;
+    STX.sortBy = p.sortBy;
+    STX.limit = p.limit;
+    STX.msg = null;
+    stxSave();
+    stxRunScreener(true);
+  });
+
+  const nlIn = el.querySelector('#stx-nl-in'), nlBtn = el.querySelector('#stx-nl-btn');
+  const doNl = () => {
+    const raw = (nlIn?.value || '').trim();
+    STX.nlDraft = raw;
+    if (!raw) return;
+    const { rows, notes } = stxParseNaturalText(raw);
+    if (!rows.length) {
+      STX.err = 'Could not parse rules — try e.g. "Price: between 5 and 60; Float: < 100M; Relative Volume: > 1.5"';
+      stxRender();
+      return;
+    }
+    STX.preset = 'custom';
+    STX.rows = rows;
+    STX.nlDraft = '';
+    STX.err = null;
+    STX.msg = `✓ Mapped ${rows.length} rule${rows.length === 1 ? '' : 's'}: ${notes.join(' · ')}`;
+    STX.builderOpen = true;
+    stxSave();
+    stxRunScreener(true);
+  };
+  if (nlBtn) nlBtn.onclick = doNl;
+  if (nlIn) nlIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doNl(); } };
+
+  const relaxBtn = el.querySelector('#stx-relax');
+  if (relaxBtn) relaxBtn.onclick = stxRelaxRules;
+
+  el.querySelectorAll('[data-stxl]').forEach(s => s.onchange = () => { STX.rows[+s.dataset.stxl].left = s.value; stxSave(); });
+  el.querySelectorAll('[data-stxo]').forEach(s => s.onchange = () => { STX.rows[+s.dataset.stxo].op = s.value; stxSave(); stxRender(); });
+  el.querySelectorAll('[data-stxr]').forEach(inp => inp.onchange = () => { STX.rows[+inp.dataset.stxr].right = inp.value; stxSave(); });
+  el.querySelectorAll('[data-stxdel]').forEach(b => b.onclick = () => { STX.rows.splice(+b.dataset.stxdel, 1); stxSave(); stxRender(); });
+
+  const addBtn = el.querySelector('#stx-add');
+  if (addBtn) addBtn.onclick = () => { STX.rows.push({ left: 'Weekly Performance', op: 'gte', right: '5' }); STX.builderOpen = true; stxSave(); stxRender(); };
+
+  el.querySelectorAll('[data-stxex]').forEach(chk => chk.onchange = () => {
+    const ex = chk.dataset.stxex;
+    if (chk.checked && !STX.exch.includes(ex)) STX.exch.push(ex);
+    if (!chk.checked) STX.exch = STX.exch.filter(x => x !== ex);
+    if (!STX.exch.length) STX.exch = ['NASDAQ', 'NYSE'];
+    stxSave();
+  });
+  const nosp = el.querySelector('#stx-nosp');
+  if (nosp) nosp.onchange = () => { STX.exclSp500 = nosp.checked; stxSave(); };
+  const lim = el.querySelector('#stx-lim');
+  if (lim) lim.onchange = () => { STX.limit = +lim.value; stxSave(); };
+
+  const runTv = el.querySelector('#stx-run-tv');
+  if (runTv) runTv.onclick = () => stxRunScreener(true);
+
+  const pinIn = el.querySelector('#stx-pin-in'), pinBtn = el.querySelector('#stx-pin-btn');
+  const doPin = () => {
+    const raw = (pinIn?.value || '').split(/[\s,;]+/).map(s => s.trim().toUpperCase().replace(/^\$/, '')).filter(s => /^[A-Z]{1,5}$/.test(s));
+    if (!raw.length) return;
+    for (const s of raw) { STX.dropped.delete(s); if (!STX.pinned.includes(s)) STX.pinned.unshift(s); }
+    pinIn.value = ''; stxSave(); stxScanBasket();
+  };
+  if (pinBtn) pinBtn.onclick = doPin;
+  if (pinIn) pinIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doPin(); } };
+
+  el.querySelectorAll('[data-stxpin]').forEach(b => b.onclick = () => {
+    const s = b.dataset.stxpin;
+    if (STX.pinned.includes(s)) STX.pinned = STX.pinned.filter(x => x !== s);
+    else STX.pinned.unshift(s);
+    stxSave(); stxRender();
+  });
+  el.querySelectorAll('[data-stxrm]').forEach(b => b.onclick = () => {
+    const s = b.dataset.stxrm;
+    STX.pinned = STX.pinned.filter(x => x !== s);
+    STX.dropped.add(s);
+    stxSave(); stxRender();
+  });
+  el.querySelectorAll('[data-stxgo]').forEach(b => b.onclick = () => {
+    const s = b.dataset.stxgo;
+    if (typeof odGo === 'function') { odGo(s); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+
+  const rescan = el.querySelector('#stx-rescan');
+  if (rescan) rescan.onclick = () => stxScanBasket();
+  const syncWl = el.querySelector('#stx-sync-wl');
+  if (syncWl) syncWl.onclick = () => stxSyncWatchlist();
+
+  el.querySelectorAll('[data-stxtab]').forEach(b => b.onclick = () => { STX.tab = b.dataset.stxtab; stxRender(); });
+  el.querySelectorAll('[data-stxt]').forEach(b => b.onclick = () => { STX.tier = b.dataset.stxt; stxRender(); });
+}
+
+function stxEnsureInit() {
+  if (STX.inited) return;
+  STX.inited = true;
+  stxRender();
+  stxRunScreener(true);
+}
+
+if (typeof anOpen === 'function') {
+  const _stxAnOpen = anOpen;
+  anOpen = function (el, scroll) {
+    const r = _stxAnOpen(el, scroll);
+    const p = el?.closest?.('#stx-panel') || (el?.id === 'stx-panel' ? el : null);
+    if (p) stxEnsureInit();
+    return r;
+  };
+}
+
+if (typeof AK_LOOK === 'object') {
+  AK_LOOK.custom_pool_scan = async ({ symbols = [] } = {}) => {
+    const S = symbols.length ? symbols : stxActiveBasket().map(b => b.symbol);
+    const token = await getToken();
+    const r = await fetch(`${SB_URL}/functions/v1/stoxy-pool`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbols: S.slice(0, 30), cost_bps: 10 })
+    });
+    return await r.json();
+  };
+}
 
 </script>
 
