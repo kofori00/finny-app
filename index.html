@@ -1259,6 +1259,7 @@
   .ak-out:empty{display:none!important} .ak-out{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:hidden!important;margin-top:16px}
   /* Trading 212 order card in Ask Finny (6.165, owner only) */
   .sx-card{margin:12px 0 4px 38px;display:flex;flex-direction:column;gap:10px}
+  .trg-c .trg-when{grid-column:1/-1;display:block;font-size:10.5px;font-weight:700;color:var(--accent);white-space:nowrap;text-align:left} .trg-c .trg-when.gone{color:var(--muted);font-weight:500}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -12416,6 +12417,11 @@ function trgWhy(t) {
   const p = [lowTxt, newsTxt, qualTxt].filter(Boolean);
   return p.length ? `<small class="trg-why">${p.join(' · ')}</small>` : '';
 }
+// 2026-11-30 (user: "I can't really see when SLSN was signalled"): when the signal fired (and stopped), on the tile itself
+function trgWhen(x) {
+  const t = v => v ? new Date(v).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '?', ses = x.session && !/^(regular|live-)/.test(x.session) ? ` · ${x.session === 'post' ? 'after hours' : x.session}` : '';
+  return `<small class="trg-when${x.active ? '' : ' gone'}">${x.active ? `⚡ fired ${t(x.first_at)}` : `fired ${t(x.first_at)} → off ${t(x.last_at)}`}${ses}</small>`;
+}
 function trgBlock() {
   if (!(typeof akOwn === 'function' && akOwn()) || (!TRG.rows.length && !TRG.run)) return '';
   const tm = t => new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}), pc = v => v == null ? '' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
@@ -12439,7 +12445,7 @@ function trgBlock() {
         c.f != null ? `Fundamentals percentile ${Math.round(c.f * 100)}% (ROE, cash flow, gross profit, earnings yield)` : '',
         x.member ? '' : 'Outside S&P 500 (not in backtest universe)'
       ].filter(Boolean).join(' · ');
-      return `<button type="button" class="trg-c${x.active ? '' : ' off'}" data-trg="${esc(x.ticker)}" title="${esc(tipParts)}">${x.member ? '' : '<i class="trg-u"></i>'}<b>${esc(x.ticker)}</b><span class="${(x.move ?? 0) >= 0 ? 'up' : 'dn'}">${pc(x.move)}</span>${trgWhy(x.ticker)}</button>`;
+      return `<button type="button" class="trg-c${x.active ? '' : ' off'}" data-trg="${esc(x.ticker)}" title="${esc(tipParts)}">${x.member ? '' : '<i class="trg-u"></i>'}<b>${esc(x.ticker)}</b><span class="${(x.move ?? 0) >= 0 ? 'up' : 'dn'}">${pc(x.move)}</span>${trgWhen(x)}${trgWhy(x.ticker)}</button>`;
     };
     const metaBits = [
       s.cagr != null ? `<b>${pc(s.cagr)}/yr</b> since 2021` : null,
