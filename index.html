@@ -1258,6 +1258,31 @@
   .ak-form button{flex:none;padding:10px 20px;border-radius:999px;border:0;background:var(--lime);color:var(--lime-ink);font:700 14px var(--font-ui);cursor:pointer} .ak-form button:disabled{opacity:.5}
   .ak-out:empty{display:none!important} .ak-out{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:hidden!important;margin-top:16px}
   /* Trading 212 order card in Ask Finny (6.165, owner only) */
+  .sx-card{margin:12px 0 4px 38px;display:flex;flex-direction:column;gap:10px}
+  .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
+  .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
+  .sx-k{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+  .sx-rules{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px} .sx-rules span{font-size:10.5px;padding:2px 7px;border-radius:8px;background:var(--surface);border:1px solid var(--glass-line);color:var(--muted)} .sx-rules .sx-relax{color:#e0a64a;border-color:#e0a64a}
+  .sx-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px}
+  .sx-t{display:grid;grid-template-columns:1fr auto;gap:1px 6px;text-align:left;padding:7px 9px;border-radius:12px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+  .sx-t b{font-size:13px} .sx-t small{grid-column:1/-1;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sx-card .up{color:var(--good);font-weight:700;font-style:normal} .sx-card .dn{color:var(--bad,#e5655a);font-weight:700;font-style:normal}
+  .sx-sig{display:flex;flex-direction:column;gap:5px} .sx-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;width:100%;padding:8px 10px;border-radius:12px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+  .sx-buy .sx-row{border-color:color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 8%,var(--surface))} .sx-row b{font-size:14px;min-width:48px} .sx-px{font-size:12px;color:var(--muted)}
+  .sx-chips{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%} .sx-c{font-style:normal;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+  .sx-c.edge{background:var(--good);color:#06240f} .sx-c.near{background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a;font-weight:500}
+  .sx-near{margin-top:6px} .sx-near summary{cursor:pointer;font-size:12px;color:#e0a64a;font-weight:700;margin-bottom:5px} .sx-near .sx-row{margin-bottom:4px}
+  .sx-none{font-size:12.5px;color:var(--muted);margin:2px 0} .sx-open{font-size:12px;color:var(--muted);margin:6px 0 0} .sx-open b{color:var(--ink);cursor:pointer}
+  .sx-best{margin-top:8px;border-top:1px dashed var(--glass-line);padding-top:6px} .sx-bh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px} .sx-bh small{text-transform:none;font-weight:500;letter-spacing:0;margin-left:4px}
+  .sx-br{display:grid;grid-template-columns:52px 1fr auto;grid-template-rows:auto auto;column-gap:8px;width:100%;text-align:left;padding:5px 2px;border:0;border-bottom:1px solid var(--glass-line);background:none;color:var(--ink);cursor:pointer;font:inherit}
+  .sx-br b{grid-row:1/3;align-self:center;font-size:13px} .sx-br span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sx-br small{font-size:10.5px;color:var(--muted)} .sx-br i{grid-column:3;grid-row:1/3;align-self:center;font-size:13px}
+  .sx-prog{height:6px;border-radius:999px;background:var(--surface);overflow:hidden;margin:4px 0 8px} .sx-prog i{display:block;height:100%;width:35%;border-radius:999px;background:var(--accent);animation:sxp 1.6s ease-in-out infinite}
+  @keyframes sxp{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}} .sx-step{font-size:12px;margin:0} .sx-foot{font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+  .sx-chart{display:flex;flex-direction:column;gap:5px} .sx-bt u{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px solid #e0a64a;z-index:1} .sx-bt u.rs{border-left:2px dotted var(--muted)}
+  .sx-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:10.5px;color:var(--muted);margin:0 0 6px} .sx-leg span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px} .sx-leg .lb{border-left:2px solid #e0a64a;border-radius:0;width:0} .sx-leg .ls{border-left:2px dotted var(--muted);border-radius:0;width:0} .sx-leg .lw{background:var(--good)}
+  .sx-bar{display:grid;grid-template-columns:minmax(0,40%) 1fr 34px;align-items:center;gap:6px;font-size:11px} .sx-bn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)} .sx-bar b{text-align:right;font-variant-numeric:tabular-nums}
+  .sx-bt{position:relative;height:10px;border-radius:5px;background:var(--surface)} .sx-bt i{position:absolute;top:0;bottom:0;border-radius:5px;background:color-mix(in srgb,var(--accent) 55%,transparent)} .sx-bar.win .sx-bt i{background:var(--good)} .sx-bar.win .sx-bn{color:var(--ink);font-weight:600}
+  @media (max-width:520px){.sx-card{margin-left:0}}
   .ak-order{margin:12px 0 4px 38px;padding:14px 14px 12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 9%,var(--glass-2));width:calc(100% - 38px);max-width:calc(100% - 38px);box-sizing:border-box}
   .ak-order.sell{border-color:color-mix(in srgb,#c9776a 55%,transparent);background:color-mix(in srgb,#c9776a 9%,var(--glass-2))}
   .ak-o-h{display:flex;flex-direction:column;gap:2px} .ak-o-k{font:700 10.5px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -7252,7 +7277,7 @@ function akNormSpec(spec) {
 // notes / strategy texts / FAQ (built-in gte-small embeddings) and Gemini writes a short answer with [n] citations. History, not advice.
 // Live lookups (v4): Gemini may ask for another stock's odds or strategy fit, today's movers, news or signals. The function pauses and this
 // page runs each lookup with the SAME code that draws the screen (and the signed-in user's own rights), then sends the results back.
-const AK = {busy: false, chat: null, turns: [], past: null};
+const AK = {busy: false, chat: null, turns: [], past: null, sx: {}, lastScreen: null, deep: null};
 // the conversation (6.103) and saved conversations (6.107): every answered question is saved by ask-finny in public.ask_chats (the user's own);
 // AK.chat is the open conversation, AK.turns its turns {q, a, sources, lookups, model, at}; this tab remembers which one is open
 try { AK.chat = sessionStorage.getItem('ak-chat') || null; AK.turns = JSON.parse(sessionStorage.getItem('ak-turns') || '[]'); if (!Array.isArray(AK.turns)) AK.turns = []; } catch (e) { AK.turns = []; }
@@ -7373,6 +7398,48 @@ const AK_LOOK = {
         return {triggering_now: act, triggering_count: act.length, no_longer_triggering: gone,
           columns: 'ret_1w_pct / ret_1m_pct = return over the last 5 / 21 trading days to the LAST NIGHTLY CLOSE (not including today); move_today_pct = since the last close; above_52w_low_pct = % above the 52-week low; news_7d = tone of the last 7 days of headlines (null = no news found); fundamentals = A (strongest) to D among today\'s triggered stocks. null = no data (non-US stocks have only the 52-week low).'}; })(),
       note: 'ALWAYS list every stock in triggering_now that the question asks about (sort as asked, e.g. by ret_1w_pct); never write a lead-in followed by an empty list. live-scan: the 9 validated swing strategies every 15 minutes while the US market is open, at the live price (15 min delayed), on the stocks one rule away at the last close, today\'s 20 biggest S&P 500 fallers and the watchlist. The tested entry is AT THE CLOSE: the 15:45 New York check matches it; an earlier trigger can still disappear. Outside the S&P 500: untested what-ifs.'};
+  },
+  // 2026-11-30 (user: "give the chatbot access to the screener ... start a backtest for the newly screened tickers ... pull live signals from
+  // the screened tickers and present it very clear and visually attractive"): the Custom NASDAQ & NYSE screener (stoxy_pool.js) as chat tools.
+  // Results also go to AK.sx, which akStxCard draws under the answer (tiles, signal badges, backtest chart).
+  async screen_stocks({rules = '', preset = '', exclude_sp500 = true, limit = 20} = {}) {
+    if (typeof stxScreenApi !== 'function') return {error: 'screener not loaded'};
+    const r = await stxScreenApi({rules, preset, exclude_sp500, limit});
+    if (!r.ok) return r;
+    AK.sx.screen = r; AK.lastScreen = r.stocks.map(x => x.symbol);
+    const m = v => v == null ? null : Math.round(v / 1e5) / 10;
+    return {ok: true, rules_used: r.rules, field_mapping: r.mapped, relaxed_by_30pct: r.relaxed, exclude_sp500: r.exclude_sp500, total_matches: r.total_matches, shown: r.shown,
+      stocks: r.stocks.map(x => ({symbol: x.symbol, name: x.name, price: x.price, change_pct: x.change_pct == null ? null : +(+x.change_pct).toFixed(1), week_pct: x.week_pct == null ? null : +(+x.week_pct).toFixed(1), rel_volume: x.rel_volume == null ? null : +(+x.rel_volume).toFixed(2), dollar_volume_m: m(x.dollar_volume), sector: x.sector})),
+      card: 'A screener card with these stocks is shown under your answer. Name the top few with one fact each; next step: scan_screened for live signals (or backtest_screened).'};
+  },
+  async scan_screened({symbols = [], cost_bps = 10} = {}) {
+    if (typeof stxScanApi !== 'function') return {error: 'screener not loaded'};
+    const S = (Array.isArray(symbols) && symbols.length) ? symbols : (AK.lastScreen || []);
+    const r = await stxScanApi(S, cost_bps); if (!r.ok) return r;
+    AK.sx.scan = r.raw;
+    return {ok: true, as_of: r.as_of, live_price: r.live, session: r.session, cost_bps_side: r.cost_bps_side, stocks: r.stocks,
+      note: 'The 21 swing strategies run NOW on these stocks at the newest price (live = 15-min delayed SIP during the session). best_1y = that strategy\'s own trades in this one stock over the past year (>= 3 trades): one stock\'s record is mostly luck in our tests. Strategies were designed and validated on the S&P 500; outside it they are untested what-ifs.',
+      card: 'A live-signals card (buy now / one rule away / in a trade, per stock) is shown under your answer: summarise who buys what now, do not repeat every row.'};
+  },
+  async backtest_screened({symbols = [], cost_bps = 10} = {}) {
+    if (!akOwn()) return {error: 'owner only'};
+    const S = (Array.isArray(symbols) && symbols.length) ? symbols : (AK.lastScreen || []);
+    if (S.length < 2) return {error: 'need at least 2 tickers: screen first (screen_stocks) or name them'};
+    const r = await stxPoolCall({op: 'deep_start', symbols: S.slice(0, 40), cost_bps, label: AK.q?.slice(0, 80) || ''});
+    if (!r.ok) { if (r.job) AK.deep = {job: r.job, symbols: S}; return {ok: false, error: r.error, job: r.job || null}; }
+    AK.deep = {job: r.job, symbols: r.symbols, started: Date.now(), status: 'starting'}; AK.sx.deep = true;
+    return {ok: true, started: true, job: r.job, symbols: r.symbols, server_cost_per_hour_usd: r.dph, eta_minutes: r.eta_minutes,
+      note: 'A rented vast.ai server now runs the 21 strategies on these stocks with daily data 2016 -> today, then shuts down. The card under the answer shows progress and the results when done; the user can keep using the app. Selection bias: the basket is today\'s screen result.'};
+  },
+  async backtest_status({job = ''} = {}) {
+    if (!akOwn()) return {error: 'owner only'};
+    const r = await stxPoolCall({op: 'deep_status', job: job || AK.deep?.job || ''}); if (!r.ok) return r;
+    AK.deep = {...(AK.deep || {}), job: r.job, symbols: r.symbols, status: r.status, result: r.result, last_step: r.last_step}; AK.sx.deep = true;
+    if (r.status !== 'done') return {status: r.status, last_step: r.last_step, error: r.error, symbols: r.symbols};
+    const o = r.result || {}, b = o.benchmarks || {}, sh = x => x?.['2021+']?.sharpe;
+    return {status: 'done', cost_usd: r.cost_usd, data: o.data, basket_hold_2021: b.basket_equal_weight?.['2021+'], spy_2021: b.SPY?.['2021+'],
+      strategies: (o.strategies || []).filter(x => !x.error).sort((a, c) => sh(c.stats) - sh(a.stats)).map(x => ({name: x.name, sharpe_2021: sh(x.stats), cagr_2021: x.stats['2021+'].cagr, worst_drop_2021: x.stats['2021+'].mdd, sharpe_2016_20: x.stats['2016-20'].sharpe, trades: x.trades, won: x.win_rate, beats_basket_hold: x.beats_basket_2021})),
+      not_run: (o.strategies || []).filter(x => x.error).map(x => `${x.name}: ${x.error}`), per_stock_best_since_2021: o.per_ticker_best_since_2021, caveats: o.caveats};
   },
   async run_strategies_now({symbols = [], watchlist = false} = {}) {
     let S = [...new Set((Array.isArray(symbols) ? symbols : [symbols]).map(x => String(x).trim().toUpperCase()).filter(Boolean))];
@@ -8165,6 +8232,68 @@ function akTestCard() {
   no.onclick = async () => { await akST({op: 'cancel', id: d.draft}); d.done = 'Cancelled: nothing was run.'; d.doneCls = 'off'; end(d.done, 'off'); };
 }
 { const f = akShow; akShow = function (...x) { const r = f.apply(this, x); try { akTestCard(); } catch (e) { console.error('test card', e); } return r; }; }
+// ---- Screener card (2026-11-30): what screen_stocks / scan_screened / backtest_screened / backtest_status found, drawn under the answer.
+// Tiles open the stock card (data-t). The backtest block polls deep_status every 20 s until the server is done (state in AK.deep).
+const SX_TOOLS = /^(screen_stocks|scan_screened|backtest_screened|backtest_status)$/;
+function sxPc(v, d = 1) { return v == null || !isFinite(v) ? '–' : `${v >= 0 ? '+' : ''}${(+v).toFixed(d)}%`; }
+function sxScreenHtml() {
+  const r = AK.sx.screen; if (!r) return '';
+  const mv = v => v == null ? '' : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B/d` : `$${Math.round(v / 1e6)}M/d`;
+  return `<section class="sx-blk"><div class="sx-h"><span class="sx-k">🔎 Screener</span><b>${r.shown} stock${r.shown === 1 ? '' : 's'}</b><small>${r.total_matches != null ? `of ${r.total_matches} matches` : ''}${r.exclude_sp500 ? ' · outside the S&amp;P 500' : ''}</small></div>
+    <div class="sx-rules">${r.rules.map(x => `<span>${esc(x)}</span>`).join('')}${r.relaxed ? '<span class="sx-relax">↻ relaxed ~30% (too few matches)</span>' : ''}</div>
+    <div class="sx-tiles">${r.stocks.map(x => `<button type="button" class="sx-t" data-t="${esc(x.symbol)}" title="${esc(x.name)}"><b>${esc(x.symbol)}</b><span class="${(x.change_pct ?? 0) >= 0 ? 'up' : 'dn'}">${sxPc(x.change_pct)}</span>
+      <small>$${x.price != null ? (+x.price).toFixed(2) : '–'}${x.rel_volume != null ? ` · RVOL ${(+x.rel_volume).toFixed(1)}×` : ''}</small><small>${mv(x.dollar_volume)}${x.week_pct != null ? ` · 1W ${sxPc(x.week_pct)}` : ''}</small></button>`).join('')}</div></section>`;
+}
+function sxScanHtml() {
+  const j = AK.sx.scan; if (!j) return '';
+  const S = j.stocks || [], buy = S.filter(s => s.buy_strats.length), near = S.filter(s => !s.buy_strats.length && s.near_strats.length), open = S.filter(s => s.open_strats.length);
+  const nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, ''));
+  const best = S.filter(s => s.best_strat_1y && s.best_strat_1y.trades >= 3).sort((a, b) => b.best_strat_1y.cum_ret - a.best_strat_1y.cum_ret).slice(0, 8);
+  return `<section class="sx-blk"><div class="sx-h"><span class="sx-k">⚡ Live signals</span><b>${buy.length} of ${S.length} buy now</b><small>${esc(j.as_of || '')}${j.live ? ' · live price, 15 min delayed' : ' · last close'} · 21 strategies</small></div>
+    ${buy.length ? `<div class="sx-sig sx-buy">${buy.map(s => `<button type="button" class="sx-row" data-t="${esc(s.symbol)}"><b>${esc(s.symbol)}</b><span class="sx-px">$${s.price ?? '–'} <i class="${(s.move ?? 0) >= 0 ? 'up' : 'dn'}">${sxPc(s.move == null ? null : s.move * 100)}</i></span><span class="sx-chips">${s.buy_strats.map(x => `<em class="sx-c ${x.tier === 'edge' ? 'edge' : ''}">${nm(x)}</em>`).join('')}</span></button>`).join('')}</div>`
+      : `<p class="sx-none">No strategy buys any of these ${S.length} stocks right now.</p>`}
+    ${near.length ? `<details class="sx-near"><summary>One rule away · ${near.length}</summary>${near.map(s => `<button type="button" class="sx-row" data-t="${esc(s.symbol)}"><b>${esc(s.symbol)}</b><span class="sx-chips">${s.near_strats.slice(0, 2).map(x => `<em class="sx-c near">${nm(x)} · needs ${esc(x.missing)}</em>`).join('')}</span></button>`).join('')}</details>` : ''}
+    ${open.length ? `<p class="sx-open">In a trade now: ${open.map(s => `<b data-t="${esc(s.symbol)}">${esc(s.symbol)}</b> (${s.open_strats.map(nm).slice(0, 2).join(', ')})`).join(' · ')}</p>` : ''}
+    ${best.length ? `<div class="sx-best"><div class="sx-bh">Best fit over the past year <small>one stock's record is mostly luck</small></div>${best.map(s => { const b = s.best_strat_1y;
+      return `<button type="button" class="sx-br" data-t="${esc(s.symbol)}"><b>${esc(s.symbol)}</b><span>${nm(b)}</span><small>${b.trades} trades · ${Math.round(b.win * 100)}% won</small><i class="${b.cum_ret >= 0 ? 'up' : 'dn'}">${sxPc(b.cum_ret * 100, 0)}</i></button>`; }).join('')}</div>` : ''}</section>`;
+}
+function sxDeepHtml() {
+  const d = AK.deep; if (!d || !AK.sx.deep) return '';
+  if (d.status !== 'done') {
+    const mins = d.started ? Math.max(0, Math.round((Date.now() - d.started) / 6e4)) : null, failed = d.status === 'failed';
+    return `<section class="sx-blk sx-deep"><div class="sx-h"><span class="sx-k">🧪 Backtest 2016 → today</span><b>${failed ? 'Failed' : 'Running on a rented server'}</b><small>${(d.symbols || []).length} stocks${mins != null ? ` · ${mins} min` : ''}</small></div>
+      ${failed ? `<p class="sx-none">${esc(d.error || 'the server run failed')}</p>` : `<div class="sx-prog"><i></i></div><p class="sx-step">${esc(String(d.last_step || 'Renting a server (under $0.10/h)…').replace(/^\d\d:\d\d:\d\d /, ''))}</p><p class="sx-foot">You can keep using the app: this card fills in when the server is done (usually 3–15 minutes).</p>`}</section>`;
+  }
+  const o = d.result || {}, b = o.benchmarks || {}, sh = x => x?.stats?.['2021+']?.sharpe ?? null;
+  const ok = (o.strategies || []).filter(x => !x.error && x.trades > 0).sort((a, c) => sh(c) - sh(a)), bad = (o.strategies || []).filter(x => x.error);
+  const bk = b.basket_equal_weight?.['2021+']?.sharpe, spy = b.SPY?.['2021+']?.sharpe, mx = Math.max(1, ...ok.map(sh), bk ?? 0, spy ?? 0), mn = Math.min(0, ...ok.map(sh));
+  const X = v => ((v - mn) / (mx - mn) * 100).toFixed(1), z = X(0);
+  const bar = x => { const v = sh(x), l = Math.min(+X(v), +z), w = Math.abs(+X(v) - +z);
+    return `<div class="sx-bar${x.beats_basket_2021 ? ' win' : ''}" title="${esc(x.name)}: Sharpe 2021+ ${v?.toFixed(2)}, ${sxPc((x.stats['2021+'].cagr || 0) * 100)}/yr, worst drop ${sxPc((x.stats['2021+'].mdd || 0) * 100, 0)}, ${x.trades} trades, ${x.win_rate != null ? Math.round(x.win_rate * 100) + '% won' : ''}"><span class="sx-bn">${esc(String(x.name).replace(/\s*\(.*$/, '').slice(0, 26))}</span><span class="sx-bt"><i style="left:${l}%;width:${Math.max(w, 0.8)}%"></i>${bk != null ? `<u class="rb" style="left:${X(bk)}%"></u>` : ''}${spy != null ? `<u class="rs" style="left:${X(spy)}%"></u>` : ''}</span><b>${v?.toFixed(2)}</b></div>`; };
+  const best = Object.entries(o.per_ticker_best_since_2021 || {}).sort((a, c) => c[1].total - a[1].total).slice(0, 8);
+  return `<section class="sx-blk sx-deep"><div class="sx-h"><span class="sx-k">🧪 Backtest 2016 → ${esc(o.data?.to || 'today')}</span><b>${ok.filter(x => x.beats_basket_2021).length} of ${ok.length} beat holding the basket</b><small>Sharpe since 2021 · ${o.cost_bps_side ?? 10} bp/side costs</small></div>
+    <p class="sx-leg"><span class="lb"></span>holding the basket ${bk?.toFixed(2) ?? '–'} <span class="ls"></span>SPY ${spy?.toFixed(2) ?? '–'} <span class="lw"></span>beats holding the basket</p><div class="sx-chart">${ok.slice(0, 12).map(bar).join('')}</div>
+    ${best.length ? `<div class="sx-best"><div class="sx-bh">Each stock's best strategy since 2021 <small>mostly luck per stock</small></div>${best.map(([s, x]) => `<button type="button" class="sx-br" data-t="${esc(s)}"><b>${esc(s)}</b><span>${esc(String(x.name).replace(/\s*\(.*$/, ''))}</span><small>${x.trades} trades · ${Math.round(x.win_rate * 100)}% won</small><i class="${x.total >= 0 ? 'up' : 'dn'}">${sxPc(x.total * 100, 0)}</i></button>`).join('')}</div>` : ''}
+    ${bad.length ? `<p class="sx-foot">Not run on a small basket: ${bad.map(x => esc(String(x.name).replace(/\s*\(.*$/, ''))).join(', ')} (they need a broad cross-section of stocks).</p>` : ''}
+    <p class="sx-foot">⚠ ${esc((o.caveats || [])[0] || '')} Server cost $${d.cost_usd ?? '<0.02'}.</p></section>`;
+}
+function sxPoll() {
+  const d = AK.deep; if (!d || d.timer || ['done', 'failed'].includes(d.status)) return;
+  d.timer = setTimeout(async () => { d.timer = null;
+    try { const r = await stxPoolCall({op: 'deep_status', job: d.job}); if (r.ok) Object.assign(d, {status: r.status, last_step: r.last_step, result: r.result, error: r.error, cost_usd: r.cost_usd}); } catch (e) {}
+    try { akStxCard(true); } catch (e) {}
+    if (!['done', 'failed'].includes(d.status)) sxPoll(); else if (typeof akPillSet === 'function' && d.status === 'done') try { akPillSet('done'); } catch (e) {} }, 20000);
+}
+function akStxCard(force = false) {
+  const T = AK.turns, card = document.querySelector('#ak-out .ak-card'); if (!card || !T.length) return;
+  if (!force && !(T[T.length - 1].lookups || []).some(l => SX_TOOLS.test(l.name))) return;
+  if (!AK.sx.screen && !AK.sx.scan && !AK.sx.deep) return;
+  card.querySelector('.sx-card')?.remove();
+  const el = document.createElement('div'); el.className = 'sx-card'; el.innerHTML = sxScreenHtml() + sxScanHtml() + sxDeepHtml();
+  (card.querySelector('.ak-a') || card).after(el);
+  if (AK.sx.deep) sxPoll();
+}
+{ const f = akShow; akShow = function (...x) { const r = f.apply(this, x); try { akStxCard(); } catch (e) { console.error('screener card', e); } return r; }; }
 { const f = akShow; akShow = function (...x) { const r = f.apply(this, x); try { akCard(); } catch (e) { console.error('order card', e); } return r; }; }
 function akNew() { AK.chat = null; AK.turns = []; akSave(); const out = document.getElementById('ak-out'); if (out) out.innerHTML = ''; const qIn = document.getElementById('ak-q'); if (qIn) { try { qIn.focus({preventScroll: true}); } catch (e) { qIn.focus(); } const p = document.getElementById('ask-panel'), sb = document.getElementById('ak-scroll-body'); if (p) p.scrollLeft = 0; if (sb) sb.scrollLeft = 0; } }
 async function akPast() {                                     // the user's saved conversations (RLS: own rows only)
@@ -8250,7 +8379,7 @@ function akPillSet(state) {
 }
 async function akAsk() {
   const box = document.getElementById('ak-q'), out = document.getElementById('ak-out'), q = (box?.value || '').trim(); if (!q || AK.busy) return;
-  AK.q = q; AK.draft = null; AK.test = null;                                  // prepare_order checks the amount against these words (6.165)
+  AK.q = q; AK.draft = null; AK.test = null; AK.sx = {};                                  // prepare_order checks the amount against these words (6.165)
   AK.busy = true; const btn = document.getElementById('ak-go'); btn.disabled = true; akPillSet('busy'); let akOk = false;
   out.innerHTML = '<div class="ak-think"><i></i><i></i><i></i><span>Reading Finny\'s research…</span></div>';
   try {
@@ -12790,7 +12919,8 @@ async function stxRunScreener(andScan = true) {
     for (const item of j.data || []) {
       const d = item.d || [];
       const rawName = String(d[idx['name']] || '').trim();
-      const sym = rawName.split(/[./]/)[0].toUpperCase();
+      if (/[./]/.test(rawName)) continue;   // 2026-11-30: preferred shares / units (ARES/PB) are not the common stock
+      const sym = rawName.toUpperCase();
       if (!sym || !/^[A-Z]{1,5}$/.test(sym) || seen.has(sym)) continue;
       if (STX.exclSp500 && spSet.has(sym)) continue;
       seen.add(sym);
@@ -13239,6 +13369,67 @@ if (typeof AK_LOOK === 'object') {
     });
     return await r.json();
   };
+}
+
+// ---- Ask Finny API (2026-11-30, user: "give the chatbot access to the screener ... start a backtest ... pull live signals from the screened
+// tickers"): the same screener / scan as the panel, WITHOUT touching the panel's saved rules (STX state is restored after building the query).
+async function stxPoolCall(body) {
+  const token = await getToken();
+  const r = await fetch(`${SB_URL}/functions/v1/stoxy-pool`, {method: 'POST', headers: {Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => null);
+  if (!j) throw new Error('stoxy-pool HTTP ' + r.status);
+  return j;
+}
+const d0 = (it, ix) => (it.d || [])[ix.name];
+async function stxScreenApi({rules = '', preset = '', exclude_sp500 = true, limit = 20, exchanges = null, sort_by = ''} = {}) {
+  let rows = [], notes = [];
+  const pr = STX_PRESETS[String(preset || '').toLowerCase()];
+  if (pr) rows = pr.rows.map(r => ({...r}));
+  if (rules) { const p = stxParseNaturalText(rules); rows = [...rows, ...p.rows]; notes = p.notes; }
+  if (!rows.length) return {ok: false, error: 'no screener rules understood', hint: 'write rules like "Price: between 5 and 60; Relative Volume: > 1.5; Volume*Price: >= 20M; Weekly Performance: < -3", or use preset fast | dip | rvol'};
+  const run = async (rw) => {
+    const bak = {rows: STX.rows, exch: STX.exch, exclSp500: STX.exclSp500, sortBy: STX.sortBy, limit: STX.limit};
+    let built;
+    try {
+      Object.assign(STX, {rows: rw, exch: Array.isArray(exchanges) && exchanges.length ? exchanges : ['NASDAQ', 'NYSE'], exclSp500: !!exclude_sp500,
+        sortBy: sort_by || pr?.sortBy || 'Value.Traded', limit: Math.min(40, Math.max(1, +limit || 20))});
+      built = stxBuildTvPayload();
+    } finally { Object.assign(STX, bak); }
+    const j = await stxPoolCall({op: 'screen', payload: built.payload});
+    if (j.ok === false) throw new Error(j.error || 'screen failed');
+    const spSet = exclude_sp500 ? await stxSp500Set() : new Set(), cols = built.payload.columns, ix = Object.fromEntries(cols.map((c, i) => [c, i])), out = [], seen = new Set();
+    for (const it of j.data || []) { const raw = String(d0(it, ix) || '').trim(); if (/[./]/.test(raw)) continue;   // preferred shares / units (ARES/PB) are not the common stock
+      const d = it.d || [], sym = raw.toUpperCase();
+      if (!sym || !/^[A-Z]{1,5}$/.test(sym) || seen.has(sym) || spSet.has(sym)) continue; seen.add(sym);
+      out.push({symbol: sym, name: d[ix.description] || sym, exchange: d[ix.exchange] || '', price: d[ix.close], change_pct: d[ix.change], week_pct: d[ix['Perf.W']],
+        dollar_volume: d[ix['Value.Traded']], rel_volume: d[ix.relative_volume_10d_calc], float_shares: d[ix.float_shares_outstanding], sector: d[ix.sector] || ''});
+      if (out.length >= Math.min(40, Math.max(1, +limit || 20))) break; }
+    return {total: j.totalCount ?? null, stocks: out, skipped: built.skipped, sanitized: !!j.sanitized};
+  };
+  let res = await run(rows), relaxed = null;
+  if (res.stocks.length < 3) { relaxed = stxRelaxPure(rows); const r2 = await run(relaxed); if (r2.stocks.length > res.stocks.length) res = {...r2, relaxed_from: rows}; else relaxed = null; }
+  return {ok: true, rules: (relaxed || rows).map(r => `${r.left} ${r.op === 'between' ? 'between ' + r.right : (r.op === 'lte' ? '<= ' : '>= ') + r.right}`), mapped: notes,
+    relaxed: !!relaxed, exclude_sp500: !!exclude_sp500, total_matches: res.total, shown: res.stocks.length, stocks: res.stocks, sanitized: res.sanitized || !!(res.skipped || []).length};
+}
+function stxRelaxPure(rows) {                                    // the Critic rule of stxRelaxRules (~30% wider), without saving or re-running the panel
+  return rows.map(r => { const raw = String(r.right || '').trim();
+    if (r.op === 'between') { const p = raw.split(/\s*(?:,|to|\.\.|\band\b)\s*/i), a = stxParseNum(p[0]), b = stxParseNum(p[1]);
+      if (p.length >= 2 && isFinite(a) && isFinite(b)) { const lo = Math.min(a, b), hi = Math.max(a, b); return {...r, right: `${stxFmtNum(lo >= 0 ? lo * 0.7 : lo * 1.3)}, ${stxFmtNum(hi >= 0 ? hi * 1.35 : hi * 0.7)}`}; } }
+    else { const v = stxParseNum(raw); if (isFinite(v)) return {...r, right: stxFmtNum(r.op === 'gte' ? (v >= 0 ? v * 0.72 : v * 1.28) : (v >= 0 ? v * 1.32 : v * 0.72))}; }
+    return r; });
+}
+// live signals of the 21 strategies on a basket (<= 40), condensed for the chat; the full answer is kept for the chat card
+async function stxScanApi(symbols, cost_bps = 10) {
+  const S = [...new Set((Array.isArray(symbols) ? symbols : String(symbols || '').split(/[\s,]+/)).map(x => String(x).trim().toUpperCase()).filter(x => /^[A-Z][A-Z.\-]{0,5}$/.test(x)))].slice(0, 40);
+  if (!S.length) return {ok: false, error: 'no tickers: screen first (screen_stocks) or name them'};
+  const j = await stxPoolCall({symbols: S, cost_bps});
+  if (!j.ok) return {ok: false, error: j.error || 'scan failed'};
+  const pc = v => v == null ? null : Math.round(v * 1000) / 10;
+  const stocks = (j.stocks || []).map(s => ({symbol: s.symbol, price: s.price, move_today_pct: pc(s.move), in_sp500: !!s.member,
+    buy_now: s.buy_strats.map(x => x.name), one_rule_away: s.near_strats.map(x => `${x.name} (missing: ${x.missing})`).slice(0, 3), in_trade: s.open_strats.map(x => `${x.name} since ${x.entry}`),
+    best_1y: s.best_strat_1y && s.best_strat_1y.trades >= 3 ? {strategy: s.best_strat_1y.name, trades: s.best_strat_1y.trades, won_pct: pc(s.best_strat_1y.win), total_pct: pc(s.best_strat_1y.cum_ret)} : null,
+    trades_1y_all_strategies: s.trades_1y, won_1y_pct: pc(s.win_1y)}));
+  return {ok: true, as_of: j.as_of, live: j.live, session: j.session, cost_bps_side: j.cost_bps_side, stocks, raw: j};
 }
 
 </script>
