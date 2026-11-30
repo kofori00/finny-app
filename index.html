@@ -1749,7 +1749,29 @@
   .spf-cal{margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--glass-line)} .spf-cal.pending b{display:block;margin-bottom:4px} .spf-cal.pending span{font-size:12px;color:var(--muted)}
   .spf-cal-h{display:flex;justify-content:space-between;align-items:center;gap:8px} .spf-cal-n{font:800 30px/1.1 var(--font-display);margin:8px 0 4px;font-variant-numeric:tabular-nums} .spf-cal-n small{font:600 12px var(--font-ui);color:var(--muted)}
   .spf-cal-bar{margin:4px 0 6px} .spf-cal-s{font-size:11.5px;color:var(--muted)}
-  .spf-dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline} .spf-dh b{font:700 14px var(--font-ui)} .spf-dh span{font-size:12px;color:var(--muted)}
+  .spf-dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:flex-start;margin-bottom:4px} .spf-dht{min-width:0;flex:1} .spf-dht>b{display:block;font:700 14.5px/1.25 var(--font-ui);color:var(--ink)} .spf-dht>span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)} .spf-dht>span b{color:var(--ink);font-weight:700} .spf-dht>span b.v2-up{color:var(--good)} .spf-dht>span b.v2-dn{color:var(--bad)}
+  .spf-vtog{display:inline-flex;padding:2px;border-radius:999px;background:var(--glass-2);border:1px solid var(--glass-line);flex:none} .spf-vtog button{border:0;background:transparent;color:var(--muted);font:600 11.5px var(--font-ui);padding:4px 10px;border-radius:999px;cursor:pointer} .spf-vtog button.on{background:color-mix(in srgb,var(--accent) 22%,var(--surface));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .spf-hwrap{margin:10px 0 2px} .spf-htop{display:flex;justify-content:space-between;align-items:center;margin:0 0 5px;font-size:10.5px;color:var(--muted)} .spf-hyu{font-weight:600;letter-spacing:.02em} .spf-hdir{display:inline-flex;gap:12px;font-weight:700} .spf-hdir .dn{color:hsl(14,78%,60%)} .spf-hdir .up{color:hsl(145,58%,52%)}
+  .spf-hgrid{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:stretch}
+  .spf-hy{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font:600 10.5px/1 var(--font-ui);color:var(--muted);font-variant-numeric:tabular-nums;padding:0 2px 1px 0}
+  .spf-hplot{position:relative;height:112px;border-top:1px dashed var(--glass-line);border-bottom:1.5px solid color-mix(in srgb,var(--ink) 22%,var(--glass-line))}
+  .spf-hgl.mid{position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--glass-line);pointer-events:none}
+  .spf-hzero{position:absolute;top:-4px;bottom:-5px;left:50%;border-left:1.5px dashed color-mix(in srgb,var(--ink) 32%,var(--glass-line));pointer-events:none;z-index:2}
+  .spf-hbars{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:0 3px}
+  .spf-hbar{position:relative;height:100%;border:0;padding:0;background:transparent;cursor:default;display:block} .spf-hbar.has{cursor:pointer}
+  .spf-htrk{position:absolute;inset:0 10%;border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--ink) 3.5%,transparent);opacity:.55}
+  .spf-hfill{position:absolute;left:10%;right:10%;bottom:0;border-radius:6px 6px 0 0;transition:height .2s ease,filter .15s}
+  .spf-hbar.dn .spf-hfill{background:linear-gradient(180deg,hsl(12,82%,60%),hsl(12,72%,46%));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+  .spf-hbar.up .spf-hfill{background:linear-gradient(180deg,hsl(148,62%,52%),hsl(148,58%,38%));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+  .spf-hbar.is-on .spf-hfill{outline:2px solid var(--ink);outline-offset:1px;filter:brightness(1.12)}
+  .spf-hcnt{position:absolute;left:50%;transform:translateX(-50%);font:800 11.5px/1 var(--font-ui);color:var(--ink);font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--surface) 82%,transparent);padding:1px 4px;border-radius:5px;pointer-events:none}
+  .spf-hx{position:relative;height:18px;margin:4px 0 0 28px;font:600 10.5px/1 var(--font-ui);color:var(--muted);font-variant-numeric:tabular-nums}
+  .spf-hx span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+  .spf-hx span::before{content:'';position:absolute;top:-7px;left:50%;width:1px;height:4px;background:var(--glass-line)}
+  .spf-hx span.zero{color:var(--ink);font-weight:800} .spf-hx span.zero::before{background:color-mix(in srgb,var(--ink) 45%,var(--glass-line));height:5px}
+  .spf-hxlbl{margin:1px 0 0 28px;text-align:center;font-size:11px;color:var(--muted)}
+  .spf-hdet{margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--glass-2);border:1px solid var(--glass-line);font-size:11.5px;color:var(--muted);text-align:center;line-height:1.35}
+  .spf-hdet.on{color:var(--ink);border-color:color-mix(in srgb,var(--accent) 40%,var(--glass-line))}
   .spf-days{display:flex;gap:6px;align-items:stretch;margin:10px 0 6px;overflow-x:auto;padding-bottom:2px} .spf-day{flex:1;min-width:44px;display:flex;flex-direction:column;align-items:center;gap:3px}
   .spf-dv{font:800 11.5px var(--font-ui);font-variant-numeric:tabular-nums;white-space:nowrap} .spf-dbar{height:90px;width:100%;position:relative;background:linear-gradient(transparent calc(50% - .5px),var(--glass-line) calc(50% - .5px),var(--glass-line) calc(50% + .5px),transparent calc(50% + .5px))}
   .spf-dbar i{display:block;width:70%;position:absolute;left:15%} .spf-dbar i.up{bottom:50%;border-radius:4px 4px 0 0;background:hsl(140,55%,45%)} .spf-dbar i.dn{top:50%;border-radius:0 0 4px 4px;background:hsl(14,75%,52%)} .spf-dbar i.open{opacity:.45}
@@ -11518,18 +11540,44 @@ async function spfRender(card, S) {
     const dmx = Math.max(0.01, ...days.map(d => Math.abs(d.r5 ?? d.rn ?? 0))), dmo = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
     // 2026-11-15 (user: "maybe it should be a binned histogram instead"): default = histogram of the 5-day results of the buy days (count of days per
     // return bin, with the strategy buys in them); "by day" keeps the timeline
-    const BE = [-0.10, -0.05, -0.02, 0, 0.02, 0.05, 0.10], BL = ['< −10%', '−10…−5%', '−5…−2%', '−2…0%', '0…2%', '2…5%', '5…10%', '> 10%'], HB = BL.map(() => ({d: 0, n: 0, days: []}));
+    const BE = [-0.10, -0.05, -0.02, 0, 0.02, 0.05, 0.10];
+    const BR = ['Below −10%', '−10% to −5%', '−5% to −2%', '−2% to 0%', '0% to +2%', '+2% to +5%', '+5% to +10%', 'Above +10%'];
+    const XT = [['−10%', 12.5], ['−5%', 25], ['−2%', 37.5], ['0%', 50], ['+2%', 62.5], ['+5%', 75], ['+10%', 87.5]];
+    const HB = BR.map(() => ({d: 0, n: 0, days: []}));
     for (const d of dk) { const b = BE.filter(e => d.r5 >= e).length; HB[b].d++; HB[b].n += d.n; HB[b].days.push(d.d); }
-    const hmax = Math.max(1, ...HB.map(b => b.d)), avgD = dk.length ? dk.reduce((a, d) => a + d.r5, 0) / dk.length : null;
-    const hist = `<div class="spf-h2">${HB.map((b, i) => `<div title="${b.d} buy day${b.d === 1 ? '' : 's'} (${b.n} strategy buys)${b.days.length ? ': ' + b.days.map(dmo).join(', ') : ''}">
-        <span class="spf-h2n">${b.d || ''}</span><span class="spf-h2b"><i class="${i >= 4 ? 'up' : 'dn'}" style="height:${(b.d / hmax * 100).toFixed(0)}%"></i></span><span class="spf-h2l">${BL[i]}</span><span class="spf-h2s">${b.n ? b.n + ' buys' : ''}</span></div>`).join('')}</div>`;
-    const dayBlock = `<div class="sw-hero spf-hero"><div class="spf-dh"><b>${esc(S)} 5 days after the ${SPF.mode === 'valid' ? 'validated strategies\' ' : SPF.mode === 'succ' ? '★ strategies\' ' : ''}buy days</b><span>${dk.length ? `up after ${dup} of ${dk.length} buy day${dk.length === 1 ? '' : 's'}${avgD != null ? ` · average ${pc(avgD)}` : ''}` : 'too recent to tell'}</span>
-        <button type="button" class="hs-sigall" data-spfv="1">${SPF.byDay ? 'histogram' : 'by day'}</button></div>
+    const hmax = Math.max(1, ...HB.map(b => b.d)), yMax = Math.max(2, hmax % 2 === 0 ? hmax + 2 : hmax + 1), yMid = yMax / 2;
+    const avgD = dk.length ? dk.reduce((a, d) => a + d.r5, 0) / dk.length : null;
+    const selKey = `${S}|${SPF.mode}`, selIdx = SPF.selKey === selKey && SPF.selBin != null && HB[SPF.selBin]?.d ? SPF.selBin : null;
+    const selB = selIdx != null ? HB[selIdx] : null;
+    const hist = `<div class="spf-hwrap">
+        <div class="spf-htop"><span class="spf-hyu">↑ Buy days</span><span class="spf-hdir"><i class="dn">← Fell</i><i class="up">Rose →</i></span></div>
+        <div class="spf-hgrid">
+          <div class="spf-hy"><span>${yMax}</span><span>${yMid}</span><span>0</span></div>
+          <div class="spf-hplot">
+            <i class="spf-hgl mid"></i><i class="spf-hzero"></i>
+            <div class="spf-hbars">${HB.map((b, i) => {
+              const pct = b.d ? (b.d / yMax * 100) : 0;
+              const tip = `${BR[i]}: ${b.d} buy day${b.d === 1 ? '' : 's'}${b.n ? ` (${b.n} strateg${b.n === 1 ? 'y' : 'ies'})` : ''}${b.days.length ? ' — ' + b.days.map(dmo).join(', ') : ''}`;
+              return `<button type="button" class="spf-hbar ${i >= 4 ? 'up' : 'dn'}${b.d ? ' has' : ''}${selIdx === i ? ' is-on' : ''}" data-hbin="${i}" ${b.d ? '' : 'disabled'} title="${esc(tip)}">
+                <span class="spf-htrk"></span>
+                ${b.d ? `<i class="spf-hfill" style="height:${pct.toFixed(1)}%"></i><b class="spf-hcnt" style="bottom:calc(${pct.toFixed(1)}% + 4px)">${b.d}</b>` : ''}
+              </button>`;
+            }).join('')}</div>
+          </div>
+        </div>
+        <div class="spf-hx">${XT.map(([lbl, left]) => `<span class="${lbl === '0%' ? 'zero' : ''}" style="left:${left}%">${lbl}</span>`).join('')}</div>
+        <div class="spf-hxlbl">5-day stock move after buy signal</div>
+        <div class="spf-hdet${selB ? ' on' : ''}">${selB
+          ? `<b class="${selIdx >= 4 ? 'v2-up' : 'v2-dn'}">${BR[selIdx]}</b> · <b>${selB.d}</b> buy day${selB.d === 1 ? '' : 's'} (${selB.days.map(dmo).join(', ')}) · ${selB.n} strateg${selB.n === 1 ? 'y' : 'ies'}`
+          : `Tap a bar to see exact buy dates${dk.length < days.length ? ` · ${days.length - dk.length} recent day${days.length - dk.length === 1 ? '' : 's'} still open (<5d)` : ''}`}</div>
+      </div>`;
+    const modeLbl = SPF.mode === 'valid' ? 'validated ' : SPF.mode === 'succ' ? '★ ' : '';
+    const dayBlock = `<div class="sw-hero spf-hero"><div class="spf-dh"><div class="spf-dht"><b>${esc(S)} · 5 days after ${modeLbl}buy days</b><span>${dk.length ? `<b>${dup} of ${dk.length}</b> buy day${dk.length === 1 ? '' : 's'} rose${avgD != null ? ` · avg <b class="${cls(avgD)}">${pc(avgD)}</b>` : ''}` : 'too recent to tell (<5 trading days)'}</span></div>
+        <div class="spf-vtog"><button type="button" class="${!SPF.byDay ? 'on' : ''}" data-spfv="hist">Histogram</button><button type="button" class="${SPF.byDay ? 'on' : ''}" data-spfv="day">By date</button></div></div>
       ${SPF.byDay ? `<div class="spf-days">${days.map(d => { const r = d.r5 ?? d.rn; return `<div class="spf-day" title="${esc(d.d)}: ${d.n} strateg${d.n === 1 ? 'y' : 'ies'} bought (${d.v} validated); ${S} ${pc(r)} ${d.r5 != null ? 'in the next 5 trading days' : 'so far'}">
-        <span class="spf-dv ${cls(r)}">${pc(r)}</span><span class="spf-dbar"><i class="${r == null ? '' : r >= 0 ? 'up' : 'dn'}${d.r5 == null ? ' open' : ''}" style="height:${r == null ? 0 : Math.max(3, Math.abs(r) / dmx * 50).toFixed(0)}%"></i></span>
-        <span class="spf-dd">${esc(dmo(d.d))}</span><span class="spf-dn">${d.n}${d.v ? ` · ${d.v}✓` : ''}</span></div>`; }).join('')}</div>
-      <div class="sw-hero-s">each bar = one day strategies bought ${esc(S)}: up = it rose, down = it fell in the next 5 trading days (faded = not 5 days yet) · below: date and how many strategies bought (✓ validated)</div>` : `${hist}
-      <div class="sw-hero-s">bars = how many buy days ended in each range, 5 trading days later (tap a bar for the dates) · red = fell, green = rose${dk.length < days.length ? ` · ${days.length - dk.length} recent day${days.length - dk.length === 1 ? '' : 's'} not counted yet` : ''}</div>`}</div>`;
+        <span class="spf-dv ${cls(r)}">${pc(r)}</span><span class="spf-dbar"><i class="${r == null ? '' : r >= 0 ? 'up' : 'dn'}${d.r5 == null ? ' open' : ''}" style="height:${r == null ? 0 : Math.max(4, Math.abs(r) / dmx * 50).toFixed(0)}%"></i></span>
+        <span class="spf-dd">${esc(dmo(d.d))}</span><span class="spf-dn">${d.n} strat${d.n === 1 ? '' : 's'}${d.v ? ` · ${d.v}✓` : ''}</span></div>`; }).join('')}</div>
+      <div class="sw-hero-s">Each column is one buy date: bar shows ${esc(S)}'s 5-day move afterward (faded = fewer than 5 trading days elapsed).</div>` : hist}</div>`;
     box.innerHTML = `<div class="v2-lh"><b>Who bought ${esc(S)} lately</b><span>nightly run · last ${v.days} trading days</span></div>
       <div class="sw-filt"><button class="hs-tier-chip${SPF.mode === 'valid' ? ' on' : ''}" data-spf="v">✓ Validated ${V.length}</button><button class="hs-tier-chip${SPF.mode === 'all' ? ' on' : ''}" data-spf="a">All ${A.length}</button></div>
       ${SPF.mode === 'succ' ? `<p class="spf-bx">★ = strategies that bought ${esc(S)} lately and won more often on ${esc(S)} than on other stocks, over at least 5 trades, and reliably more wins than losses there (Bayesian 90% range above 50%). Candidates to watch, not predictions: this selection is not yet tested on later weeks.</p>` : ''}
@@ -11539,8 +11587,9 @@ async function spfRender(card, S) {
         <div class="spf-list">${rowsF()}</div>`
         : `<p class="note">${SPF.mode === 'succ' ? `None of the ${A.length} strategies that bought ${esc(S)} lately has a reliable winning record on ${esc(S)} (tap All to see them).` : `No ${SPF.mode === 'all' ? '' : 'validated '}strategy bought ${esc(S)} in the last ${v.days} trading days${SPF.mode !== 'all' && A.length ? ` (${A.length} others did: tap All)` : ''}.`}</p>`}
       <p class="v2-note">Each strategy counts once: its first buy signal for ${esc(S)} in the window (close of that day). "5 days" = the stock's move over the next 5 trading days (reversed for short strategies), "since" = to the latest close (${esc(v.as_of || '')}). This is the stock's move after the signal, not the strategy's own exit rule, and before costs. Validated = Has an edge or Promising in our tests.</p>`;
-    box.querySelectorAll('[data-spf]').forEach(b => b.onclick = () => { SPF.mode = {s: 'succ', v: 'valid', a: 'all'}[b.dataset.spf]; SPF.all = SPF.mode === 'all'; draw(); });
-    const tv = box.querySelector('[data-spfv]'); if (tv) tv.onclick = () => { SPF.byDay = !SPF.byDay; draw(); };
+    box.querySelectorAll('[data-spf]').forEach(b => b.onclick = () => { SPF.mode = {s: 'succ', v: 'valid', a: 'all'}[b.dataset.spf]; SPF.all = SPF.mode === 'all'; SPF.selBin = null; draw(); });
+    box.querySelectorAll('[data-spfv]').forEach(b => b.onclick = () => { SPF.byDay = b.dataset.spfv === 'day'; draw(); });
+    box.querySelectorAll('[data-hbin]').forEach(b => b.onclick = () => { const k = +b.dataset.hbin; SPF.selKey = `${S}|${SPF.mode}`; SPF.selBin = SPF.selBin === k ? null : k; draw(); });
     box.querySelectorAll('[data-spfw]').forEach(b => b.onclick = () => { SPF.win = +b.dataset.spfw; draw(); });
     if (typeof akChips === 'function') try { akChips(); } catch (e) {}   // suggestions use this data (2026-11-23)
   };
