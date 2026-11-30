@@ -12457,7 +12457,7 @@ function trgBlock() {
         <div class="trg-cs">${topIn.map(chip).join('')}</div>
         ${restIn.length ? `<details class="trg-more"><summary>Show ${restIn.length} more S&amp;P 500 stocks</summary><div class="trg-cs">${restIn.map(chip).join('')}</div></details>` : ''}
       </div>` : '';
-    const outBlock = outS.length ? `<details class="trg-more out"><summary>${outS.length} stock${outS.length === 1 ? '' : 's'} outside S&amp;P 500 (untested)</summary><div class="trg-cs">${outS.map(chip).join('')}</div></details>` : '';
+    const outBlock = outS.length ? `<details class="trg-more out" open><summary>${outS.length} stock${outS.length === 1 ? '' : 's'} outside S&amp;P 500 (untested)</summary><div class="trg-cs">${outS.map(chip).join('')}</div></details>` : '';
     return `<div class="trg-sec">
       <div class="trg-sh"><b>${esc(nm)}</b><span class="trg-tier ${edge ? 'edge' : 'prom'}">${edge ? 'Proven edge' : 'Promising'}</span></div>
       ${metaBits ? `<p class="trg-meta">${metaBits}${s.trades ? ` <small>(${(+s.trades).toLocaleString()} backtest trades)</small>` : ''}${s.same ? ` · <small>same buy rules as ${esc(s.same)}</small>` : ''}</p>` : ''}
