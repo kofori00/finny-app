@@ -6958,11 +6958,11 @@ const AK_LOOK = {
       note: 'The 21 swing strategies run NOW on these stocks at the newest price (live = 15-min delayed SIP during the session). best_1y = that strategy\'s own trades in this one stock over the past year (>= 3 trades): one stock\'s record is mostly luck in our tests. Strategies were designed and validated on the S&P 500; outside it they are untested what-ifs.',
       card: 'A live-signals card (buy now / one rule away / in a trade, per stock) is shown under your answer: summarise who buys what now, do not repeat every row.'};
   },
-  async backtest_screened({symbols = [], cost_bps = 10} = {}) {
+  async backtest_screened({symbols = [], cost_bps = 10, from_date = ''} = {}) {
     if (!akOwn()) return {error: 'owner only'};
     const S = (Array.isArray(symbols) && symbols.length) ? symbols : (AK.lastScreen || []);
     if (S.length < 2) return {error: 'need at least 2 tickers: screen first (screen_stocks) or name them'};
-    const r = await stxPoolCall({op: 'deep_start', symbols: S.slice(0, 40), cost_bps, label: AK.q?.slice(0, 80) || ''});
+    const fd = /^\d{4}$/.test(String(from_date)) ? `${from_date}-01-01` : String(from_date || ''); const r = await stxPoolCall({op: 'deep_start', symbols: S.slice(0, 40), cost_bps, from: fd, label: AK.q?.slice(0, 80) || ''});
     if (!r.ok) { if (r.job) AK.deep = {job: r.job, symbols: S}; return {ok: false, error: r.error, job: r.job || null}; }
     AK.deep = {job: r.job, symbols: r.symbols, started: Date.now(), status: 'starting'}; AK.sx.deep = true;
     return {ok: true, started: true, job: r.job, symbols: r.symbols, server_cost_per_hour_usd: r.dph, eta_minutes: r.eta_minutes,
@@ -6973,9 +6973,9 @@ const AK_LOOK = {
     const r = await stxPoolCall({op: 'deep_status', job: job || AK.deep?.job || ''}); if (!r.ok) return r;
     AK.deep = {...(AK.deep || {}), job: r.job, symbols: r.symbols, status: r.status, result: r.result, last_step: r.last_step}; AK.sx.deep = true;
     if (r.status !== 'done') return {status: r.status, last_step: r.last_step, error: r.error, symbols: r.symbols};
-    const o = r.result || {}, b = o.benchmarks || {}, sh = x => x?.['2021+']?.sharpe;
-    return {status: 'done', cost_usd: r.cost_usd, data: o.data, basket_hold_2021: b.basket_equal_weight?.['2021+'], spy_2021: b.SPY?.['2021+'],
-      strategies: (o.strategies || []).filter(x => !x.error).sort((a, c) => sh(c.stats) - sh(a.stats)).map(x => ({name: x.name, sharpe_2021: sh(x.stats), cagr_2021: x.stats['2021+'].cagr, worst_drop_2021: x.stats['2021+'].mdd, sharpe_2016_20: x.stats['2016-20'].sharpe, trades: x.trades, won: x.win_rate, beats_basket_hold: x.beats_basket_2021})),
+    const o = r.result || {}, b = o.benchmarks || {}, W = o.window || '2021+', sh = x => x?.[W]?.sharpe;
+    return {status: 'done', judged_from: o.window_from || '2021-01-01', cost_usd: r.cost_usd, data: o.data, basket_hold: b.basket_equal_weight?.[W], spy: b.SPY?.[W],
+      strategies: (o.strategies || []).filter(x => !x.error).sort((a, c) => sh(c.stats) - sh(a.stats)).map(x => ({name: x.name, sharpe: sh(x.stats), cagr: x.stats[W].cagr, worst_drop: x.stats[W].mdd, sharpe_2016_20: x.stats['2016-20'].sharpe, trades: x.trades, won: x.win_rate, beats_basket_hold: x.beats_basket_2021})),
       not_run: (o.strategies || []).filter(x => x.error).map(x => `${x.name}: ${x.error}`), per_stock_best_since_2021: o.per_ticker_best_since_2021, caveats: o.caveats};
   },
   async run_strategies_now({symbols = [], watchlist = false} = {}) {
@@ -7801,16 +7801,18 @@ function sxDeepHtml() {
     return `<section class="sx-blk sx-deep"><div class="sx-h"><span class="sx-k">🧪 Backtest 2016 → today</span><b>${failed ? 'Failed' : 'Running on a rented server'}</b><small>${(d.symbols || []).length} stocks${mins != null ? ` · ${mins} min` : ''}</small></div>
       ${failed ? `<p class="sx-none">${esc(d.error || 'the server run failed')}</p>` : `<div class="sx-prog"><i></i></div><p class="sx-step">${esc(String(d.last_step || 'Renting a server (under $0.10/h)…').replace(/^\d\d:\d\d:\d\d /, ''))}</p><p class="sx-foot">You can keep using the app: this card fills in when the server is done (usually 3–15 minutes).</p>`}</section>`;
   }
-  const o = d.result || {}, b = o.benchmarks || {}, sh = x => x?.stats?.['2021+']?.sharpe ?? null;
+  const o = d.result || {}, b = o.benchmarks || {}, W = o.window || '2021+', sh = x => x?.stats?.[W]?.sharpe ?? null;
+  const short = n => String(n || '').replace(/\s*\(.*$/, ''), dup = new Set(), seen = new Set(); for (const x of o.strategies || []) { const k = short(x.name); if (seen.has(k)) dup.add(k); seen.add(k); }
+  const lbl = x => dup.has(short(x.name)) ? String(x.name) : short(x.name);
   const ok = (o.strategies || []).filter(x => !x.error && x.trades > 0).sort((a, c) => sh(c) - sh(a)), bad = (o.strategies || []).filter(x => x.error);
-  const bk = b.basket_equal_weight?.['2021+']?.sharpe, spy = b.SPY?.['2021+']?.sharpe, mx = Math.max(1, ...ok.map(sh), bk ?? 0, spy ?? 0), mn = Math.min(0, ...ok.map(sh));
+  const bk = b.basket_equal_weight?.[W]?.sharpe, spy = b.SPY?.[W]?.sharpe, mx = Math.max(1, ...ok.map(sh), bk ?? 0, spy ?? 0), mn = Math.min(0, ...ok.map(sh));
   const X = v => ((v - mn) / (mx - mn) * 100).toFixed(1), z = X(0);
   const bar = x => { const v = sh(x), l = Math.min(+X(v), +z), w = Math.abs(+X(v) - +z);
-    return `<div class="sx-bar${x.beats_basket_2021 ? ' win' : ''}" title="${esc(x.name)}: Sharpe 2021+ ${v?.toFixed(2)}, ${sxPc((x.stats['2021+'].cagr || 0) * 100)}/yr, worst drop ${sxPc((x.stats['2021+'].mdd || 0) * 100, 0)}, ${x.trades} trades, ${x.win_rate != null ? Math.round(x.win_rate * 100) + '% won' : ''}"><span class="sx-bn">${esc(String(x.name).replace(/\s*\(.*$/, '').slice(0, 26))}</span><span class="sx-bt"><i style="left:${l}%;width:${Math.max(w, 0.8)}%"></i>${bk != null ? `<u class="rb" style="left:${X(bk)}%"></u>` : ''}${spy != null ? `<u class="rs" style="left:${X(spy)}%"></u>` : ''}</span><b>${v?.toFixed(2)}</b></div>`; };
-  const best = Object.entries(o.per_ticker_best_since_2021 || {}).sort((a, c) => c[1].total - a[1].total).slice(0, 8);
-  return `<section class="sx-blk sx-deep"><div class="sx-h"><span class="sx-k">🧪 Backtest 2016 → ${esc(o.data?.to || 'today')}</span><b>${ok.filter(x => x.beats_basket_2021).length} of ${ok.length} beat holding the basket</b><small>Sharpe since 2021 · ${o.cost_bps_side ?? 10} bp/side costs</small></div>
+    return `<div class="sx-bar${x.beats_basket_2021 ? ' win' : ''}" title="${esc(x.name)}: Sharpe ${esc(W)} ${v?.toFixed(2)}, ${sxPc((x.stats[W].cagr || 0) * 100)}/yr, worst drop ${sxPc((x.stats[W].mdd || 0) * 100, 0)}, ${x.trades} trades, ${x.win_rate != null ? Math.round(x.win_rate * 100) + '% won' : ''}"><span class="sx-bn">${esc(lbl(x).slice(0, 34))}</span><span class="sx-bt"><i style="left:${l}%;width:${Math.max(w, 0.8)}%"></i>${bk != null ? `<u class="rb" style="left:${X(bk)}%"></u>` : ''}${spy != null ? `<u class="rs" style="left:${X(spy)}%"></u>` : ''}</span><b>${v?.toFixed(2)}</b></div>`; };
+  const best = Object.entries(o.per_ticker_best_since_2021 || {}).filter(([, x]) => x && x.trades >= 3).sort((a, c) => c[1].total - a[1].total).slice(0, 8);
+  return `<section class="sx-blk sx-deep"><div class="sx-h"><span class="sx-k">🧪 Backtest 2016 → ${esc(o.data?.to || 'today')}</span><b>${ok.filter(x => x.beats_basket_2021).length} of ${ok.length} beat holding the basket</b><small>Sharpe since ${esc((o.window_from || '2021-01-01').slice(0, 4) === '2021' && !o.window_from ? '2021' : (o.window_from || '2021-01-01'))} · ${o.cost_bps_side ?? 10} bp/side costs</small></div>
     <p class="sx-leg"><span class="lb"></span>holding the basket ${bk?.toFixed(2) ?? '–'} <span class="ls"></span>SPY ${spy?.toFixed(2) ?? '–'} <span class="lw"></span>beats holding the basket</p><div class="sx-chart">${ok.slice(0, 12).map(bar).join('')}</div>
-    ${best.length ? `<div class="sx-best"><div class="sx-bh">Each stock's best strategy since 2021 <small>mostly luck per stock</small></div>${best.map(([s, x]) => `<button type="button" class="sx-br" data-t="${esc(s)}"><b>${esc(s)}</b><span>${esc(String(x.name).replace(/\s*\(.*$/, ''))}</span><small>${x.trades} trades · ${Math.round(x.win_rate * 100)}% won</small><i class="${x.total >= 0 ? 'up' : 'dn'}">${sxPc(x.total * 100, 0)}</i></button>`).join('')}</div>` : ''}
+    ${best.length ? `<div class="sx-best"><div class="sx-bh">Each stock's best strategy since ${esc(o.window_from || '2021-01-01')} <small>mostly luck per stock</small></div>${best.map(([s, x]) => `<button type="button" class="sx-br" data-t="${esc(s)}"><b>${esc(s)}</b><span>${esc(String(x.name).replace(/\s*\(.*$/, ''))}</span><small>${x.trades} trades · ${Math.round(x.win_rate * 100)}% won</small><i class="${x.total >= 0 ? 'up' : 'dn'}">${sxPc(x.total * 100, 0)}</i></button>`).join('')}</div>` : ''}
     ${bad.length ? `<p class="sx-foot">Not run on a small basket: ${bad.map(x => esc(String(x.name).replace(/\s*\(.*$/, ''))).join(', ')} (they need a broad cross-section of stocks).</p>` : ''}
     <p class="sx-foot">⚠ ${esc((o.caveats || [])[0] || '')} Server cost $${d.cost_usd ?? '<0.02'}.</p></section>`;
 }
