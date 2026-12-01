@@ -1301,6 +1301,10 @@
   .stx2-fs{grid-column:2/4;display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px} .stx2-fs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stx2-fb{grid-column:2/4;height:7px;border-radius:4px;background:var(--glass-line);overflow:hidden} .stx2-fb i{display:block;height:100%;border-radius:4px} .stx2-fb i.p{background:var(--good)} .stx2-fb i.n{background:var(--bad,#e5655a)}
   .stx2-fn{grid-column:2/4;font-size:11.5px;color:var(--muted)} .stx2-fn b{font-size:13px} .stx2-fn em{font-style:normal;color:#e0a64a} .stx2-fsell{grid-column:2/4;font-size:10px;color:var(--muted)}
+  .stx2-why{grid-column:1/-1;margin:0 9px 8px} .stx2-why summary{cursor:pointer;font-size:11px;font-weight:700;color:var(--accent);list-style:none;padding:4px 0} .stx2-why summary::-webkit-details-marker{display:none} .stx2-why summary::after{content:' ▾'} .stx2-why[open] summary::after{content:' ▴'}
+  .stx2-w1{padding:7px 0;border-top:1px solid var(--glass-line)} .stx2-wn{display:flex;align-items:center;gap:5px;font-size:12px;margin-bottom:4px} .stx2-wn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stx2-wl{display:flex;flex-direction:column;gap:1px;margin:5px 0} .stx2-wl span{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} .stx2-wl i{font-style:normal;font-size:11px;line-height:1.35} .stx2-wl i.ok{color:var(--good)} .stx2-wl i.no{color:#e0a64a} .stx2-wl i.mu{color:var(--muted);font-size:10.5px}
+  .stx2-wf{font-size:9.5px;color:var(--muted);margin:2px 0 0}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -13086,6 +13090,25 @@ function stxBadge(tier) {
   return `<span class="v2-tag ${cls}">${lbl}</span>`;
 }
 
+// 2026-12-01 (user: "more info on the card pertaining to its relation to the strategy"): a fold per tile: why it fired (each rule with today's
+// value), the trade plan at today's close, this strategy's trades on this stock (past year), the last trade, and the strategy across the pool
+function stxWhy(sym, st, R, tierMatch) {
+  if (!st) return '';
+  const B = (st.buy_strats || []).filter(x => tierMatch(x.tier, x.id)), N = (st.near_strats || []).filter(x => tierMatch(x.tier, x.id)), L = (B.length ? B : N).slice(0, 3);
+  if (!L.length) return '';
+  const p = v => v == null ? '–' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, n = v => v == null ? '–' : Math.abs(v) >= 1000 ? (+v).toLocaleString(undefined, {maximumFractionDigits: 0}) : (+v).toFixed(Math.abs(v) < 10 ? 2 : 1);
+  const dd = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short', ...(d.slice(0, 4) !== String(new Date().getFullYear()) ? {year: 'numeric'} : {})}) : '?';
+  const pool = Object.fromEntries((R?.strategies || []).map(x => [x.id, x])), aud = Object.fromEntries(((typeof STX_AUDIT !== 'undefined' && STX_AUDIT?.results) || []).filter(x => x.config === 'U1_Fast_3_80_15bps').map(x => [x.id, x]));
+  const one = x => { const c = x.combo, pl = x.plan, ps = pool[x.id], au = aud[x.id];
+    return `<div class="stx2-w1"><div class="stx2-wn">${stxBadge(x.tier)}<b>${esc(x.name)}</b></div>
+      <div class="stx2-wl"><span>Why${B.length ? ' it fired' : ' not yet'}</span>${(x.rules || []).map(r => `<i class="${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'} ${esc(r.rule)} · now <b>${n(r.value)}</b></i>`).join('') || '–'}</div>
+      ${pl ? `<div class="stx2-wl"><span>Plan at today's close</span><i>buy ~$${n(pl.entry)}${pl.target ? ` · target $${n(pl.target)}` : ''}${pl.stop ? ` · stop $${n(pl.stop)}` : ''}${pl.max_days ? ` · max ${pl.max_days} days` : ''}</i><i class="mu">sell rule: ${esc(x.sell_rule || '')}</i></div>` : ''}
+      <div class="stx2-wl"><span>This strategy on ${esc(sym)}, past year</span>${c ? `<i><b class="${c.cum >= 0 ? 'v2-up' : 'v2-dn'}">${p(c.cum)}</b> total · ${c.trades} trade${c.trades === 1 ? '' : 's'} · ${Math.round(c.win * 100)}% won</i><i>avg ${p(c.avg)} a trade · held ${c.held} days · best ${p(c.best)} · worst ${p(c.worst)}</i>` : '<i>no trades in the past year</i>'}
+        ${x.last ? `<i class="mu">last trade ${dd(x.last.entry)} → ${dd(x.last.exit)}: <b class="${x.last.net >= 0 ? 'v2-up' : 'v2-dn'}">${p(x.last.net)}</b> (${esc(x.last.why || '')})</i>` : ''}</div>
+      ${ps || au ? `<div class="stx2-wl"><span>The strategy overall</span>${ps && ps.trades_1y ? `<i>on this pool, past year: ${ps.trades_1y} trades · ${Math.round((ps.win_1y || 0) * 100)}% won · avg ${p(ps.avg_net_1y)}</i>` : ''}${au ? `<i>outside-S&amp;P test 2021–26: Sharpe ${au.sharpe_2021.toFixed(2)} · ${p(au.cagr_2021)}/yr</i>` : ''}</div>` : ''}
+    </div>`; };
+  return `<details class="stx2-why"><summary>How it relates to the strateg${L.length > 1 ? 'ies' : 'y'}</summary>${L.map(one).join('')}<p class="stx2-wf">One stock's record is mostly luck in our tests.</p></details>`;
+}
 function stxRender() {
   const el = document.getElementById('stx-body');
   if (!el) return;
@@ -13141,6 +13164,7 @@ function stxRender() {
           if (N.length) return `<span class="stx2-sg near"><b>${nm(N[0])}</b><small>needs ${esc(String(N[0].missing || '').slice(0, 40))}</small>${rec(N[0].rec_1y)}</span>`;
           return ''; })()}
       </button>
+      ${stxWhy(b.symbol, st, R, tierMatch)}
       <span class="stx2-ta"><button type="button" class="stx2-pinb${b.pinned ? ' on' : ''}" data-stxpin="${esc(b.symbol)}" title="${b.pinned ? 'Unpin' : 'Pin: keep it across screens'}">${b.pinned ? '★' : '☆'}</button><button type="button" data-stxrm="${esc(b.symbol)}" title="Remove from the pool">×</button></span>
     </div>`;
   }).join('');
