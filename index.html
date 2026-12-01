@@ -10706,7 +10706,8 @@ function ngDraw(box, center, nodes, opts = {}) {
     const r = (isTop ? 13 : 9) + (isTop ? 11 : 11) * Math.sqrt((d.size || 1) / maxW);
     const lx = x + (x < cx - 4 ? -1 : x > cx + 4 ? 1 : 0) * (r + 5), anc = x < cx - 4 ? 'end' : x > cx + 4 ? 'start' : 'middle';
     const ly = Math.abs(x - cx) <= 4 ? y + (y < cy ? -r - 16 : r + 13) : y + 4;
-    return `<g class="ng-n ${d.state || ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(d.label)}${d.tag ? ', ' + esc(d.tag) : ''}" style="animation-delay:${(120 + i * 35)}ms">
+    const tk = d.t || (/^([A-Z]{1,5}(\.[A-Z]{1,2})?|[A-Z0-9]{1,6}\.[A-Z]{1,3})$/.test(String(d.label || '')) ? d.label : '');   // 2026-12-01: ticker nodes get data-t (long-press / right-click menu)
+    return `<g class="ng-n ${d.state || ''}" data-i="${i}"${tk ? ` data-t="${esc(tk)}"` : ''} tabindex="0" role="button" aria-label="${esc(d.label)}${d.tag ? ', ' + esc(d.tag) : ''}" style="animation-delay:${(120 + i * 35)}ms">
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 6).toFixed(1)}" class="ng-hit"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" class="ng-c"${d.fill ? ` style="fill:color-mix(in srgb, ${d.fill} 62%, var(--surface));stroke:${d.fill}"` : d.heat != null ? ` style="fill:color-mix(in srgb, var(--good) ${(18 + 82 * d.heat).toFixed(0)}%, var(--surface));stroke:color-mix(in srgb, var(--good) ${(40 + 60 * d.heat).toFixed(0)}%, var(--surface))"` : ''}/>
       ${d.inner ? `<text x="${x.toFixed(1)}" y="${(y + (isTop ? 4.5 : 3.5)).toFixed(1)}" class="ng-in" text-anchor="middle">${esc(d.inner)}</text>` : ''}
       <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="ng-l" text-anchor="${anc}">${esc(d.label)}</text>
