@@ -1292,6 +1292,15 @@
   .stx2-bc{padding:10px 11px;border-radius:14px;border:1px solid color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 7%,var(--surface))}
   .stx2-bh{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;font:inherit;text-align:left} .stx2-bh b{font-size:16px} .stx2-bh span{color:var(--muted);font-size:12.5px} .stx2-bh i{margin-left:auto;font-style:normal;font-weight:700;font-size:12.5px}
   .stx2-bm{font-size:10.5px;color:var(--muted);margin:2px 0 6px} .stx2-bs{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;padding:5px 0;border-top:1px solid var(--glass-line);font-size:12px} .stx2-bs small{flex-basis:100%;font-size:10.5px;color:var(--muted)}
+  .stx2-fits{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+  .stx2-fit{display:grid;grid-template-columns:26px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+  .stx2-fit.few{opacity:.72} .stx2-rk{grid-row:1/6;align-self:start;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--glass-line);font-size:11.5px;font-weight:800}
+  .stx2-fit:nth-child(-n+3):not(.few) .stx2-rk{background:var(--accent);color:#08120c}
+  .stx2-fh{display:flex;flex-direction:column;min-width:0} .stx2-fh b{font-size:15px} .stx2-fh small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .stx2-fh i{font-style:normal;font-weight:700}
+  .stx2-pill{justify-self:end;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--glass-line);color:var(--muted);white-space:nowrap} .stx2-pill.buy{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)} .stx2-pill.near{background:color-mix(in srgb,#e0a64a 18%,transparent);color:#e0a64a}
+  .stx2-fs{grid-column:2/4;display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px} .stx2-fs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stx2-fb{grid-column:2/4;height:7px;border-radius:4px;background:var(--glass-line);overflow:hidden} .stx2-fb i{display:block;height:100%;border-radius:4px} .stx2-fb i.p{background:var(--good)} .stx2-fb i.n{background:var(--bad,#e5655a)}
+  .stx2-fn{grid-column:2/4;font-size:11.5px;color:var(--muted)} .stx2-fn b{font-size:13px} .stx2-fn em{font-style:normal;color:#e0a64a} .stx2-fsell{grid-column:2/4;font-size:10px;color:var(--muted)}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -13210,21 +13219,25 @@ function stxRender() {
 
     // Per-ticker best strategy fit (ported from backtest_summary_by_ticker in ai_screener_backtest_final.py lines 2232-2252)
     const validStocks = (R.stocks || []).filter(s => !s.error);
-    const fitRows = validStocks.map(s => {
-      const tv = tvMap[s.symbol];
-      const bs = (s.top_strats_1y || []).find(f => tierMatch(f.tier, f.id)) || (s.best_strat_1y && tierMatch(s.best_strat_1y.tier, s.best_strat_1y.id) ? s.best_strat_1y : null);
-      const bNow = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id));
-      const nNow = (s.near_strats || []).filter(n => tierMatch(n.tier, n.id));
-      const statusHtml = bNow.length
-        ? `<span class="v2-up"><b>🟢 ${bNow.length} BUY</b></span>`
-        : nNow.length ? `<span>⏳ 1 rule away (${nNow.length})</span>` : '<span class="muted">Waiting</span>';
-      return `<tr>
-        <td><button type="button" class="rs-chip" data-stxgo="${esc(s.symbol)}"><b>${esc(s.symbol)}</b></button>
-          <small style="display:block;color:var(--muted)">$${s.price?.toFixed(2) ?? '–'} · <span class="${cls(s.move)}">${pc(s.move)}</span>${tv?.floatSh ? ` · Flt ${fmtSh(tv.floatSh)}` : ''}${tv?.rvol ? ` · RVol ${(+tv.rvol).toFixed(1)}×` : ''}</small></td>
-        <td>${statusHtml}</td>
-        <td>${bs ? `${stxBadge(bs.tier)} <b>${esc(bs.name)}</b><small style="display:block;color:var(--muted)">Sell: ${esc(bs.sell_rule)}</small>` : '<span class="muted">No 1Y trades</span>'}</td>
-        <td>${bs ? `<b class="${cls(bs.cum_ret)}">${pc(bs.cum_ret)}</b> · ${Math.round(bs.win * 100)}% won (${bs.trades} tr)` : '<span class="muted">–</span>'}</td>
-      </tr>`;
+    // 2026-12-01 (user: "put best first and make it more visually appealing"): ranked cards instead of a table; reliable records (>= 3 trades)
+    // by 1y return first, 1-2 trade records after ("few trades"); a bar shows the return against the best in the pool
+    const fitData = validStocks.map(s => {
+      const tv = tvMap[s.symbol], tops = (s.top_strats_1y || []).filter(f => tierMatch(f.tier, f.id)), bs = tops.find(f => f.trades >= 3) || tops[0] || (s.best_strat_1y && tierMatch(s.best_strat_1y.tier, s.best_strat_1y.id) ? s.best_strat_1y : null);   // a record with >= 3 trades beats a 1-2 trade one
+      return {s, tv, bs, bNow: (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)), nNow: (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), ok: !!bs && bs.trades >= 3};
+    }).sort((a, c) => (c.ok - a.ok) || ((c.bs?.cum_ret ?? -9) - (a.bs?.cum_ret ?? -9)));
+    const maxAbs = Math.max(0.01, ...fitData.filter(x => x.bs).map(x => Math.abs(x.bs.cum_ret)));
+    const fitRows = fitData.map((x, k) => { const {s, tv, bs, bNow, nNow, ok} = x;
+      const pill = bNow.length ? `<span class="stx2-pill buy">● ${bNow.length} buy</span>` : nNow.length ? `<span class="stx2-pill near">◐ near</span>` : '<span class="stx2-pill">waiting</span>';
+      const w = bs ? Math.min(100, Math.abs(bs.cum_ret) / maxAbs * 100) : 0;
+      return `<button type="button" class="stx2-fit${ok ? '' : ' few'}" data-stxgo="${esc(s.symbol)}">
+        <span class="stx2-rk">${k + 1}</span>
+        <span class="stx2-fh"><b>${esc(s.symbol)}</b><small>$${s.price?.toFixed(2) ?? '–'} <i class="${cls(s.move)}">${pc(s.move)}</i>${tv?.rvol ? ` · RVol ${(+tv.rvol).toFixed(1)}×` : ''}${tv?.floatSh ? ` · float ${fmtSh(tv.floatSh)}` : ''}</small></span>
+        ${pill}
+        ${bs ? `<span class="stx2-fs">${stxBadge(bs.tier)}<b>${esc(String(bs.name).replace(/\s*\(.*$/, ''))}</b></span>
+          <span class="stx2-fb"><i class="${bs.cum_ret >= 0 ? 'p' : 'n'}" style="width:${w.toFixed(0)}%"></i></span>
+          <span class="stx2-fn"><b class="${cls(bs.cum_ret)}">${Math.round(bs.cum_ret * 100) > 0 ? '+' : ''}${(bs.cum_ret * 100).toFixed(1)}%</b> · ${Math.round(bs.win * 100)}% won · ${bs.trades} trade${bs.trades === 1 ? '' : 's'}${ok ? '' : ' · <em>few trades</em>'}</span>
+          <small class="stx2-fsell">sell: ${esc(bs.sell_rule)}</small>` : '<span class="stx2-fn muted">no trades in the past year</span>'}
+      </button>`;
     }).join('');
 
     const stratRows = strats.slice().sort((a, b) => (b.buy_now.length - a.buy_now.length) || ((audMap[b.id]?.sharpe_2021 ?? -9) - (audMap[a.id]?.sharpe_2021 ?? -9))).map(s => {
@@ -13239,11 +13252,8 @@ function stxRender() {
     }).join('');
 
     resultsBody = `${buyCards}${nearHtml}
-      <details class="about" open><summary><b>Best Strategy Fit per Stock in Pool (1Y realized after ${R.cost_bps_side}bp/side)</b></summary>
-        <div class="od-cmpw"><table class="v2-t stx-tbl">
-          <thead><tr><th>Stock</th><th>Today</th><th>Best-Fitting Strategy (1Y) &amp; Sell Rule</th><th>1Y Strategy Return · Win%</th></tr></thead>
-          <tbody>${fitRows}</tbody>
-        </table></div>
+      <details class="about" open><summary><b>Best strategy per stock</b> <small class="muted">past year, after ${R.cost_bps_side} bp/side · best first · one stock's record is mostly luck</small></summary>
+        <div class="stx2-fits">${fitRows}</div>
       </details>
       <details class="about"><summary><b>All ${strats.length} strategies across this basket (1Y pool summary + Non-S&amp;P 2021–26 audit)</b></summary>
         <div class="od-cmpw"><table class="v2-t stx-tbl">
