@@ -1272,7 +1272,10 @@
   .stx2-ed summary{cursor:pointer;list-style:none;font-size:12.5px;font-weight:700;color:var(--accent);padding:8px 4px;white-space:nowrap} .stx2-ed summary::-webkit-details-marker{display:none} .stx2-ed summary::after{content:' ▾'} .stx2-ed[open] summary::after{content:' ▴'}
   .stx2-edbody{margin-top:10px;padding-top:10px;border-top:1px dashed var(--glass-line)} .stx2-fine{font-size:10.5px;color:var(--muted);margin:6px 0 0}
   .stx2-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px} .stx2-tools input{flex:1 1 140px;min-width:0;padding:8px 11px;border-radius:12px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:inherit}
-  .stx2-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+  .stx2-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+  .stx2-sg{grid-column:1/-1;display:flex;flex-direction:column;margin-top:5px;padding-top:5px;border-top:1px solid var(--glass-line);min-width:0} .stx2-sg b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stx2-sg small{font-size:10.5px;color:var(--good);font-weight:600} .stx2-sg.near small{color:#e0a64a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stx2-rec{font-size:10px;color:var(--muted);line-height:1.3} .stx2-rec.up{color:var(--good)} .stx2-rec.dn{color:var(--bad,#e5655a)} .stx2-bs .stx2-when{color:var(--good);font-weight:700} .stx2-more{grid-column:1/-1;font-size:10px;color:var(--muted);margin-top:3px}
   .stx2-tile{position:relative;border-radius:14px;border:1px solid var(--glass-line);background:var(--surface)} .stx2-tile.pin{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
   .stx2-tile.buy{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--surface))}
   .stx2-tm{display:grid;grid-template-columns:1fr auto;gap:1px 4px;width:100%;text-align:left;padding:8px 9px 7px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
@@ -13114,6 +13117,13 @@ function stxRender() {
         <b>${esc(b.symbol)}</b>${mv != null && isFinite(mv) ? `<i class="${mv >= 0 ? 'v2-up' : 'v2-dn'}">${mv >= 0 ? '+' : ''}${(+mv).toFixed(1)}%</i>` : ''}
         <small>${px != null ? '$' + (+px).toFixed(2) : '–'}</small>
         ${nBuy ? `<em class="stx2-st buy">● ${nBuy} buy</em>` : nNear ? `<em class="stx2-st near">◐ ${nNear} near</em>` : st ? '<em class="stx2-st">waiting</em>' : ''}
+        ${(() => { // 2026-12-01: which strategy, since when, and its own record on this stock over the past year
+          const nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, '')), dd = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '';
+          const rec = r => r ? `<span class="stx2-rec ${r.cum >= 0 ? 'up' : 'dn'}">this stock, 1y: ${r.trades} trade${r.trades === 1 ? '' : 's'} · ${Math.round(r.win * 100)}% won · ${Math.round(r.cum * 100) > 0 ? '+' : ''}${Math.round(r.cum * 100)}%</span>` : '<span class="stx2-rec">no trades on this stock in the past year</span>';
+          const B = (st?.buy_strats || []).filter(x => tierMatch(x.tier, x.id)), N = (st?.near_strats || []).filter(x => tierMatch(x.tier, x.id));
+          if (B.length) return B.slice(0, 2).map(b => `<span class="stx2-sg"><b>${nm(b)}</b><small>since ${dd(b.since)}${b.run_days > 1 ? ` · ${b.run_days} days` : ' · new'}</small>${rec(b.rec_1y)}</span>`).join('') + (B.length > 2 ? `<span class="stx2-more">+${B.length - 2} more</span>` : '');
+          if (N.length) return `<span class="stx2-sg near"><b>${nm(N[0])}</b><small>needs ${esc(String(N[0].missing || '').slice(0, 40))}</small>${rec(N[0].rec_1y)}</span>`;
+          return ''; })()}
       </button>
       <span class="stx2-ta"><button type="button" class="stx2-pinb${b.pinned ? ' on' : ''}" data-stxpin="${esc(b.symbol)}" title="${b.pinned ? 'Unpin' : 'Pin: keep it across screens'}">${b.pinned ? '★' : '☆'}</button><button type="button" data-stxrm="${esc(b.symbol)}" title="Remove from the pool">×</button></span>
     </div>`;
@@ -13177,7 +13187,7 @@ function stxRender() {
         return `<div class="stx2-bc">
           <button type="button" class="stx2-bh" data-stxgo="${esc(s.symbol)}"><b>${esc(s.symbol)}</b><span>$${s.price?.toFixed(2) ?? '–'}</span><i class="${cls(s.move)}">${pc(s.move)}</i></button>
           <div class="stx2-bm">${s.member ? 'S&amp;P 500' : 'outside the S&amp;P 500'} · ${esc(s.sector)}${s.trades_1y ? ` · ${Math.round((s.win_1y || 0) * 100)}% of ${s.trades_1y} trades won (1y)` : ''}</div>
-          ${bs.map(b => `<div class="stx2-bs">${stxBadge(b.tier)}<b>${esc(b.name)}</b><small>sell: ${esc(b.sell_rule)}</small></div>`).join('')}
+          ${bs.map(b => `<div class="stx2-bs">${stxBadge(b.tier)}<b>${esc(b.name)}</b><small class="stx2-when">⚡ signal since ${b.since ? new Date(b.since + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '?'}${b.run_days > 1 ? ` (${b.run_days} trading days)` : ' (new today)'}</small><small>${b.rec_1y ? `this strategy on ${esc(s.symbol)}, past year: <b class="${b.rec_1y.cum >= 0 ? 'v2-up' : 'v2-dn'}">${Math.round(b.rec_1y.cum * 100) > 0 ? '+' : ''}${Math.round(b.rec_1y.cum * 100)}%</b> from ${b.rec_1y.trades} trade${b.rec_1y.trades === 1 ? '' : 's'}, ${Math.round(b.rec_1y.win * 100)}% won` : `no trades of this strategy on ${esc(s.symbol)} in the past year`}</small><small>sell: ${esc(b.sell_rule)}</small></div>`).join('')}
         </div>`;
       }).join('')}</div></div>` : `<div class="stx-empty"><b>0 active buy signals</b> across your ${basket.length} pool stocks at the ${esc(R.as_of)} ${R.live ? esc(R.session) + ' price' : 'close'} (many swing dip rules wait for market uptrend + sharp stock pullback).</div>`;
 
