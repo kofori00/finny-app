@@ -1304,6 +1304,8 @@
   .stx2-why{grid-column:1/-1;margin:0 9px 8px} .stx2-why summary{cursor:pointer;font-size:11px;font-weight:700;color:var(--accent);list-style:none;padding:4px 0} .stx2-why summary::-webkit-details-marker{display:none} .stx2-why summary::after{content:' ▾'} .stx2-why[open] summary::after{content:' ▴'}
   .stx2-w1{padding:7px 0;border-top:1px solid var(--glass-line)} .stx2-wn{display:flex;align-items:center;gap:5px;font-size:12px;margin-bottom:4px} .stx2-wn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .stx2-wl{display:flex;flex-direction:column;gap:1px;margin:5px 0} .stx2-wl span{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} .stx2-wl i{font-style:normal;font-size:11px;line-height:1.35} .stx2-wl i.ok{color:var(--good)} .stx2-wl i.no{color:#e0a64a} .stx2-wl i.mu{color:var(--muted);font-size:10.5px}
+  .stx2-pill.best{background:color-mix(in srgb,var(--accent) 25%,transparent);color:var(--accent)} .stx2-fit:has(.stx2-pill.best){border-color:var(--accent)}
+  .stx2-fsig{grid-column:2/4;font-size:11.5px;font-weight:700;color:var(--good)} .stx2-fsig.best{color:var(--accent)} .stx2-fsig.near{color:#e0a64a} .stx2-fsig em{font-style:normal;font-weight:500;color:var(--muted)}
   .stx2-wf{font-size:9.5px;color:var(--muted);margin:2px 0 0}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
@@ -13282,11 +13284,17 @@ function stxRender() {
     // by 1y return first, 1-2 trade records after ("few trades"); a bar shows the return against the best in the pool
     const fitData = validStocks.map(s => {
       const tv = tvMap[s.symbol], tops = (s.top_strats_1y || []).filter(f => tierMatch(f.tier, f.id)), bs = tops.find(f => f.trades >= 3) || tops[0] || (s.best_strat_1y && tierMatch(s.best_strat_1y.tier, s.best_strat_1y.id) ? s.best_strat_1y : null);   // a record with >= 3 trades beats a 1-2 trade one
-      return {s, tv, bs, bNow: (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)), nNow: (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), ok: !!bs && bs.trades >= 3};
+      const bNow = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)); return {s, tv, bs, bNow, nNow: (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), ok: !!bs && bs.trades >= 3, bb: !!bs && bNow.some(b => b.id === bs.id)};
     }).sort((a, c) => (c.ok - a.ok) || ((c.bs?.cum_ret ?? -9) - (a.bs?.cum_ret ?? -9)));
     const maxAbs = Math.max(0.01, ...fitData.filter(x => x.bs).map(x => Math.abs(x.bs.cum_ret)));
     const fitRows = fitData.map((x, k) => { const {s, tv, bs, bNow, nNow, ok} = x;
-      const pill = bNow.length ? `<span class="stx2-pill buy">● ${bNow.length} buy</span>` : nNow.length ? `<span class="stx2-pill near">◐ near</span>` : '<span class="stx2-pill">waiting</span>';
+      // 2026-12-01 (user: "what about this section?" after the best-combo question): is the buy / near signal from this stock's best strategy?
+      const bestBuy = !!bs && bNow.some(b => b.id === bs.id), bestNear = !!bs && !bestBuy && nNow.find(n => n.id === bs.id), nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, ''));
+      const pill = bestBuy ? `<span class="stx2-pill best">★ best is buying</span>` : bNow.length ? `<span class="stx2-pill buy">● ${bNow.length} buy</span>` : nNow.length ? `<span class="stx2-pill near">◐ near</span>` : '<span class="stx2-pill">waiting</span>';
+      const sig = bestBuy ? `<span class="stx2-fsig best">★ Its best strategy signals a buy now${bNow.length > 1 ? ` (+ ${bNow.filter(b => b.id !== bs.id).map(nm).join(', ')})` : ''}</span>`
+        : bNow.length ? `<span class="stx2-fsig">Buying now: ${bNow.map(nm).join(', ')} · <em>not its best strategy</em></span>`
+        : bestNear ? `<span class="stx2-fsig near">Its best strategy is one rule away: needs ${esc(String(bestNear.missing || '').slice(0, 50))}</span>`
+        : nNow.length ? `<span class="stx2-fsig near">One rule away: ${nNow.slice(0, 2).map(nm).join(', ')} · not its best</span>` : '';
       const w = bs ? Math.min(100, Math.abs(bs.cum_ret) / maxAbs * 100) : 0;
       return `<button type="button" class="stx2-fit${ok ? '' : ' few'}" data-stxgo="${esc(s.symbol)}">
         <span class="stx2-rk">${k + 1}</span>
@@ -13295,7 +13303,7 @@ function stxRender() {
         ${bs ? `<span class="stx2-fs">${stxBadge(bs.tier)}<b>${esc(String(bs.name).replace(/\s*\(.*$/, ''))}</b></span>
           <span class="stx2-fb"><i class="${bs.cum_ret >= 0 ? 'p' : 'n'}" style="width:${w.toFixed(0)}%"></i></span>
           <span class="stx2-fn"><b class="${cls(bs.cum_ret)}">${Math.round(bs.cum_ret * 100) > 0 ? '+' : ''}${(bs.cum_ret * 100).toFixed(1)}%</b> · ${Math.round(bs.win * 100)}% won · ${bs.trades} trade${bs.trades === 1 ? '' : 's'}${ok ? '' : ' · <em>few trades</em>'}</span>
-          <small class="stx2-fsell">sell: ${esc(bs.sell_rule)}</small>` : '<span class="stx2-fn muted">no trades in the past year</span>'}
+          <small class="stx2-fsell">sell: ${esc(bs.sell_rule)}</small>${sig}` : '<span class="stx2-fn muted">no trades in the past year</span>' + sig}
       </button>`;
     }).join('');
 
@@ -13311,7 +13319,7 @@ function stxRender() {
     }).join('');
 
     resultsBody = `${buyCards}${nearHtml}
-      <details class="about" open><summary><b>Best strategy per stock</b> <small class="muted">past year, after ${R.cost_bps_side} bp/side · best first · one stock's record is mostly luck</small></summary>
+      <details class="about" open><summary><b>Best strategy per stock</b>${fitData.filter(x => x.bb).length ? ` <span class="stx2-pill best">★ ${fitData.filter(x => x.bb).length} where the best strategy signals now</span>` : ' <small class="muted">· no stock has its best strategy signalling now</small>'} <small class="muted">past year, after ${R.cost_bps_side} bp/side · best first · one stock's record is mostly luck</small></summary>
         <div class="stx2-fits">${fitRows}</div>
       </details>
       <details class="about"><summary><b>All ${strats.length} strategies across this basket (1Y pool summary + Non-S&amp;P 2021–26 audit)</b></summary>
