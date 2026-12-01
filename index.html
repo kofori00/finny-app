@@ -1309,11 +1309,20 @@
   .trg-c .trg-best{grid-column:1/-1;display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left} .trg-c .trg-best.own{color:var(--accent);font-weight:700}
   .stx2-gsel{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:2px 0 4px;scrollbar-width:none} .stx2-gsel::-webkit-scrollbar{display:none} .stx2-gsel .hs-tier-chip{flex:0 0 auto;white-space:nowrap} .stx2-gsel small{opacity:.7}
   .stx2-net{margin:4px -6px 8px} .stx2-net .ng-svg{width:100%;height:auto} .stx2-det>summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);margin:6px 0 8px}
-  .stx2-sc{max-height:86vh;overflow-y:auto} .stx2-sch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px} .stx2-sch b{font-size:22px;display:block} .stx2-sch span{font-size:12px;color:var(--muted)}
-  .stx2-sch .fwd-x{width:auto;padding:4px 12px;margin:0;font-size:18px} .stx2-scg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0} .stx2-scg div{padding:7px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--glass-line);min-width:0}
-  .stx2-scg span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)} .stx2-scg b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-  @media (max-width:420px){.stx2-scg{grid-template-columns:repeat(2,minmax(0,1fr))}} .stx2-scs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px} .stx2-scb{font-size:12px} .stx2-why.open{margin:0}
-  .stx2-sca{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px} .stx2-sca .primary{flex:1 1 100%;padding:10px;border-radius:12px;font-weight:700}
+  .fwd-card.sc{max-height:88vh;overflow-y:auto;padding:18px 18px 14px}
+  .sc-h{display:flex;justify-content:space-between;align-items:flex-start} .sc-h b{font-size:26px;letter-spacing:-.02em;display:block;line-height:1.1} .sc-h small{font-size:12px;color:var(--muted)}
+  .sc-x{border:0;background:var(--surface);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:14px;cursor:pointer}
+  .sc-px{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:6px 0 14px} .sc-px b{font-size:20px} .sc-px span{font-weight:700} .sc-px i{font-style:normal;font-size:11px;color:var(--muted);padding:2px 8px;border-radius:999px;background:var(--surface)}
+  .sc-v{padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--glass-line);margin-bottom:12px} .sc-v span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:2px}
+  .sc-v.best{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))} .sc-v.best span{color:var(--accent)} .sc-v.buy span{color:var(--good)} .sc-v.near span{color:#e0a64a}
+  .sc-v>b{font-size:15px;display:block} .sc-vn{display:flex;align-items:baseline;gap:10px;margin-top:4px} .sc-vn em{font-style:normal;font-size:28px;font-weight:800;letter-spacing:-.02em} .sc-vn small{font-size:12px;color:var(--muted)}
+  .sc-ss{display:flex;flex-direction:column;gap:8px} .sc-s{padding:12px;border-radius:14px;border:1px solid var(--glass-line)} .sc-sh{display:flex;align-items:center;justify-content:space-between;gap:8px} .sc-sh b{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc-bar{height:6px;border-radius:3px;background:var(--glass-line);margin:8px 0 5px;overflow:hidden} .sc-bar i{display:block;height:100%;border-radius:3px} .sc-bar i.p{background:var(--good)} .sc-bar i.n{background:var(--bad,#e5655a)}
+  .sc-st{font-size:12px;color:var(--muted)} .sc-st b{font-size:14px} .sc-plan{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .sc-plan span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:var(--surface);color:var(--muted)} .sc-plan span b{color:var(--ink)} .sc-plan.near span{color:#e0a64a}
+  .sc-more{margin-top:8px} .sc-more summary{cursor:pointer;font-size:11.5px;font-weight:700;color:var(--accent);list-style:none} .sc-more summary::-webkit-details-marker{display:none} .sc-more summary::after{content:' ▾'} .sc-more[open] summary::after{content:' ▴'}
+  .sc-more p{font-size:11.5px;margin:4px 0;line-height:1.4} .sc-more p.ok{color:var(--good)} .sc-more p.no{color:#e0a64a} .sc-more p.mu{color:var(--muted)} .sc-tops{margin:12px 2px 0}
+  .sc-a{display:flex;gap:8px;margin-top:14px} .sc-a .primary{flex:1;padding:11px;border-radius:14px;font-weight:700} .sc-ib{width:44px;border-radius:14px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer} .sc-ib.on{border-color:var(--accent)}
+  .sc-f{font-size:10px;color:var(--muted);text-align:center;margin:10px 0 0}
   .stx2-wf{font-size:9.5px;color:var(--muted);margin:2px 0 0}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
@@ -13206,35 +13215,39 @@ function stxNet(box, R, tierMatch) {
 }
 // scorecard sheet for one stock of the pool: header facts, status + best strategy, every buying / near strategy in full (stxWhy), its top
 // strategies over the past year, and actions (full stock check, forward test / TradingView menu, watchlist, pin)
-function stxCard(sym, R, tierMatch) {
+function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and cluttered, make it more visually appealing and simple"): one verdict, details on demand
   const st = (R.stocks || []).find(x => x.symbol === sym); if (!st) return;
   document.getElementById('stx-card')?.remove();
-  const tv = STX.screened.find(x => x.symbol === sym) || {}, pc = v => v == null || !isFinite(v) ? '–' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
-  const fm = v => !v ? '–' : v >= 1e9 ? `${(v / 1e9).toFixed(1)}B` : `${Math.round(v / 1e6)}M`;
+  const tv = STX.screened.find(x => x.symbol === sym) || {}, P = v => v == null || !isFinite(v) ? '–' : `${Math.round(v * 100) > 0 ? '+' : ''}${Math.round(v * 100)}%`;
   const B = (st.buy_strats || []).filter(x => tierMatch(x.tier, x.id)), N = (st.near_strats || []).filter(x => tierMatch(x.tier, x.id));
   const tops = (st.top_strats_1y || []).filter(f => tierMatch(f.tier, f.id)), bb = tops.find(f => f.trades >= 3) || tops[0] || null, bestBuy = !!bb && B.some(b => b.id === bb.id);
-  const nm = x => esc(String(x?.name || x?.id || '').replace(/\s*\(.*$/, ''));
-  const why = stxWhy(sym, st, R, tierMatch).replace('<details class="stx2-why">', '<div class="stx2-why open">').replace(/<summary>[^<]*<\/summary>/, '').replace(/<\/details>$/, '</div>');
+  const nm = x => esc(String(x?.name || x?.id || '').replace(/\s*\(.*$/, '')), dd = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '?';
+  const aud = Object.fromEntries(((typeof STX_AUDIT !== 'undefined' && STX_AUDIT?.results) || []).filter(x => x.config === 'U1_Fast_3_80_15bps').map(x => [x.id, x]));
+  const L = (B.length ? B : N).slice().sort((a, c) => ((c.id === bb?.id) - (a.id === bb?.id)) || ((c.combo?.cum ?? c.rec_1y?.cum ?? -9) - (a.combo?.cum ?? a.rec_1y?.cum ?? -9))).slice(0, 3), maxC = Math.max(0.05, ...L.map(x => Math.abs(x.combo?.cum ?? x.rec_1y?.cum ?? 0)));
+  const verdict = bestBuy ? {cls: 'best', h: '★ Its best strategy is buying', x: bb} : B.length ? {cls: 'buy', h: `● ${B.length === 1 ? 'A strategy is' : B.length + ' strategies are'} buying`, x: B[0]} : N.length ? {cls: 'near', h: '◐ One rule away', x: N[0]} : {cls: '', h: 'No signal right now', x: bb};
+  const vr = verdict.x === bb && bb ? {cum: bb.cum_ret, win: bb.win, trades: bb.trades} : (verdict.x?.combo || verdict.x?.rec_1y || null);
+  const card = x => { const c = x.combo || x.rec_1y, pl = x.plan, au = aud[x.id], w = c ? Math.min(100, Math.abs(c.cum) / maxC * 100) : 0, buy = B.includes(x);
+    return `<div class="sc-s"><div class="sc-sh"><b>${nm(x)}</b>${stxBadge(x.tier)}</div>
+      ${c ? `<div class="sc-bar"><i class="${c.cum >= 0 ? 'p' : 'n'}" style="width:${w.toFixed(0)}%"></i></div><div class="sc-st"><b class="${c.cum >= 0 ? 'v2-up' : 'v2-dn'}">${P(c.cum)}</b> on ${esc(sym)} this year · ${c.trades} trade${c.trades === 1 ? '' : 's'} · ${Math.round(c.win * 100)}% won</div>` : `<div class="sc-st">No trades on ${esc(sym)} this year</div>`}
+      ${buy && pl ? `<div class="sc-plan"><span>Buy <b>$${(+pl.entry).toFixed(2)}</b></span>${pl.target ? `<span>Target <b>$${(+pl.target).toFixed(2)}</b></span>` : ''}${pl.stop ? `<span>Stop <b>$${(+pl.stop).toFixed(2)}</b></span>` : ''}${pl.max_days ? `<span><b>${pl.max_days}</b> days max</span>` : ''}</div>`
+        : !buy && x.missing ? `<div class="sc-plan near"><span>Needs <b>${esc(String(x.missing).slice(0, 40))}</b></span></div>` : ''}
+      <details class="sc-more"><summary>Details</summary>
+        ${(x.rules || []).map(r => `<p class="${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'} ${esc(r.rule)}${/^(ret_rank|rank_in_sector)/.test(r.rule) ? '' : ` · now ${r.value == null ? '–' : (+r.value).toFixed(2)}`}</p>`).join('')}
+        ${c?.avg != null ? `<p>Avg ${P(c.avg)} a trade · held ${c.held} days · best ${P(c.best)} · worst ${P(c.worst)}</p>` : ''}
+        ${x.last ? `<p>Last trade ${dd(x.last.entry)} → ${dd(x.last.exit)}: <b class="${x.last.net >= 0 ? 'v2-up' : 'v2-dn'}">${P(x.last.net)}</b></p>` : ''}
+        ${au ? `<p>Outside the S&amp;P 500 (2021–26 test): Sharpe ${au.sharpe_2021.toFixed(2)}</p>` : ''}
+        <p class="mu">Sell rule: ${esc(x.sell_rule || '–')}</p></details></div>`; };
   const pinned = STX.pinned.includes(sym), inWl = typeof WL !== 'undefined' && (WL.rows || []).some(r => r.ticker === sym);
-  document.body.insertAdjacentHTML('beforeend', `<div id="stx-card" class="fwd-sheet" role="dialog" aria-modal="true" aria-label="${esc(sym)} scorecard"><div class="fwd-card stx2-sc">
-    <div class="stx2-sch"><div><b>${esc(sym)}</b><span>${esc(tv.desc || '')}</span></div><button type="button" class="fwd-x" data-sc="x" aria-label="Close">×</button></div>
-    <div class="stx2-scg">
-      <div><span>Price</span><b>$${st.price != null ? (+st.price).toFixed(2) : '–'}</b></div><div><span>Today</span><b class="${(st.move ?? 0) >= 0 ? 'v2-up' : 'v2-dn'}">${pc(st.move)}</b></div>
-      <div><span>Rel. volume</span><b>${tv.rvol ? (+tv.rvol).toFixed(1) + '×' : '–'}</b></div><div><span>Float</span><b>${fm(tv.floatSh)}</b></div>
-      <div><span>Sector</span><b>${esc(st.sector || tv.sector || '–')}</b></div><div><span>Index</span><b>${st.member ? 'S&amp;P 500' : 'outside S&amp;P'}</b></div>
-      <div><span>1y, all strategies</span><b>${st.trades_1y || 0} trades</b></div><div><span>won</span><b>${st.win_1y != null ? Math.round(st.win_1y * 100) + '%' : '–'}</b></div>
-    </div>
-    <div class="stx2-scs">${B.length ? `<span class="stx2-pill ${bestBuy ? 'best' : 'buy'}">${bestBuy ? '★ best strategy is buying' : `● ${B.length} buy`}</span>` : N.length ? '<span class="stx2-pill near">◐ one rule away</span>' : '<span class="stx2-pill">waiting</span>'}
-      ${bb ? `<span class="stx2-scb">Best strategy here: <b>${nm(bb)}</b> · ${bb.cum_ret >= 0 ? '+' : ''}${(bb.cum_ret * 100).toFixed(0)}% · ${Math.round(bb.win * 100)}% won · ${bb.trades} trades</span>` : '<span class="stx2-scb">No strategy traded it in the past year</span>'}</div>
-    ${why || '<p class="note">No strategy buys it or is one rule away right now.</p>'}
-    ${tops.length ? `<div class="stx2-wl"><span>Top strategies on ${esc(sym)}, past year</span>${tops.slice(0, 3).map((f, i) => `<i>${i + 1}. ${stxBadge(f.tier)} ${nm(f)} · <b class="${f.cum_ret >= 0 ? 'v2-up' : 'v2-dn'}">${f.cum_ret >= 0 ? '+' : ''}${(f.cum_ret * 100).toFixed(0)}%</b> · ${Math.round(f.win * 100)}% won · ${f.trades} trades</i>`).join('')}</div>` : ''}
-    <div class="stx2-sca">
-      <button type="button" class="primary" data-sc="od">Full stock check</button>
-      <button type="button" class="rs-chip" data-sc="menu" data-t="${esc(sym)}">Forward test · TradingView…</button>
-      ${inWl ? '' : `<button type="button" class="rs-chip" data-sc="wl">☆ Watchlist</button>`}
-      <button type="button" class="rs-chip" data-sc="pin">${pinned ? '★ Unpin' : '☆ Pin'}</button>
-    </div>
-    <p class="stx2-wf">Past-year records after 10 bp/side; one stock's record is mostly luck in our tests. Not advice.</p></div></div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div id="stx-card" class="fwd-sheet" role="dialog" aria-modal="true" aria-label="${esc(sym)} scorecard"><div class="fwd-card sc">
+    <div class="sc-h"><div><b>${esc(sym)}</b><small>${esc(tv.desc || '')}</small></div><button type="button" class="sc-x" data-sc="x" aria-label="Close">✕</button></div>
+    <div class="sc-px"><b>$${st.price != null ? (+st.price).toFixed(2) : '–'}</b><span class="${(st.move ?? 0) >= 0 ? 'v2-up' : 'v2-dn'}">${st.move == null ? '' : `${st.move >= 0 ? '+' : ''}${(st.move * 100).toFixed(1)}%`}</span>
+      <i>${esc(st.sector || '')}</i><i>${st.member ? 'S&amp;P 500' : 'outside S&amp;P'}</i></div>
+    <div class="sc-v ${verdict.cls}"><span>${verdict.h}</span>${verdict.x ? `<b>${nm(verdict.x)}</b>` : ''}${vr ? `<div class="sc-vn"><em class="${vr.cum >= 0 ? 'v2-up' : 'v2-dn'}">${P(vr.cum)}</em><small>${vr.trades} trades · ${Math.round(vr.win * 100)}% won · past year</small></div>` : ''}</div>
+    ${L.length ? `<div class="sc-ss">${L.map(card).join('')}</div>` : ''}
+    ${tops.length > 1 ? `<details class="sc-more sc-tops"><summary>Top strategies on ${esc(sym)}</summary>${tops.slice(0, 3).map((f, k) => `<p>${k + 1}. ${nm(f)} · <b class="${f.cum_ret >= 0 ? 'v2-up' : 'v2-dn'}">${P(f.cum_ret)}</b> · ${f.trades} tr</p>`).join('')}</details>` : ''}
+    <div class="sc-a"><button type="button" class="primary" data-sc="od">Full stock check</button><button type="button" class="sc-ib" data-sc="menu" data-t="${esc(sym)}" title="Forward test, TradingView…">⋯</button>
+      ${inWl ? '' : '<button type="button" class="sc-ib" data-sc="wl" title="Add to watchlist">☆</button>'}<button type="button" class="sc-ib${pinned ? ' on' : ''}" data-sc="pin" title="${pinned ? 'Unpin' : 'Pin to the pool'}">📌</button></div>
+    <p class="sc-f">Past year after costs · one stock's record is mostly luck · not advice</p></div></div>`);
   const sh = document.getElementById('stx-card'), close = () => sh.remove();
   sh.addEventListener('click', async e => {
     if (e.target === sh) return close(); const b = e.target.closest('[data-sc]'); if (!b) return; const a = b.dataset.sc;
