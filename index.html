@@ -11250,8 +11250,10 @@ function fwdTarget(el) {
 // TradingView chart link; non-US tickers mapped to TradingView's exchange prefixes (0005.HK -> HKEX:5)
 function fwdTv(t) {
   const m = String(t).match(/^(.+)\.([A-Z]{1,3})$/), X = {HK: 'HKEX', T: 'TSE', AX: 'ASX', TO: 'TSX', V: 'TSXV', L: 'LSE', NS: 'NSE', BO: 'BSE', DE: 'XETR', F: 'FWB', PA: 'EURONEXT', AS: 'EURONEXT', BR: 'EURONEXT', LS: 'EURONEXT', MI: 'MIL', MC: 'BME', SW: 'SIX', ST: 'OMXSTO', OL: 'OSL', HE: 'OMXHEX', CO: 'OMXCOP'};
-  const sym = m && X[m[2]] ? `${X[m[2]]}:${m[2] === 'HK' ? String(+m[1]) : m[1]}` : t;
-  return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}`;
+  // 2026-12-01 (user: "it opens another ticker page each time"): /chart/?symbol= loads a signed-in user's last saved layout instead of the
+  // symbol; the symbol page (/symbols/EXCHANGE-SYM/, or /symbols/SYM/ for US stocks) always opens this exact stock
+  const sym = m && X[m[2]] ? `${X[m[2]]}-${m[2] === 'HK' ? String(+m[1]) : m[1]}` : String(t);   // US: the dot form works (BRK.B -> NYSE-BRK.B)
+  return `https://www.tradingview.com/symbols/${encodeURIComponent(sym)}/`;
 }
 async function fwdMenu(el) {
   const T = fwdTarget(el); if (!T || document.getElementById('fwd-sheet')) return;
@@ -11267,7 +11269,7 @@ async function fwdMenu(el) {
       : (man.length ? man.map(b => `<button class="fwd-o" data-act="add" data-book="${b.id}"><b>Add to ${esc(b.name)}</b><span>${FWD.pos.filter(p => p.book_id === b.id && !p.exit_at).length} open · $1,000 at the live price</span></button>`).join('')
         : `<button class="fwd-o fwd-main" data-act="add"><b>Start a forward test</b><span>$1,000 at the live price now · tracked against SPY</span></button>`)
         + `<button class="fwd-o" data-act="new"><b>Add to a new forward-test book…</b><span>keep this test apart from the others</span></button>`)
-      + `<a class="fwd-o fwd-lite" data-act="tv" href="${tvU}" target="_blank" rel="noopener" style="text-decoration:none"><b>Open chart on TradingView ↗</b><span>interactive chart in a new tab</span></a>`
+      + `<a class="fwd-o fwd-lite" data-act="tv" href="${tvU}" target="_blank" rel="noopener" style="text-decoration:none"><b>Open on TradingView ↗</b><span>this stock's page with its chart, in a new tab</span></a>`
       + (typeof odGo === 'function' ? `<button class="fwd-o fwd-lite" data-act="odds"><b>Open the stock check</b></button>` : '')
       + (intl ? '' : (inWl ? '' : `<button class="fwd-o fwd-lite" data-act="watch"><b>☆ Add to watchlist</b></button>`)
         + `<button class="fwd-o fwd-lite" data-act="alert"><b>🔔 ${hasAl ? 'Signal alert is on: turn off' : 'Alert me on a live strategy signal'}</b></button>`)
