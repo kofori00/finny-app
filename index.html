@@ -13105,6 +13105,7 @@ function stxColOpts(selected) {
 
 function stxBadge(tier) {
   const cls = tier === 'edge' || tier === 'proven' ? 'edge' : tier === 'validated' ? 'promising' : 'promising';
+  if (tier === 'elite') return '<span class="v2-tag" title="In your elite signal list; no edge in the strategy library (2026-12-01 label fix)">Elite list · no library edge</span>';
   const lbl = tier === 'edge' || tier === 'proven' ? 'Has an edge' : tier === 'validated' ? 'Validated' : 'Promising';
   return `<span class="v2-tag ${cls}">${lbl}</span>`;
 }
@@ -13306,7 +13307,7 @@ function stxRender() {
       </details>`;
   }
 
-  const cntAll = 21, cntEdge = 1, cntVal = 12, cntProm = 8;
+  const cntAll = 21, cntEdge = 1, cntVal = 8, cntProm = 8;   // 2026-12-01: S14L08 / S14L19 / S1L20 / S7P21 relabelled 'elite' (no library edge), shown under All
   const nBuyT = R?.ok ? (R.stocks || []).filter(x => !x.error && (x.buy_strats || []).some(b => tierMatch(b.tier, b.id))).length : null;
   const nNearT = R?.ok ? (R.stocks || []).filter(x => !x.error && !(x.buy_strats || []).some(b => tierMatch(b.tier, b.id)) && (x.near_strats || []).some(n => tierMatch(n.tier, n.id))).length : null;
   el.innerHTML = `
