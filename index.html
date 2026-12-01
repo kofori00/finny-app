@@ -13109,7 +13109,14 @@ function stxRender() {
       <button type="button" class="stx-rx" data-stxdel="${i}" title="Remove rule">×</button>
     </div>`).join('');
 
-  const chipsHtml = basket.map(b => {
+  // 2026-12-01 (user: "let more prominent options come up first"): buy signals first, best strategy-on-this-stock record first (>= 3 trades:
+  // compounded 1y return, ties by win rate), then one rule away, then the rest; fewer than 3 trades counts as no record
+  const recScore = r => r && r.trades >= 3 ? r.cum + r.win / 100 : -9;
+  const prom = b => { const st = stockMap[b.symbol]; if (!st) return [3, 0];
+    const B = (st.buy_strats || []).filter(x => tierMatch(x.tier, x.id)), N = (st.near_strats || []).filter(x => tierMatch(x.tier, x.id));
+    if (B.length) return [0, -Math.max(...B.map(x => recScore(x.rec_1y)))]; if (N.length) return [1, -Math.max(...N.map(x => recScore(x.rec_1y)))]; return [2, 0]; };
+  const ordered = basket.map((b, i) => [b, prom(b), i]).sort((a, c) => (a[1][0] - c[1][0]) || (a[1][1] - c[1][1]) || (a[2] - c[2])).map(x => x[0]);
+  const chipsHtml = ordered.map(b => {
     const st = stockMap[b.symbol], px = st?.price ?? b.tv?.price, mv = st?.move != null ? st.move * 100 : b.tv?.chg1d;
     const nBuy = (st?.buy_strats || []).filter(x => tierMatch(x.tier, x.id)).length, nNear = (st?.near_strats || []).filter(x => tierMatch(x.tier, x.id)).length;
     return `<div class="stx2-tile${b.pinned ? ' pin' : ''}${nBuy ? ' buy' : ''}">
@@ -13182,7 +13189,7 @@ function stxRender() {
 
     const buyCards = buyStocks.length ? `<div class="stx-sec">
       <div class="stx2-h3">Buy signals now <small>${esc(R.as_of)}${R.live ? ' · ' + esc(R.session) : ' close'} · tap a stock for its chart</small></div>
-      <div class="stx2-bgrid">${buyStocks.map(s => {
+      <div class="stx2-bgrid">${buyStocks.slice().sort((a, c) => Math.max(...c.buy_strats.filter(b => tierMatch(b.tier, b.id)).map(b => recScore(b.rec_1y))) - Math.max(...a.buy_strats.filter(b => tierMatch(b.tier, b.id)).map(b => recScore(b.rec_1y)))).map(s => {
         const bs = s.buy_strats.filter(b => tierMatch(b.tier, b.id));
         return `<div class="stx2-bc">
           <button type="button" class="stx2-bh" data-stxgo="${esc(s.symbol)}"><b>${esc(s.symbol)}</b><span>$${s.price?.toFixed(2) ?? '–'}</span><i class="${cls(s.move)}">${pc(s.move)}</i></button>
