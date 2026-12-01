@@ -1328,6 +1328,9 @@
   .stx2-nsh{display:flex;justify-content:space-between;align-items:center;gap:8px} .stx2-nsh b{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .stx2-nsv{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--glass-line);color:var(--muted)} .stx2-nsv.edge{background:var(--good);color:#06240f} .stx2-nsv.prom{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--good)} .stx2-nsv.weak{background:color-mix(in srgb,#e0a64a 18%,transparent);color:#e0a64a}
   .stx2-nsn{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);margin-top:5px} .stx2-nsn b{color:var(--ink);font-size:13px} .stx2-nsp{font-size:11px;color:var(--muted);margin-top:4px}
+  .stx2-fv{display:flex;gap:6px;margin:8px 0 2px} .stx2-rib{grid-column:1/-1;font-size:10.5px;font-weight:800;letter-spacing:.03em;padding:5px 10px;border-radius:8px;margin:-2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stx2-rib.buy{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)} .stx2-rib.near{background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a}
+  .stx2-fit.sig-buy{border-left:4px solid var(--good)} .stx2-fit.sig-near{border-left:4px solid #e0a64a} .stx2-fit.sig-none{opacity:.55}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -13382,7 +13385,8 @@ function stxRender() {
       const bNow = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)); return {s, tv, bs, bNow, nNow: (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), ok: !!bs && bs.trades >= 3, bb: !!bs && bNow.some(b => b.id === bs.id)};
     }).sort((a, c) => (c.ok - a.ok) || ((c.bs?.cum_ret ?? -9) - (a.bs?.cum_ret ?? -9)));
     const maxAbs = Math.max(0.01, ...fitData.filter(x => x.bs).map(x => Math.abs(x.bs.cum_ret)));
-    const fitRows = fitData.map((x, k) => { const {s, tv, bs, bNow, nNow, ok} = x;
+    const fitShow = (STX.fitView || 'sig') === 'sig' ? fitData.filter(x => x.bNow.length || x.nNow.length).sort((a, c) => (c.bNow.length > 0) - (a.bNow.length > 0)) : fitData;
+    const fitRows = fitShow.map((x, k) => { const {s, tv, bs, bNow, nNow, ok} = x;
       // 2026-12-01 (user: "what about this section?" after the best-combo question): is the buy / near signal from this stock's best strategy?
       const bestBuy = !!bs && bNow.some(b => b.id === bs.id), bestNear = !!bs && !bestBuy && nNow.find(n => n.id === bs.id), nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, ''));
       const pill = bestBuy ? `<span class="stx2-pill best">★ best is buying</span>` : bNow.length ? `<span class="stx2-pill buy">● ${bNow.length} buy</span>` : nNow.length ? `<span class="stx2-pill near">◐ near</span>` : '<span class="stx2-pill">waiting</span>';
@@ -13391,7 +13395,12 @@ function stxRender() {
         : bestNear ? `<span class="stx2-fsig near">Its best strategy is one rule away: needs ${esc(String(bestNear.missing || '').slice(0, 50))}</span>`
         : nNow.length ? `<span class="stx2-fsig near">One rule away: ${nNow.slice(0, 2).map(nm).join(', ')} · not its best</span>` : '';
       const w = bs ? Math.min(100, Math.abs(bs.cum_ret) / maxAbs * 100) : 0;
-      return `<button type="button" class="stx2-fit${ok ? '' : ' few'}" data-stxgo="${esc(s.symbol)}">
+      // 2026-12-01 (user: "still not clear in the cards which stocks have live signals"): a banner + stripe for live buy / one rule away
+      const dd = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '';
+      const first = bNow.slice().sort((a, c) => (c.id === bs?.id) - (a.id === bs?.id))[0], when = R.live ? 'live price' : 'at the close';
+      const rib = bNow.length ? `<span class="stx2-rib buy">● BUY SIGNAL NOW · ${nm(first)}${bNow.length > 1 ? ` +${bNow.length - 1}` : ''}${first.since ? ` · since ${dd(first.since)}` : ''} · ${when}</span>`
+        : nNow.length ? `<span class="stx2-rib near">◐ ONE RULE AWAY · ${nm(nNow[0])} needs ${esc(String(nNow[0].missing || '').slice(0, 28))}</span>` : '';
+      return `<button type="button" class="stx2-fit${ok ? '' : ' few'}${bNow.length ? ' sig-buy' : nNow.length ? ' sig-near' : ' sig-none'}" data-stxgo="${esc(s.symbol)}">${rib}
         <span class="stx2-rk">${k + 1}</span>
         <span class="stx2-fh"><b>${esc(s.symbol)}</b><small>$${s.price?.toFixed(2) ?? '–'} <i class="${cls(s.move)}">${pc(s.move)}</i>${tv?.rvol ? ` · RVol ${(+tv.rvol).toFixed(1)}×` : ''}${tv?.floatSh ? ` · float ${fmtSh(tv.floatSh)}` : ''}</small></span>
         ${pill}
@@ -13415,7 +13424,8 @@ function stxRender() {
 
     resultsBody = `
       <details class="about" open><summary><b>Best strategy per stock</b>${fitData.filter(x => x.bb).length ? ` <span class="stx2-pill best">★ ${fitData.filter(x => x.bb).length} where the best strategy signals now</span>` : ' <small class="muted">· no stock has its best strategy signalling now</small>'} <small class="muted">past year, after ${R.cost_bps_side} bp/side · best first · one stock's record is mostly luck</small></summary>
-        <div class="stx2-fits">${fitRows}</div>
+        <div class="stx2-fv"><button type="button" class="hs-tier-chip${(STX.fitView || 'sig') === 'sig' ? ' on' : ''}" data-stxfv="sig">Signals now <b>${fitData.filter(x => x.bNow.length || x.nNow.length).length}</b></button><button type="button" class="hs-tier-chip${STX.fitView === 'all' ? ' on' : ''}" data-stxfv="all">All stocks <b>${fitData.length}</b></button></div>
+        <div class="stx2-fits">${fitRows || '<p class="note">No stock in the pool has a buy signal or is one rule away right now. Tap "All stocks".</p>'}</div>
       </details>
 `;
   }
@@ -13482,6 +13492,7 @@ function stxRender() {
 
   if (R?.ok) { try { stxNet(el.querySelector('#stx-net'), R, tierMatch); } catch (e) { console.error('pool graph', e); }
     el.querySelectorAll('[data-stxnk]').forEach(b => b.onclick = () => { STX.netKey = b.dataset.stxnk; stxRender(); }); }
+  el.querySelectorAll('[data-stxfv]').forEach(b => b.onclick = () => { STX.fitView = b.dataset.stxfv; stxRender(); });
   const edS = el.querySelector('.stx2-ed'), edB = el.querySelector('.stx2-edbody');
   if (edS) edS.ontoggle = () => { STX.builderOpen = edS.open; if (edB) edB.hidden = !edS.open; };
 
