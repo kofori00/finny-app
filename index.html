@@ -1309,6 +1309,11 @@
   .trg-c .trg-best{grid-column:1/-1;display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left} .trg-c .trg-best.own{color:var(--accent);font-weight:700}
   .stx2-gsel{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:2px 0 4px;scrollbar-width:none} .stx2-gsel::-webkit-scrollbar{display:none} .stx2-gsel .hs-tier-chip{flex:0 0 auto;white-space:nowrap} .stx2-gsel small{opacity:.7}
   .stx2-net{margin:4px -6px 8px} .stx2-net .ng-svg{width:100%;height:auto} .stx2-det>summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);margin:6px 0 8px}
+  .stx2-sc{max-height:86vh;overflow-y:auto} .stx2-sch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px} .stx2-sch b{font-size:22px;display:block} .stx2-sch span{font-size:12px;color:var(--muted)}
+  .stx2-sch .fwd-x{width:auto;padding:4px 12px;margin:0;font-size:18px} .stx2-scg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0} .stx2-scg div{padding:7px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--glass-line);min-width:0}
+  .stx2-scg span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)} .stx2-scg b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  @media (max-width:420px){.stx2-scg{grid-template-columns:repeat(2,minmax(0,1fr))}} .stx2-scs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px} .stx2-scb{font-size:12px} .stx2-why.open{margin:0}
+  .stx2-sca{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px} .stx2-sca .primary{flex:1 1 100%;padding:10px;border-radius:12px;font-weight:700}
   .stx2-wf{font-size:9.5px;color:var(--muted);margin:2px 0 0}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
@@ -13148,7 +13153,7 @@ function stxWhy(sym, st, R, tierMatch) {
   const pool = Object.fromEntries((R?.strategies || []).map(x => [x.id, x])), aud = Object.fromEntries(((typeof STX_AUDIT !== 'undefined' && STX_AUDIT?.results) || []).filter(x => x.config === 'U1_Fast_3_80_15bps').map(x => [x.id, x]));
   const one = x => { const c = x.combo, pl = x.plan, ps = pool[x.id], au = aud[x.id];
     return `<div class="stx2-w1"><div class="stx2-wn">${stxBadge(x.tier)}<b>${esc(x.name)}</b></div>
-      <div class="stx2-wl"><span>Why${B.length ? ' it fired' : ' not yet'}</span>${(x.rules || []).map(r => `<i class="${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'} ${esc(r.rule)} · now <b>${n(r.value)}</b></i>`).join('') || '–'}</div>
+      <div class="stx2-wl"><span>Why${B.length ? ' it fired' : ' not yet'}</span>${(x.rules || []).map(r => `<i class="${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'} ${esc(r.rule)} · ${/^(ret_rank|rank_in_sector)/.test(r.rule) ? (r.ok ? 'passes' : 'fails') : `now <b>${n(r.value)}</b>`}</i>`).join('') || '–'}</div>
       ${pl ? `<div class="stx2-wl"><span>Plan at today's close</span><i>buy ~$${n(pl.entry)}${pl.target ? ` · target $${n(pl.target)}` : ''}${pl.stop ? ` · stop $${n(pl.stop)}` : ''}${pl.max_days ? ` · max ${pl.max_days} days` : ''}</i><i class="mu">sell rule: ${esc(x.sell_rule || '')}</i></div>` : ''}
       <div class="stx2-wl"><span>This strategy on ${esc(sym)}, past year</span>${c ? `<i><b class="${c.cum >= 0 ? 'v2-up' : 'v2-dn'}">${p(c.cum)}</b> total · ${c.trades} trade${c.trades === 1 ? '' : 's'} · ${Math.round(c.win * 100)}% won</i><i>avg ${p(c.avg)} a trade · held ${c.held} days · best ${p(c.best)} · worst ${p(c.worst)}</i>` : '<i>no trades in the past year</i>'}
         ${x.last ? `<i class="mu">last trade ${dd(x.last.entry)} → ${dd(x.last.exit)}: <b class="${x.last.net >= 0 ? 'v2-up' : 'v2-dn'}">${p(x.last.net)}</b> (${esc(x.last.why || '')})</i>` : ''}</div>
@@ -13176,7 +13181,7 @@ function stxNetChips(R, tierMatch) {
 function stxNet(box, R, tierMatch) {
   if (!box || typeof ngDraw !== 'function') return;
   const sh = n => String(n || '').replace(/\s*\(.*$/, ''), pct = v => v == null ? '' : `${Math.round(v * 100) > 0 ? '+' : ''}${Math.round(v * 100)}%`, k = STX.netKey || 'all';
-  const go = sym => () => { if (typeof odGo === 'function') { odGo(sym); window.scrollTo({top: 0, behavior: 'smooth'}); } };
+  const go = sym => () => stxCard(sym, R, tierMatch);   // 2026-12-01 (user: tapping a ticker in the graph should open a scorecard with full information)
   const best = s => { const t = (s.top_strats_1y || []).filter(f => tierMatch(f.tier, f.id)); return t.find(f => f.trades >= 3) || t[0] || null; };
   if (k !== 'all') {
     const x = stxNetData(R, tierMatch).find(z => z.id === k); if (!x) { STX.netKey = 'all'; return stxNet(box, R, tierMatch); }
@@ -13198,6 +13203,47 @@ function stxNet(box, R, tierMatch) {
       strength: z.B.length ? 0.9 : z.N.length ? 0.4 : 0.15, state: (z.B.length ? 'on' : z.N.length ? 'wait' : '') + (z.bestBuy ? ' top-winner' : ''), inner: z.bestBuy ? '★' : '', onTap: go(z.s.symbol)}; });
   ngDraw(box, {label: 'Your pool', edge: `${nB} buy now`, sub: `${nN} near · ${S.length} stocks`, state: nB ? 'up' : ''}, nodes,
     {h: 340, pad: 44, legend: `solid green = a strategy buys now · dashed = one rule away · size &amp; colour = the record on that stock (past year: return, win rate, trades) · ★ = its best strategy is buying${S.length > 16 ? ` · top 16 of ${S.length}; all in the tiles below` : ''} · tap a strategy above to centre it`});
+}
+// scorecard sheet for one stock of the pool: header facts, status + best strategy, every buying / near strategy in full (stxWhy), its top
+// strategies over the past year, and actions (full stock check, forward test / TradingView menu, watchlist, pin)
+function stxCard(sym, R, tierMatch) {
+  const st = (R.stocks || []).find(x => x.symbol === sym); if (!st) return;
+  document.getElementById('stx-card')?.remove();
+  const tv = STX.screened.find(x => x.symbol === sym) || {}, pc = v => v == null || !isFinite(v) ? '–' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
+  const fm = v => !v ? '–' : v >= 1e9 ? `${(v / 1e9).toFixed(1)}B` : `${Math.round(v / 1e6)}M`;
+  const B = (st.buy_strats || []).filter(x => tierMatch(x.tier, x.id)), N = (st.near_strats || []).filter(x => tierMatch(x.tier, x.id));
+  const tops = (st.top_strats_1y || []).filter(f => tierMatch(f.tier, f.id)), bb = tops.find(f => f.trades >= 3) || tops[0] || null, bestBuy = !!bb && B.some(b => b.id === bb.id);
+  const nm = x => esc(String(x?.name || x?.id || '').replace(/\s*\(.*$/, ''));
+  const why = stxWhy(sym, st, R, tierMatch).replace('<details class="stx2-why">', '<div class="stx2-why open">').replace(/<summary>[^<]*<\/summary>/, '').replace(/<\/details>$/, '</div>');
+  const pinned = STX.pinned.includes(sym), inWl = typeof WL !== 'undefined' && (WL.rows || []).some(r => r.ticker === sym);
+  document.body.insertAdjacentHTML('beforeend', `<div id="stx-card" class="fwd-sheet" role="dialog" aria-modal="true" aria-label="${esc(sym)} scorecard"><div class="fwd-card stx2-sc">
+    <div class="stx2-sch"><div><b>${esc(sym)}</b><span>${esc(tv.desc || '')}</span></div><button type="button" class="fwd-x" data-sc="x" aria-label="Close">×</button></div>
+    <div class="stx2-scg">
+      <div><span>Price</span><b>$${st.price != null ? (+st.price).toFixed(2) : '–'}</b></div><div><span>Today</span><b class="${(st.move ?? 0) >= 0 ? 'v2-up' : 'v2-dn'}">${pc(st.move)}</b></div>
+      <div><span>Rel. volume</span><b>${tv.rvol ? (+tv.rvol).toFixed(1) + '×' : '–'}</b></div><div><span>Float</span><b>${fm(tv.floatSh)}</b></div>
+      <div><span>Sector</span><b>${esc(st.sector || tv.sector || '–')}</b></div><div><span>Index</span><b>${st.member ? 'S&amp;P 500' : 'outside S&amp;P'}</b></div>
+      <div><span>1y, all strategies</span><b>${st.trades_1y || 0} trades</b></div><div><span>won</span><b>${st.win_1y != null ? Math.round(st.win_1y * 100) + '%' : '–'}</b></div>
+    </div>
+    <div class="stx2-scs">${B.length ? `<span class="stx2-pill ${bestBuy ? 'best' : 'buy'}">${bestBuy ? '★ best strategy is buying' : `● ${B.length} buy`}</span>` : N.length ? '<span class="stx2-pill near">◐ one rule away</span>' : '<span class="stx2-pill">waiting</span>'}
+      ${bb ? `<span class="stx2-scb">Best strategy here: <b>${nm(bb)}</b> · ${bb.cum_ret >= 0 ? '+' : ''}${(bb.cum_ret * 100).toFixed(0)}% · ${Math.round(bb.win * 100)}% won · ${bb.trades} trades</span>` : '<span class="stx2-scb">No strategy traded it in the past year</span>'}</div>
+    ${why || '<p class="note">No strategy buys it or is one rule away right now.</p>'}
+    ${tops.length ? `<div class="stx2-wl"><span>Top strategies on ${esc(sym)}, past year</span>${tops.slice(0, 3).map((f, i) => `<i>${i + 1}. ${stxBadge(f.tier)} ${nm(f)} · <b class="${f.cum_ret >= 0 ? 'v2-up' : 'v2-dn'}">${f.cum_ret >= 0 ? '+' : ''}${(f.cum_ret * 100).toFixed(0)}%</b> · ${Math.round(f.win * 100)}% won · ${f.trades} trades</i>`).join('')}</div>` : ''}
+    <div class="stx2-sca">
+      <button type="button" class="primary" data-sc="od">Full stock check</button>
+      <button type="button" class="rs-chip" data-sc="menu" data-t="${esc(sym)}">Forward test · TradingView…</button>
+      ${inWl ? '' : `<button type="button" class="rs-chip" data-sc="wl">☆ Watchlist</button>`}
+      <button type="button" class="rs-chip" data-sc="pin">${pinned ? '★ Unpin' : '☆ Pin'}</button>
+    </div>
+    <p class="stx2-wf">Past-year records after 10 bp/side; one stock's record is mostly luck in our tests. Not advice.</p></div></div>`);
+  const sh = document.getElementById('stx-card'), close = () => sh.remove();
+  sh.addEventListener('click', async e => {
+    if (e.target === sh) return close(); const b = e.target.closest('[data-sc]'); if (!b) return; const a = b.dataset.sc;
+    if (a === 'x') return close();
+    if (a === 'od') { close(); if (typeof viewSet === 'function' && typeof VIEW !== 'undefined' && VIEW.cur !== 'analyze') viewSet('analyze'); if (typeof odGo === 'function') { odGo(sym); window.scrollTo({top: 0, behavior: 'smooth'}); } return; }
+    if (a === 'menu') { close(); if (typeof fwdMenu === 'function') fwdMenu(b); return; }
+    if (a === 'wl') { try { await wlUpsert(sym, 'from the screener pool', 'keep', 'app'); b.remove(); if (typeof fwdToast === 'function') fwdToast(`<b>${esc(sym)}</b> added to your watchlist`); } catch (x) { alert('Could not add it: ' + (x.message || x)); } return; }
+    if (a === 'pin') { STX.pinned = pinned ? STX.pinned.filter(x => x !== sym) : [sym, ...STX.pinned]; stxSave(); close(); stxRender(); }
+  });
 }
 function stxTierLbl(t) { return t === 'edge' || t === 'proven' ? 'Has an edge' : t === 'validated' ? 'Validated' : t === 'elite' ? 'Elite list' : 'Promising'; }
 function stxRender() {
@@ -13536,6 +13582,7 @@ function stxRender() {
   });
   el.querySelectorAll('[data-stxgo]').forEach(b => b.onclick = () => {
     const s = b.dataset.stxgo;
+    if (R?.ok && (R.stocks || []).some(x => x.symbol === s && !x.error)) return stxCard(s, R, tierMatch);   // 2026-12-01: the pool scorecard (it has "Full stock check")
     if (typeof odGo === 'function') { odGo(s); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   });
 
