@@ -1331,6 +1331,12 @@
   .stx2-fv{display:flex;gap:6px;margin:8px 0 2px} .stx2-rib{grid-column:1/-1;font-size:10.5px;font-weight:800;letter-spacing:.03em;padding:5px 10px;border-radius:8px;margin:-2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stx2-rib.buy{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)} .stx2-rib.near{background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a}
   .stx2-fit.sig-buy{border-left:4px solid var(--good)} .stx2-fit.sig-near{border-left:4px solid #e0a64a} .stx2-fit.sig-none{opacity:.55}
+  .sf{grid-column:1/-1;display:flex;flex-direction:column;gap:3px;margin-top:5px} .sf-rng,.sc-rng div{position:relative;height:5px;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--good) 45%,transparent),var(--glass-line) 50%,color-mix(in srgb,#e0a64a 45%,transparent))}
+  .sf-rng i,.sc-rng i{position:absolute;top:-3px;width:3px;height:11px;border-radius:2px;background:var(--ink);transform:translateX(-50%)} .sf-l{font-size:10px;color:var(--muted)} .sf-ld{grid-column:1/-1;font-size:10px;color:var(--muted);margin-top:4px}
+  .sf-c{display:flex;flex-wrap:wrap;gap:3px 6px;font-size:10px;color:var(--muted)} .sf-c .g{color:var(--good)} .sf-c .b{color:var(--bad,#e5655a)} .sf-news{font-weight:700} .sf-news.pos{color:var(--good)} .sf-news.neg{color:var(--bad,#e5655a)}
+  .sc-f2{margin:0 0 12px} .sc-rng{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:11px;color:var(--muted)} .sc-rl{font-size:12px;margin:6px 0 10px}
+  .sc-fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} .sc-fg div{padding:7px 8px;border-radius:10px;background:var(--surface);min-width:0} .sc-fg span{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em} .sc-fg b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sc-fg b.warn{color:#e0a64a}
+  @media (max-width:420px){.sc-fg{grid-template-columns:repeat(2,minmax(0,1fr))}} .sc-nw{margin-top:10px;font-size:12px} .sc-nw p{margin:4px 0 0;line-height:1.35} .sc-nw small{color:var(--muted)}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -13254,6 +13260,7 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
     <div class="sc-h"><div><b>${esc(sym)}</b><small>${esc(tv.desc || '')}</small></div><button type="button" class="sc-x" data-sc="x" aria-label="Close">✕</button></div>
     <div class="sc-px"><b>$${st.price != null ? (+st.price).toFixed(2) : '–'}</b><span class="${(st.move ?? 0) >= 0 ? 'v2-up' : 'v2-dn'}">${st.move == null ? '' : `${st.move >= 0 ? '+' : ''}${(st.move * 100).toFixed(1)}%`}</span>
       <i>${esc(st.sector || '')}</i><i>${st.member ? 'S&amp;P 500' : 'outside S&amp;P'}</i></div>
+    ${stxFactsCard(sym)}
     <div class="sc-v ${verdict.cls}"><span>${verdict.h}</span>${verdict.x ? `<b>${nm(verdict.x)}</b>` : ''}${vr ? `<div class="sc-vn"><em class="${vr.cum >= 0 ? 'v2-up' : 'v2-dn'}">${P(vr.cum)}</em><small>${vr.trades} trades · ${Math.round(vr.win * 100)}% won · past year</small></div>` : ''}</div>
     ${L.length ? `<div class="sc-ss">${L.map(card).join('')}</div>` : ''}
     ${tops.length > 1 ? `<details class="sc-more sc-tops"><summary>Top strategies on ${esc(sym)}</summary>${tops.slice(0, 3).map((f, k) => `<p>${k + 1}. ${nm(f)} · <b class="${f.cum_ret >= 0 ? 'v2-up' : 'v2-dn'}">${P(f.cum_ret)}</b> · ${f.trades} tr</p>`).join('')}</details>` : ''}
@@ -13271,6 +13278,49 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
   });
 }
 function stxTierLbl(t) { return t === 'edge' || t === 'proven' ? 'Has an edge' : t === 'validated' ? 'Validated' : t === 'elite' ? 'Elite list' : 'Promising'; }
+// 2026-12-01 (user: "more detail of the stock here, like news sentiment, distance to yearly low ... also fundamentals"): per pool stock, one
+// TradingView query (52-week range, 1-month move, market cap, P/E, ROE, net margin, debt/equity, revenue growth, next earnings) + the latest-news
+// tone of the last 7 days (word lists as the app). Cached 15 minutes in STX.facts; the page re-renders when it arrives.
+async function stxFacts(syms) {
+  const now = Date.now(), need = syms.filter(t => !(STX.facts?.[t] && now - STX.facts[t]._at < 15 * 60e3));
+  if (!need.length || STX.factsBusy) return; STX.factsBusy = true; STX.facts ||= {};
+  try {
+    const cols = ['name', 'description', 'close', 'price_52_week_high', 'price_52_week_low', 'Perf.1M', 'market_cap_basic', 'price_earnings_ttm', 'return_on_equity', 'after_tax_margin', 'debt_to_equity', 'total_revenue_yoy_growth_ttm', 'earnings_release_next_date', 'sector', 'exchange'];
+    for (let i = 0; i < need.length; i += 60) {
+      const j = await stxPoolCall({op: 'screen', payload: {columns: cols, filter: [{left: 'name', operation: 'in_range', right: need.slice(i, i + 60)}], range: [0, 120]}}).catch(() => null);
+      for (const it of j?.data || []) { const d = it.d || [], o = Object.fromEntries(cols.map((c, k) => [c, d[k]])), t = String(o.name || '');
+        if (!need.includes(t) || (STX.facts[t] && !/NASDAQ|NYSE/.test(String(o.exchange)))) continue;
+        const lo = +o.price_52_week_low, hi = +o.price_52_week_high, px = +o.close;
+        STX.facts[t] = {_at: now, desc: o.description, sector: o.sector, px, lo, hi, offLow: lo > 0 ? px / lo - 1 : null, offHigh: hi > 0 ? px / hi - 1 : null, pos: hi > lo ? Math.max(0, Math.min(1, (px - lo) / (hi - lo))) : null,
+          m1: o['Perf.1M'], mcap: o.market_cap_basic, pe: o.price_earnings_ttm, roe: o.return_on_equity, margin: o.after_tax_margin, de: o.debt_to_equity, revg: o.total_revenue_yoy_growth_ttm, earn: o.earnings_release_next_date ? o.earnings_release_next_date * 1000 : null}; }
+    }
+    try { const token = await getToken(), us = need.filter(t => STX.facts[t]).slice(0, 60);
+      const r = await fetch(`${SB_URL}/functions/v1/latest-news`, {method: 'POST', headers: {Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({symbols: us})});
+      const nw = (await r.json()).news || [], wk = now - 7 * 864e5;
+      for (const t of us) STX.facts[t].news = {n: 0, tone: 0, head: null, at: null};
+      for (const a of nw) if (Date.parse(a.at) > wk) for (const sy of a.symbols || []) { const f = STX.facts[sy]?.news; if (!f) continue; f.n++; f.tone += Math.sign(a.tone || 0); if (!f.head) { f.head = a.headline; f.at = a.at; f.url = a.url; } }
+    } catch (e) {}
+  } finally { STX.factsBusy = false; }
+  stxRender();
+}
+const stxFm = {pc: (v, d = 0) => v == null || !isFinite(v) ? '–' : `${v > 0 ? '+' : ''}${(+v).toFixed(d)}%`, cap: v => !v ? '–' : v >= 1e12 ? `$${(v / 1e12).toFixed(1)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : `$${Math.round(v / 1e6)}M`,
+  news: n => !n ? '' : n.n ? `<span class="sf-news ${n.tone > 0 ? 'pos' : n.tone < 0 ? 'neg' : ''}">● news ${n.tone > 0 ? '+' : n.tone < 0 ? '−' : '0'} · ${n.n}</span>` : '<span class="sf-news">no news 7d</span>'};
+function stxFactsTile(t) {
+  const f = STX.facts?.[t]; if (!f) return '<span class="sf-ld">loading facts…</span>';
+  const low = f.offLow == null ? '' : f.offLow < 0.03 ? 'at yearly low' : `${Math.round(f.offLow * 100)}% above yearly low`;
+  return `<span class="sf"><span class="sf-rng" title="52-week range $${f.lo?.toFixed(2)} – $${f.hi?.toFixed(2)}"><i style="left:${((f.pos ?? 0.5) * 100).toFixed(0)}%"></i></span><span class="sf-l">${low}</span>
+    <span class="sf-c">${stxFm.news(f.news)}<span>1m ${stxFm.pc(f.m1)}</span>${f.pe ? `<span>P/E ${(+f.pe).toFixed(0)}</span>` : ''}${f.roe != null ? `<span class="${f.roe >= 15 ? 'g' : f.roe < 0 ? 'b' : ''}">ROE ${(+f.roe).toFixed(0)}%</span>` : ''}</span></span>`;
+}
+function stxFactsCard(t) {
+  const f = STX.facts?.[t]; if (!f) return '';
+  const ed = f.earn ? new Date(f.earn) : null, soon = ed && ed - Date.now() < 21 * 864e5 && ed > Date.now();
+  const cell = (l, v, c = '') => `<div><span>${l}</span><b class="${c}">${v}</b></div>`;
+  return `<div class="sc-f2"><div class="sc-rng"><span>$${f.lo?.toFixed(2)}</span><div><i style="left:${((f.pos ?? 0.5) * 100).toFixed(0)}%"></i></div><span>$${f.hi?.toFixed(2)}</span></div>
+    <p class="sc-rl">${f.offLow == null ? '' : f.offLow < 0.03 ? 'At its yearly low' : `${Math.round(f.offLow * 100)}% above its yearly low`} · ${f.offHigh == null ? '' : `${Math.round(-f.offHigh * 100)}% below its yearly high`} · 1 month ${stxFm.pc(f.m1, 1)}</p>
+    <div class="sc-fg">${cell('Market cap', stxFm.cap(f.mcap))}${cell('P/E', f.pe ? (+f.pe).toFixed(1) : '–')}${cell('ROE', f.roe != null ? `${(+f.roe).toFixed(0)}%` : '–', f.roe >= 15 ? 'v2-up' : f.roe < 0 ? 'v2-dn' : '')}${cell('Net margin', f.margin != null ? `${(+f.margin).toFixed(0)}%` : '–', f.margin > 0 ? '' : 'v2-dn')}
+      ${cell('Debt / equity', f.de != null ? (+f.de).toFixed(2) : '–', f.de > 2 ? 'v2-dn' : '')}${cell('Revenue growth', stxFm.pc(f.revg), f.revg > 0 ? 'v2-up' : f.revg < 0 ? 'v2-dn' : '')}${cell('Next earnings', ed ? ed.toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '–', soon ? 'warn' : '')}${cell('Sector', esc(f.sector || '–'))}</div>
+    ${f.news ? `<div class="sc-nw">${stxFm.news(f.news)}${f.news.head ? `<p>${esc(f.news.head)} <small>${new Date(f.news.at).toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}</small></p>` : ''}</div>` : ''}</div>`;
+}
 function stxRender() {
   const el = document.getElementById('stx-body');
   if (!el) return;
@@ -13317,6 +13367,7 @@ function stxRender() {
       <button type="button" class="stx2-tm" data-stxgo="${esc(b.symbol)}" title="Open the stock check for ${esc(b.symbol)}">
         <b>${esc(b.symbol)}</b>${mv != null && isFinite(mv) ? `<i class="${mv >= 0 ? 'v2-up' : 'v2-dn'}">${mv >= 0 ? '+' : ''}${(+mv).toFixed(1)}%</i>` : ''}
         <small>${px != null ? '$' + (+px).toFixed(2) : '–'}</small>
+        ${R?.ok ? stxFactsTile(b.symbol) : ''}
         ${nBuy ? `<em class="stx2-st buy">● ${nBuy} buy</em>` : nNear ? `<em class="stx2-st near">◐ ${nNear} near</em>` : st ? '<em class="stx2-st">waiting</em>' : ''}
         ${(() => { // 2026-12-01: which strategy, since when, and its own record on this stock over the past year
           const nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, '')), dd = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '';
@@ -13491,7 +13542,8 @@ function stxRender() {
     <p class="v2-note">Research and history, not advice. Stocks outside the S&amp;P 500 have wider spreads (modelled at 10–15 bp/side) and bigger gaps.</p>
   `;
 
-  if (R?.ok) { try { stxNet(el.querySelector('#stx-net'), R, tierMatch); } catch (e) { console.error('pool graph', e); }
+  if (R?.ok) { const syms = (R.stocks || []).filter(x => !x.error).map(x => x.symbol); if (syms.some(t => !STX.facts?.[t]) && !STX.factsBusy) setTimeout(() => stxFacts(syms), 50);
+    try { stxNet(el.querySelector('#stx-net'), R, tierMatch); } catch (e) { console.error('pool graph', e); }
     el.querySelectorAll('[data-stxnk]').forEach(b => b.onclick = () => { STX.netKey = b.dataset.stxnk; stxRender(); }); }
   el.querySelectorAll('[data-stxfv]').forEach(b => b.onclick = () => { STX.fitView = b.dataset.stxfv; stxRender(); });
   const edS = el.querySelector('.stx2-ed'), edB = el.querySelector('.stx2-edbody');
