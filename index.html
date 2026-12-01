@@ -11245,21 +11245,34 @@ function fwdTarget(el) {
   if (el.dataset.sw) { const e = (EL.rows || []).find(x => x.key === el.dataset.sw); return e && {kind: 'strategy', key: 'elite:' + e.key, name: e.label, tickers: elHeld(e), follow: e.key, spec: e.spec}; }   // swing tab (6.96)
   if (el.dataset.hs) { const r = (HS.rows || []).find(x => x.key === el.dataset.hs); return r && {kind: 'strategy', key: 'hs:' + r.key, name: el.dataset.hsName || r.name, tickers: r.picks}; }
   if (el.dataset.set === 'picks') { const c = V2.P?.[V2.P.length - 1]; return c && {kind: 'strategy', key: 'picks', name: `Monthly picks (${v2Day(c.as_of)})`, tickers: c.picks.map(p => p.t)}; }
-  const t = el.dataset.t || el.dataset.od; return t && {kind: 'ticker', t};
+  const t = el.dataset.t || el.dataset.od || el.dataset.trg || el.dataset.stxgo || el.dataset.wlo || el.dataset.igo; return t && {kind: 'ticker', t: String(t).trim().toUpperCase()};   // 2026-12-01: + live scan, screener, watchlist, global stocks
+}
+// TradingView chart link; non-US tickers mapped to TradingView's exchange prefixes (0005.HK -> HKEX:5)
+function fwdTv(t) {
+  const m = String(t).match(/^(.+)\.([A-Z]{1,3})$/), X = {HK: 'HKEX', T: 'TSE', AX: 'ASX', TO: 'TSX', V: 'TSXV', L: 'LSE', NS: 'NSE', BO: 'BSE', DE: 'XETR', F: 'FWB', PA: 'EURONEXT', AS: 'EURONEXT', BR: 'EURONEXT', LS: 'EURONEXT', MI: 'MIL', MC: 'BME', SW: 'SIX', ST: 'OMXSTO', OL: 'OSL', HE: 'OMXHEX', CO: 'OMXCOP'};
+  const sym = m && X[m[2]] ? `${X[m[2]]}:${m[2] === 'HK' ? String(+m[1]) : m[1]}` : t;
+  return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}`;
 }
 async function fwdMenu(el) {
   const T = fwdTarget(el); if (!T || document.getElementById('fwd-sheet')) return;
   if (!FWD.books) await fwdLoad(true).catch(() => {});
-  if (!FWD.books) return fwdToast('Could not reach your forward tests' + (FWD.err ? ': ' + esc(FWD.err) : ''), true);
-  const open = FWD.books.filter(b => !b.closed_at);
+  if (!FWD.books && T.kind !== 'ticker') return fwdToast('Could not reach your forward tests' + (FWD.err ? ': ' + esc(FWD.err) : ''), true);   // a ticker menu still opens (chart, watchlist, alert…)
+  const open = (FWD.books || []).filter(b => !b.closed_at);
   let opts = '';
   if (T.kind === 'ticker') {
-    const man = open.filter(b => b.kind === 'manual');
-    opts = (man.length ? man.map(b => `<button class="fwd-o" data-act="add" data-book="${b.id}"><b>Add to ${esc(b.name)}</b><span>${FWD.pos.filter(p => p.book_id === b.id && !p.exit_at).length} open · $1,000 at the live price</span></button>`).join('')
-      : `<button class="fwd-o fwd-main" data-act="add"><b>Start a forward test</b><span>$1,000 at the live price now · tracked against SPY</span></button>`)
-      + `<button class="fwd-o" data-act="new"><b>Add to a new book…</b><span>keep this test apart from the others</span></button>`
-      + (typeof odGo === 'function' ? `<button class="fwd-o fwd-lite" data-act="odds"><b>Open its odds</b></button>` : '')
-      + `<a class="fwd-o fwd-lite" data-act="tv" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(T.t)}" target="_blank" rel="noopener" style="text-decoration:none"><b>Open chart on TradingView ↗</b><span>interactive chart in a new tab</span></a>`;
+    // 2026-12-01 (user: "a long-press option on ticker names everywhere: place in forward test, open TradingView etc."): one menu for every ticker
+    const man = open.filter(b => b.kind === 'manual'), intl = /\.[A-Z]{1,3}$/.test(T.t);
+    const tvU = fwdTv(T.t), inWl = typeof WL !== 'undefined' && (WL.rows || []).some(r => r.ticker === T.t), hasAl = typeof AL !== 'undefined' && (AL.rules || []).some(r => r.ticker === T.t && r.kind === 'signal');
+    opts = (intl ? '<p class="note">Forward tests, the watchlist and alerts are for US stocks.</p>'
+      : (man.length ? man.map(b => `<button class="fwd-o" data-act="add" data-book="${b.id}"><b>Add to ${esc(b.name)}</b><span>${FWD.pos.filter(p => p.book_id === b.id && !p.exit_at).length} open · $1,000 at the live price</span></button>`).join('')
+        : `<button class="fwd-o fwd-main" data-act="add"><b>Start a forward test</b><span>$1,000 at the live price now · tracked against SPY</span></button>`)
+        + `<button class="fwd-o" data-act="new"><b>Add to a new forward-test book…</b><span>keep this test apart from the others</span></button>`)
+      + `<a class="fwd-o fwd-lite" data-act="tv" href="${tvU}" target="_blank" rel="noopener" style="text-decoration:none"><b>Open chart on TradingView ↗</b><span>interactive chart in a new tab</span></a>`
+      + (typeof odGo === 'function' ? `<button class="fwd-o fwd-lite" data-act="odds"><b>Open the stock check</b></button>` : '')
+      + (intl ? '' : (inWl ? '' : `<button class="fwd-o fwd-lite" data-act="watch"><b>☆ Add to watchlist</b></button>`)
+        + `<button class="fwd-o fwd-lite" data-act="alert"><b>🔔 ${hasAl ? 'Signal alert is on: turn off' : 'Alert me on a live strategy signal'}</b></button>`)
+      + (typeof akAsk === 'function' ? `<button class="fwd-o fwd-lite" data-act="ask"><b>Ask Finny about ${esc(T.t)}</b></button>` : '')
+      + `<button class="fwd-o fwd-lite" data-act="copy"><b>Copy ticker</b></button>`;
   } else if (T.follow) {                                            // a swing strategy: follow its signals and exits automatically (6.91)
     const ex = open.find(b => b.strategy_key === 'swing:' + T.follow), sp = T.spec || {};
     opts = ex ? `<p class="note">Already followed in <b>${esc(ex.name)}</b>. It trades every evening at the close.</p>`
@@ -11281,7 +11294,13 @@ async function fwdMenu(el) {
     if (e.target === sh) return close(); const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
     if (act === 'x') return close();
     if (act === 'tv') return close();
-    if (act === 'odds') { close(); return odGo(T.t); }
+    if (act === 'odds') { close(); if (typeof viewSet === 'function' && typeof VIEW !== 'undefined' && VIEW.cur !== 'analyze') viewSet('analyze'); return odGo(T.t); }
+    if (act === 'copy') { close(); try { await navigator.clipboard.writeText(T.t); fwdToast(`<b>${esc(T.t)}</b> copied`); } catch (x) { fwdToast('Copy failed', true); } return; }
+    if (act === 'ask') { close(); const q = document.getElementById('ak-q'); if (q) { q.value = `How is ${T.t} doing, and which of our strategies buy it now?`; akAsk(); fwdToast(`Asking Finny about <b>${esc(T.t)}</b>… the answer appears in the chat`); } return; }
+    if (act === 'watch') { close(); try { await wlUpsert(T.t, null, 'keep', 'app'); fwdToast(`<b>${esc(T.t)}</b> added to your watchlist`); if (typeof wlRefresh === 'function') wlRefresh().catch(() => {}); } catch (x) { fwdToast('Could not add it: ' + esc(x.message || x), true); } return; }
+    if (act === 'alert') { close(); try { const ex = (AL.rules || []).find(r => r.ticker === T.t && r.kind === 'signal' && !r.strategy);
+        if (ex) await wlReq('DELETE', `alert_rules?id=eq.${ex.id}`, null, 'return=minimal'); else await wlReq('POST', 'alert_rules', [{ticker: T.t, kind: 'signal', value: null, strategy: null, note: 'live strategy signal (long-press menu)'}], 'return=minimal');
+        if (typeof alLoad === 'function') await alLoad(); if (typeof wlRender === 'function') wlRender(); fwdToast(ex ? `Signal alert for <b>${esc(T.t)}</b> turned off` : `🔔 You'll get a push when a live strategy signals <b>${esc(T.t)}</b>`); } catch (x) { fwdToast('Could not change the alert: ' + esc(x.message || x), true); } return; }
     let body;
     if (act === 'add') body = {action: 'add', tickers: [T.t], ...(b.dataset.book ? {book_id: +b.dataset.book} : {new_book: {name: 'My forward tests'}})};
     if (act === 'new') { const n = prompt('Name for the new book', `${T.t} test`); if (!n) return; body = {action: 'add', tickers: [T.t], new_book: {name: n.trim().slice(0, 80)}}; }
@@ -11301,7 +11320,7 @@ async function fwdMenu(el) {
 }
 // ---- long press / right-click anywhere ----
 (function () {
-  const SEL = '[data-t],[data-od],.tl-li,[data-hs],[data-sw],[data-set]'; let tm = null, sx = 0, sy = 0, fired = false;
+  const SEL = '[data-t],[data-od],[data-trg],[data-stxgo],[data-wlo],[data-igo],.tl-li,[data-hs],[data-sw],[data-set]'; let tm = null, sx = 0, sy = 0, fired = false;
   const cancel = () => { if (tm) { clearTimeout(tm); tm = null; } };
   const fire = () => { fired = true; };                      // the click that ends this press is swallowed (also when it lands on the sheet's backdrop)
   document.addEventListener('pointerdown', e => {
