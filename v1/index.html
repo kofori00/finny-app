@@ -1306,6 +1306,7 @@
   .stx2-wl{display:flex;flex-direction:column;gap:1px;margin:5px 0} .stx2-wl span{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)} .stx2-wl i{font-style:normal;font-size:11px;line-height:1.35} .stx2-wl i.ok{color:var(--good)} .stx2-wl i.no{color:#e0a64a} .stx2-wl i.mu{color:var(--muted);font-size:10.5px}
   .stx2-pill.best{background:color-mix(in srgb,var(--accent) 25%,transparent);color:var(--accent)} .stx2-fit:has(.stx2-pill.best){border-color:var(--accent)}
   .stx2-fsig{grid-column:2/4;font-size:11.5px;font-weight:700;color:var(--good)} .stx2-fsig.best{color:var(--accent)} .stx2-fsig.near{color:#e0a64a} .stx2-fsig em{font-style:normal;font-weight:500;color:var(--muted)}
+  .trg-c .trg-best{grid-column:1/-1;display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left} .trg-c .trg-best.own{color:var(--accent);font-weight:700}
   .stx2-wf{font-size:9.5px;color:var(--muted);margin:2px 0 0}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
@@ -6981,21 +6982,14 @@ const AK_LOOK = {
           if (x.active) b.active = true; const nm = String(x.name || x.key).replace(/\s*\(.*$/, ''); if (!b.strategies.includes(nm)) { b.strategies.push(nm); (b._keys ||= []).push([x.key, nm]); } by.set(x.ticker, b); }
         const row = b => { const c = C[b.symbol] || {}; return {...b, ret_1w_pct: pc(c.r5), ret_1m_pct: pc(c.r21), above_52w_low_pct: pc(c.low), news_7d: c.n ? (c.tone > 0 ? 'positive' : c.tone < 0 ? 'negative' : 'neutral') : null, fundamentals: c.f != null ? (c.f >= 0.75 ? 'A' : c.f >= 0.5 ? 'B' : c.f >= 0.25 ? 'C' : 'D') : null}; };
         const all = [...by.values()].map(row), act = all.filter(b => b.active).map(({active, ...r}) => r), gone = all.filter(b => !b.active).map(b => b.symbol);
-        // 2026-12-01 (chat: "which tickers with signals today have signals from their best combo?" was read as "combo strategies"): each stock's
-        // best strategy-stock combination = #1 of its top-25 library strategies by record on that stock (ticker_strategy_records, nightly), and the
-        // rank of each signalling strategy in that top 25 (1 = the stock's best combo; null = not in its top 25)
-        try { const T = act.map(r => r.symbol).filter(t => !/\./.test(t)).slice(0, 80);
-          if (T.length) { const R = await sb(`ticker_strategy_records?select=ticker,top:data->top,end:data_end&ticker=in.(${T.map(encodeURIComponent).join(',')})`).catch(() => []), TOP = Object.fromEntries((R || []).map(x => [x.ticker, x.top || []]));
-            const ids = [...new Set(Object.values(TOP).map(t => t[0]?.[0]).filter(Boolean))], NM = {};
-            if (ids.length) for (const x of await sb(`nightly_specs?select=spec_id,name&spec_id=in.(${ids.map(encodeURIComponent).join(',')})`).catch(() => [])) NM[x.spec_id] = x.name;
-            for (const r of act) { const t = TOP[r.symbol]; if (!t?.length) { r.best_combo = null; continue; }
-              const b = t[0]; r.best_combo = {strategy: NM[b[0]] || b[0], id: b[0], trades: b[1], won_pct: b[2], avg_trade_pct: b[3], trades_since_2021: b[4], won_pct_since_2021: b[5]};
-              r.signalling_rank_on_this_stock = Object.fromEntries((r._keys || []).map(([k, nm]) => { const i = t.findIndex(z => z[0] === k); return [nm, i < 0 ? null : i + 1]; }));
-              r.signal_is_best_combo = Object.values(r.signalling_rank_on_this_stock).some(v => v === 1); }
-          } } catch (e) {}
+        // 2026-12-01 (user: "I want this approach"): best combo = the stock's best of the screener's 21 strategies over the PAST YEAR (>= 3 trades
+        // preferred; watchlist trgCtx via stoxy-pool), and whether a strategy signalling now is that best one
+        for (const r of act) { const b = (C[r.symbol] || {}).best; if (!b) { r.best_combo = null; continue; }
+          r.best_combo = {strategy: b.name, id: b.id, trades_1y: b.trades, won_pct_1y: Math.round((b.win || 0) * 100), total_return_1y_pct: Math.round((b.cum || 0) * 1000) / 10, buying_now: b.buying};
+          r.signal_is_best_combo = (r._keys || []).some(([k]) => k === b.id); }
         for (const r of act) delete r._keys;
         return {triggering_now: act, triggering_count: act.length, no_longer_triggering: gone,
-          columns: 'ret_1w_pct / ret_1m_pct = return over the last 5 / 21 trading days to the LAST NIGHTLY CLOSE (not including today); move_today_pct = since the last close; above_52w_low_pct = % above the 52-week low; news_7d = tone of the last 7 days of headlines (null = no news found); fundamentals = A (strongest) to D among today\'s triggered stocks. null = no data (non-US stocks have only the 52-week low). best_combo = the stock\'s best strategy-stock combination (the #1 of its top-25 library strategies by record on THIS stock, nightly per-stock records); signalling_rank_on_this_stock = where each signalling strategy ranks in that stock\'s top 25 (1 = it IS the best combo, null = not in the top 25); signal_is_best_combo = true when a strategy signalling now is the stock\'s #1. One stock\'s record is mostly luck in our tests.'}; })()),
+          columns: 'ret_1w_pct / ret_1m_pct = return over the last 5 / 21 trading days to the LAST NIGHTLY CLOSE (not including today); move_today_pct = since the last close; above_52w_low_pct = % above the 52-week low; news_7d = tone of the last 7 days of headlines (null = no news found); fundamentals = A (strongest) to D among today\'s triggered stocks. null = no data (non-US stocks have only the 52-week low). best_combo = the stock\'s best strategy-stock combination: the best of the screener\'s 21 strategies on THIS stock over the PAST YEAR (after 10 bp/side; 3+ trades preferred); signal_is_best_combo = true when a strategy signalling now is that best one. One stock\'s record is mostly luck in our tests.'}; })()),
       note: 'ALWAYS list every stock in triggering_now that the question asks about (sort as asked, e.g. by ret_1w_pct); never write a lead-in followed by an empty list. live-scan: the 9 validated swing strategies every 15 minutes while the US market is open, at the live price (15 min delayed), on the stocks one rule away at the last close, today\'s 20 biggest S&P 500 fallers and the watchlist. The tested entry is AT THE CLOSE: the 15:45 New York check matches it; an earlier trigger can still disappear. Outside the S&P 500: untested what-ifs.'};
   },
   // 2026-11-30 (user: "give the chatbot access to the screener ... start a backtest for the newly screened tickers ... pull live signals from
