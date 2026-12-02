@@ -12775,6 +12775,8 @@ async function t2Offer(id) {
   else { const w = d.would_buy;
     card.innerHTML = `<div class="sc-h"><div><b>Buy ${esc(w.ticker)}?</b><small>${esc(of.name || '')}</small></div><button type="button" class="sc-x" data-t2="x">✕</button></div>
       <div class="sc-v best"><span>${esc(of.reason || 'Very promising signal')}</span><div class="sc-vn"><em>€${w.est_eur.toFixed(2)}</em><small>${w.quantity} shares at $${(+w.price_usd).toFixed(2)} · free cash €${(+w.free_cash).toFixed(2)}</small></div></div>
+      ${(() => { const ny = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})), m = ny.getHours() * 60 + ny.getMinutes(), wk = ny.getDay() > 0 && ny.getDay() < 6;
+        return !wk || m < 570 || m >= 960 ? '<p class="t2-s" style="color:#e0a64a"><b>The US market is closed:</b> Trading 212 queues the order and it fills at the open, at the opening price (the amount above uses the latest price).</p>' : ''; })()}
       <p class="t2-s">A <b>real market order</b> on your Trading 212 account. Finny sells these shares automatically when ${esc(of.name || 'the strategy')} exits (its target, stop, holding limit or sell rule). Offer valid until ${esc(new Date(of.expires_at || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}))}.</p>
       <div class="sc-a"><button type="button" class="primary" data-t2="buy">Buy €${w.est_eur.toFixed(2)}</button><button type="button" class="sc-ib" data-t2="no" style="width:auto;padding:0 14px">Not now</button></div>`; }
   sh.addEventListener('click', async e => { if (e.target === sh) return close(); const b = e.target.closest('[data-t2]'); if (!b) return;
