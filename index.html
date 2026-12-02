@@ -12741,7 +12741,8 @@ async function pushPaint() {
 (function pushMount() {
   const add = document.querySelector('#wld .wld-add'); if (add && !document.getElementById('wld-push')) add.insertAdjacentHTML('afterend', '<div id="wld-push" class="wld-push"></div>');
   const _open = wlOpen; wlOpen = function (on) { _open(on); if (on) pushPaint(); };
-  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.finny === 'open-watchlist') wlOpen(true); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.finny === 'open-watchlist') wlOpen(true);
+    if (e.data && e.data.finny === 'open-url') { const h = String(e.data.url || '').split('#')[1]; if (h && h.startsWith('t212buy=')) { location.hash = h; t2Hash(); } else wlOpen(true); } });
   if (location.hash === '#watchlist') setTimeout(() => wlOpen(true), 1500);
 })();
 
@@ -12765,11 +12766,11 @@ function t2Card() {
     ${open.length ? `<div class="t2-l">${open.map(p => `<div class="t2-p"><b>${esc(p.ticker)}</b><span>${esc(p.name || p.strategy)}</span><small>${(+p.quantity).toFixed(3)} sh · €${(+p.est_eur).toFixed(2)} · since ${esc(dd(p.bought_at))}</small></div>`).join('')}</div>` : '<p class="t2-s">No open positions.</p>'}
     ${done.length ? `<details class="t2-d"><summary>Recent (${done.length})</summary>${done.map(p => `<p>${esc(p.ticker)} · ${esc(p.status === 'sell_failed' ? 'SELL FAILED' : 'sold')} ${esc(p.exit_why || '')} · ${p.exit_at ? esc(dd(p.exit_at)) : ''}</p>`).join('')}</details>` : ''}</div>`;
 }
-async function t2Offer(id) {
+async function t2Offer(id, autoBuy = false) {   // autoBuy: the 'Buy €10' button on the notification was the confirmation
   if (!id || document.getElementById('t2-sheet')) return;
   document.body.insertAdjacentHTML('beforeend', `<div id="t2-sheet" class="fwd-sheet" role="dialog" aria-modal="true"><div class="fwd-card sc"><p class="t2-s">Checking the offer at the live price…</p></div></div>`);
   const sh = document.getElementById('t2-sheet'), close = () => { sh.remove(); if (location.hash.startsWith('#t212buy')) history.replaceState(null, '', location.pathname + location.search); };
-  const d = await t2Api({op: 'buy', offer: id, confirm: true, dry: true}), of = (T2.st?.offers || []).find(o => o.id === id) || (await t2Load())?.offers?.find(o => o.id === id) || {};
+  const d = await t2Api({op: 'buy', offer: id, confirm: true, dry: true, preview: true}), of = (T2.st?.offers || []).find(o => o.id === id) || (await t2Load())?.offers?.find(o => o.id === id) || {};
   const card = sh.querySelector('.fwd-card');
   if (!d.ok) { card.innerHTML = `<div class="sc-h"><div><b>${esc(of.ticker || 'Offer')}</b></div><button type="button" class="sc-x" data-t2="x">✕</button></div><p class="note">${esc(d.error || 'not available')}</p>`; }
   else { const w = d.would_buy;
@@ -12779,13 +12780,14 @@ async function t2Offer(id) {
         return !wk || m < 570 || m >= 960 ? '<p class="t2-s" style="color:#e0a64a"><b>The US market is closed:</b> Trading 212 queues the order and it fills at the open, at the opening price (the amount above uses the latest price).</p>' : ''; })()}
       <p class="t2-s">A <b>real market order</b> on your Trading 212 account. Finny sells these shares automatically when ${esc(of.name || 'the strategy')} exits (its target, stop, holding limit or sell rule). Offer valid until ${esc(new Date(of.expires_at || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}))}.</p>
       <div class="sc-a"><button type="button" class="primary" data-t2="buy">Buy €${w.est_eur.toFixed(2)}</button><button type="button" class="sc-ib" data-t2="no" style="width:auto;padding:0 14px">Not now</button></div>`; }
+  if (autoBuy && d.ok) setTimeout(() => sh.querySelector('[data-t2="buy"]')?.click(), 400);
   sh.addEventListener('click', async e => { if (e.target === sh) return close(); const b = e.target.closest('[data-t2]'); if (!b) return;
     if (b.dataset.t2 === 'x') return close();
     if (b.dataset.t2 === 'no') { await t2Api({op: 'decline', offer: id}); close(); return; }
     if (b.dataset.t2 === 'buy') { b.disabled = true; b.textContent = 'Sending…'; const r = await t2Api({op: 'buy', offer: id, confirm: true});
-      close(); if (typeof fwdToast === 'function') fwdToast(r.ok ? `<b>${esc(r.ticker)}</b>: bought ${r.quantity} shares (≈ €${(+r.est_eur).toFixed(2)})` : 'Not bought: ' + esc(r.error || 'error'), !r.ok); await t2Load(); if (typeof wlRender === 'function') wlRender(); } });
+      close(); if (typeof fwdToast === 'function') fwdToast(r.demo ? `<b>Demo:</b> would buy ${r.quantity} ${esc(r.ticker)} (≈ €${(+r.est_eur).toFixed(2)}) · no order placed` : r.ok ? `<b>${esc(r.ticker)}</b>: bought ${r.quantity} shares (≈ €${(+r.est_eur).toFixed(2)})` : 'Not bought: ' + esc(r.error || 'error'), !r.ok); await t2Load(); if (typeof wlRender === 'function') wlRender(); } });
 }
-function t2Hash() { const m = location.hash.match(/^#t212buy=([0-9a-f-]{36})/i); if (!m) return; const go = async (k = 0) => { try { if (typeof akOwn === 'function' && akOwn()) return t2Offer(m[1]); } catch (e) {} if (k < 40) setTimeout(() => go(k + 1), 500); }; go(); }
+function t2Hash() { const m = location.hash.match(/^#t212buy=([0-9a-f-]{36})(!buy)?/i); if (!m) return; const go = async (k = 0) => { try { if (typeof akOwn === 'function' && akOwn()) return t2Offer(m[1], !!m[2]); } catch (e) {} if (k < 40) setTimeout(() => go(k + 1), 500); }; go(); }
 window.addEventListener('hashchange', t2Hash); window.addEventListener('load', () => setTimeout(t2Hash, 800));
 document.addEventListener('click', async e => { const o = e.target.closest?.('[data-t2o]'); if (o) { e.preventDefault(); return t2Offer(o.dataset.t2o); }
   if (e.target.id === 't2-on') { const r = await t2Api({op: 'toggle', enabled: e.target.checked}); await t2Load(); if (typeof wlRender === 'function') wlRender(); if (typeof fwdToast === 'function') fwdToast(r.ok ? `Auto-trading ${r.enabled ? 'on' : 'off'}` : 'Could not switch: ' + esc(r.error || ''), !r.ok); } });

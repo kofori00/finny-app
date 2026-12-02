@@ -1,6 +1,6 @@
 // Finny app service worker: network-first for the page (always the newest published dashboard), cached copy only when offline.
 // Data never goes through this cache: Supabase requests are not intercepted.
-const CACHE = 'finny-shell-202612020947';
+const CACHE = 'finny-shell-202612021013';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './manifest.webmanifest', './icon-192.png', './icon-512.png']))); });
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
@@ -17,9 +17,11 @@ self.addEventListener('fetch', e => {
 // 2026-11-17: alert notifications (Web Push from the push function). Payload {title, body, url, tag}; tapping opens / focuses the app on the watchlist.
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = {body: e.data ? e.data.text() : ''}; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Finny', {body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: {url: d.url || './'}}));
+  e.waitUntil(self.registration.showNotification(d.title || 'Finny', {body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: {url: d.url || './'},
+    ...(Array.isArray(d.actions) && d.actions.length ? {actions: d.actions.slice(0, 2), requireInteraction: true} : {})}));   // 2026-12-02: buttons (Buy €10 / Not now)
 });
 self.addEventListener('notificationclick', e => {
-  e.notification.close(); const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
-  e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(ws => { for (const w of ws) if (w.url.startsWith(self.registration.scope)) { w.focus(); w.postMessage({finny: 'open-watchlist'}); return; } return clients.openWindow(url); }));
+  e.notification.close(); if (e.action === 'no') return;   // 2026-12-02: 'Not now' just closes (the offer expires); 'buy' adds !buy to the link
+  const raw = ((e.notification.data && e.notification.data.url) || './') + (e.action === 'buy' ? '!buy' : ''), url = new URL(raw, self.registration.scope).href;
+  e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(ws => { for (const w of ws) if (w.url.startsWith(self.registration.scope)) { w.focus(); w.postMessage({finny: 'open-url', url: raw}); return; } return clients.openWindow(url); }));
 });
