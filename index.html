@@ -1339,6 +1339,8 @@
   @media (max-width:420px){.sc-fg{grid-template-columns:repeat(2,minmax(0,1fr))}} .sc-nw{margin-top:10px;font-size:12px} .sc-nw p{margin:4px 0 0;line-height:1.35} .sc-nw small{color:var(--muted)}
   .stx2-rib.sell{background:color-mix(in srgb,var(--bad,#e5655a) 20%,transparent);color:var(--bad,#e5655a)} .stx2-fit.sig-sell{border-left:4px solid var(--bad,#e5655a)} .stx2-st.sell{color:var(--bad,#e5655a)}
   .sc-v.sell{border-color:var(--bad,#e5655a);background:color-mix(in srgb,var(--bad,#e5655a) 10%,var(--surface))} .sc-v.sell span{color:var(--bad,#e5655a)}
+  .trg-sell{border-color:var(--bad,#e5655a)!important} .trg-tier.sell{background:color-mix(in srgb,var(--bad,#e5655a) 22%,transparent);color:var(--bad,#e5655a)} .trg-xs{font-size:11px;color:var(--muted);margin:2px 0 8px}
+  .trg-c.sell{border-color:var(--bad,#e5655a);background:color-mix(in srgb,var(--bad,#e5655a) 8%,var(--surface))} .trg-c .trg-when.sellw{color:var(--bad,#e5655a)} .wlb-sell{background:color-mix(in srgb,var(--bad,#e5655a) 18%,transparent)!important;color:var(--bad,#e5655a)!important;font-weight:700}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -7482,9 +7484,10 @@ const AK_LOOK = {
           r.best_combo = {strategy: b.name, id: b.id, trades_1y: b.trades, won_pct_1y: Math.round((b.win || 0) * 100), total_return_1y_pct: Math.round((b.cum || 0) * 1000) / 10, buying_now: b.buying};
           r.signal_is_best_combo = (r._keys || []).some(([k]) => k === b.id); }
         for (const r of act) delete r._keys;
-        return {triggering_now: act, triggering_count: act.length, no_longer_triggering: gone,
+        const exits = (T.exits || []).map(x => ({symbol: x.ticker, strategy: x.name, exit: x.sell_when === 'next_open' ? 'sell rule fired at the close: sells at the next open' : x.why + ' today', trade_return_pct: Math.round(x.net * 1000) / 10, bought: x.entry, days_held: x.held}));   // 2026-12-02
+        return {sell_signals_today: exits, triggering_now: act, triggering_count: act.length, no_longer_triggering: gone,
           columns: 'ret_1w_pct / ret_1m_pct = return over the last 5 / 21 trading days to the LAST NIGHTLY CLOSE (not including today); move_today_pct = since the last close; above_52w_low_pct = % above the 52-week low; news_7d = tone of the last 7 days of headlines (null = no news found); fundamentals = A (strongest) to D among today\'s triggered stocks. null = no data (non-US stocks have only the 52-week low). best_combo = the stock\'s best strategy-stock combination: the best of the screener\'s 21 strategies on THIS stock over the PAST YEAR (after 10 bp/side; 3+ trades preferred); signal_is_best_combo = true when a strategy signalling now is that best one. One stock\'s record is mostly luck in our tests.'}; })()),
-      note: 'ALWAYS list every stock in triggering_now that the question asks about (sort as asked, e.g. by ret_1w_pct); never write a lead-in followed by an empty list. live-scan: the 9 validated swing strategies every 15 minutes while the US market is open, at the live price (15 min delayed), on the stocks one rule away at the last close, today\'s 20 biggest S&P 500 fallers and the watchlist. The tested entry is AT THE CLOSE: the 15:45 New York check matches it; an earlier trigger can still disappear. Outside the S&P 500: untested what-ifs.'};
+      note: 'sell_signals_today = strategies that bought a stock earlier and now EXIT by their own rules (target, stop, holding limit, sell rule): mention them first when the user asks about sells, exits or what to sell. ALWAYS list every stock in triggering_now that the question asks about (sort as asked, e.g. by ret_1w_pct); never write a lead-in followed by an empty list. live-scan: the 9 validated swing strategies every 15 minutes while the US market is open, at the live price (15 min delayed), on the stocks one rule away at the last close, today\'s 20 biggest S&P 500 fallers and the watchlist. The tested entry is AT THE CLOSE: the 15:45 New York check matches it; an earlier trigger can still disappear. Outside the S&P 500: untested what-ifs.'};
   },
   // 2026-11-30 (user: "give the chatbot access to the screener ... start a backtest for the newly screened tickers ... pull live signals from
   // the screened tickers and present it very clear and visually attractive"): the Custom NASDAQ & NYSE screener (stoxy_pool.js) as chat tools.
@@ -12464,6 +12467,7 @@ async function trgLoad() {
   if (!(typeof akOwn === 'function' && akOwn())) { TRG.rows = []; TRG.run = null; return TRG; }
   try { const [r, u] = await Promise.all([wlReq('GET', 'live_triggers?select=day,key,ticker,name,tier,source,member,price,prev_close,move,first_at,last_at,active,session&order=day.desc,active.desc,first_at.desc&limit=120'),
       wlReq('GET', 'live_scan_runs?select=at,day,stocks,signals&order=at.desc&limit=1')]);
+    try { const X = await wlReq('GET', 'live_exits?select=*&order=day.desc,at.desc&limit=60'); const xd = (X || [])[0]?.day; TRG.exits = (X || []).filter(x => x.day === xd); } catch (e) { TRG.exits = []; }   // 2026-12-02 sell signals
     const d = (r || [])[0]?.day; TRG.rows = (r || []).filter(x => x.day === d); TRG.run = (u || [])[0] || null;
     if (!TRG.stats) {                                            // 2026-11-25: each strategy's tested record + reliability (registry = current, library = trade counts)
       const [g, l] = await Promise.all([wlReq('GET', 'swing_registry?select=key,name,tier,metrics,validation&status=eq.validated'),
@@ -12600,6 +12604,9 @@ function trgBlock() {
     <div class="trg-hl"><b>${act}</b> stock${act === 1 ? '' : 's'} ${fresh ? 'matching now' : `matched on ${esc(dshort)}`}</div>
     <p class="trg-sub">${TRG.run ? `Checked ${TRG.run.stocks} stocks at ${tm(TRG.run.at)}` : 'No scan yet'} · backtests buy at the 4:00 PM close</p>
     ${ctxBanner}
+    ${(TRG.exits || []).length ? `<div class="trg-sec trg-sell"><div class="trg-sh"><b>▼ Sell signals</b><span class="trg-tier sell">${(TRG.exits || []).length} · ${esc(new Date(TRG.exits[0].day + 'T12:00:00Z').toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'}))}</span></div>
+      <p class="trg-xs">Strategies that bought earlier now exit by their own rules (target, stop, holding limit or sell rule).</p>
+      <div class="trg-cs">${TRG.exits.map(x => `<button type="button" class="trg-c sell" data-trg="${esc(x.ticker)}" title="${esc(x.name)}: ${esc(x.sell_when === 'next_open' ? 'sell rule fired at the close; sells at the next open' : x.why + ' today')} · bought ${esc(x.entry)}, ${x.held} days"><b>${esc(x.ticker)}</b><span class="${+x.net >= 0 ? 'up' : 'dn'}">${+x.net >= 0 ? '+' : ''}${(x.net * 100).toFixed(1)}%</span><small class="trg-when sellw">▼ ${esc(x.name)} · ${esc(x.sell_when === 'next_open' ? 'sell at next open' : x.why)}</small></button>`).join('')}</div></div>` : ''}
     ${G.length ? G.map(sec).join('') : '<p class="trg-e">No US strategy signals right now. Scanned every 15 minutes during US market hours.</p>'}
     ${(() => { const OK = GL.filter(x => /(edge|promising|weak) here/.test(x.source));
       const MK = {}, cl = x => /edge here/.test(x.source) ? 0 : /promising here/.test(x.source) ? 1 : 2; for (const x of OK) (MK[x.source.split(' live')[0]] ||= []).push(x);
@@ -12614,6 +12621,7 @@ function trgBlock() {
 function wlBadges(r) {
   const h = WLD.hits[r.ticker], pc = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%', dmo = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
   const scr = r.source === 'screen' ? (String(r.note || '').match(/^auto: ([^·]+)/) || [])[1] : null, out = [];
+  for (const x of (TRG.exits || []).filter(x => x.ticker === r.ticker)) out.push(`<span class="wlb wlb-sell" title="${esc(x.name)}: ${esc(x.why)} · bought ${esc(x.entry)}">▼ SELL · ${esc(x.name)} · ${+x.net >= 0 ? '+' : ''}${(x.net * 100).toFixed(1)}%</span>`);   // 2026-12-02
   if (h?.best) out.push(`<span class="wlb ${h.win ? 'wlb-win' : 'wlb-val'}" title="${esc(h.best.id)}: first buy ${esc(h.best.day)}; ${r.ticker} ${pc(h.best.since)} since (to the latest close). Past, not a forecast.">${h.win ? '🏆 ' : ''}${esc(h.best.name)} · ${esc(dmo(h.best.day))} · <b>${pc(h.best.since)}</b></span>`);
   else if (h?.n) out.push(`<span class="wlb" title="library strategies (no edge) that bought ${esc(r.ticker)} in the last 10 run days">${h.n} strategies bought lately</span>`);
   if (scr) out.push(`<span class="wlb wlb-scr" title="${esc(r.note)}">⚡ ${esc(scr.trim())}</span>`);
