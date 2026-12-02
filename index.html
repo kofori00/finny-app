@@ -1341,6 +1341,10 @@
   .sc-v.sell{border-color:var(--bad,#e5655a);background:color-mix(in srgb,var(--bad,#e5655a) 10%,var(--surface))} .sc-v.sell span{color:var(--bad,#e5655a)}
   .trg-sell{border-color:var(--bad,#e5655a)!important} .trg-tier.sell{background:color-mix(in srgb,var(--bad,#e5655a) 22%,transparent);color:var(--bad,#e5655a)} .trg-xs{font-size:11px;color:var(--muted);margin:2px 0 8px}
   .trg-c.sell{border-color:var(--bad,#e5655a);background:color-mix(in srgb,var(--bad,#e5655a) 8%,var(--surface))} .trg-c .trg-when.sellw{color:var(--bad,#e5655a)} .wlb-sell{background:color-mix(in srgb,var(--bad,#e5655a) 18%,transparent)!important;color:var(--bad,#e5655a)!important;font-weight:700}
+  .t2{margin:0 0 12px;padding:12px 14px;border-radius:18px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--glass-2,var(--surface)))} .t2-h{display:flex;justify-content:space-between;align-items:center;gap:8px} .t2-h b{font-size:14px}
+  .t2-sw{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700} .t2-sw input{width:18px;height:18px;accent-color:var(--accent)} .t2-s{font-size:11.5px;color:var(--muted);margin:5px 0}
+  .t2-of{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 11px;border-radius:12px;border:1px solid var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface));color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+  .t2-l{display:flex;flex-direction:column;gap:5px;margin-top:6px} .t2-p{display:grid;grid-template-columns:auto 1fr;column-gap:8px;font-size:12px} .t2-p b{grid-row:1/3} .t2-p small{color:var(--muted)} .t2-d summary{cursor:pointer;font-size:11.5px;color:var(--accent);margin-top:6px} .t2-d p{font-size:11px;margin:3px 0}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -12647,7 +12651,7 @@ function wlRender() {
   const R = [...R0].sort((a, b) => rk(a) - rk(b) || (WLD.hits[b.ticker]?.best?.since ?? -9) - (WLD.hits[a.ticker]?.best?.since ?? -9));
   const nWin = R.filter(r => WLD.hits[r.ticker]?.win).length, nScr = R.filter(r => r.source === 'screen').length;
   const ev = (AL.events || []).slice(0, 5);
-  body.innerHTML = `${trgBlock()}${ev.length ? `<div class="wld-al"><div class="wld-alh">${wlIcon.bell}<b>Alerts</b>${unseen ? `<span class="wld-n">${unseen} new</span><button type="button" id="al-seen">mark read</button>` : ''}</div>
+  body.innerHTML = `${typeof t2Card === 'function' ? t2Card() : ''}${trgBlock()}${ev.length ? `<div class="wld-al"><div class="wld-alh">${wlIcon.bell}<b>Alerts</b>${unseen ? `<span class="wld-n">${unseen} new</span><button type="button" id="al-seen">mark read</button>` : ''}</div>
       ${ev.map(x => `<div class="wld-ev${x.seen ? '' : ' new'}"><b>${esc(x.ticker)}</b><span>${esc(x.message.replace(new RegExp('^' + x.ticker + ':?\\s*'), ''))}</span><small>${esc(new Date(x.fired_at).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))}</small></div>`).join('')}</div>` : ''}
     ${R.length ? `<div class="wld-sum"><div><b>${R.length}</b><small>stocks</small></div><div class="ok"><b>${nWin}</b><small>🏆 strategy wins (+2%+)</small></div><div><b>${nScr}</b><small>⚡ auto-added</small></div></div>` : ''}
     ${R.length ? R.map(wlCard).join('') : `<div class="wld-empty">${wlIcon.star}<p>Nothing saved yet.</p><small>Add a ticker above, or ask Finny: "save STEM to my watchlist" · "alert me if NVDA moves 5%".</small></div>`}
@@ -12669,7 +12673,7 @@ function wlRender() {
   if (typeof wlQuoteMissing === 'function' && (WL.rows || []).some(r => !WLD.quotes[r.ticker])) setTimeout(() => wlQuoteMissing(), 1500);
 }
 async function wlRefresh() {                                         // rows + alerts, then prices and names in the background
-  try { await Promise.all([wlLoad(true), alLoad(), trgLoad()]); } catch (e) { const b = document.getElementById('wld-body'); if (b) b.innerHTML = `<p class="note">${/not signed in/.test(e.message) ? 'Sign in to keep a watchlist.' : esc(e.message)}</p>`; return; }
+  try { await Promise.all([wlLoad(true), alLoad(), trgLoad(), typeof t2Load === 'function' ? t2Load() : null]); } catch (e) { const b = document.getElementById('wld-body'); if (b) b.innerHTML = `<p class="note">${/not signed in/.test(e.message) ? 'Sign in to keep a watchlist.' : esc(e.message)}</p>`; return; }
   wlRender(); const T = (WL.rows || []).map(r => r.ticker); if (!T.length) return;   // 2026-11-23: also when the panel is closed (it is in the page and gets copied / glanced at)
   // 2026-11-23 (user: "Is it better now?" -> every row showed –): prices, names and strategy wins load IN PARALLEL, each re-renders when it
   // arrives, and one slow or failing part no longer holds the others. Watchlist tickers are already canonical, so quotes go straight to odds-live
@@ -12740,6 +12744,49 @@ async function pushPaint() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.finny === 'open-watchlist') wlOpen(true); });
   if (location.hash === '#watchlist') setTimeout(() => wlOpen(true), 1500);
 })();
+
+// ---- Trading 212 auto (2026-12-02, user: "notification to click buy for very promising signals; buy 10 eur; exit automatically") ----
+// The push opens ./#t212buy=<offer>: a confirmation sheet (dry-run first: shares and euros at the live price), Buy = one real market order.
+// The Auto-trading card (top of the watchlist): on / off switch, open bot positions, recent sells and offers. Sells happen in live-scan.
+async function t2Api(body) {
+  const token = await getToken();
+  const r = await fetch(`${SB_URL}/functions/v1/t212-auto`, {method: 'POST', headers: {Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  return await r.json().catch(() => ({ok: false, error: 'HTTP ' + r.status}));
+}
+const T2 = {st: null};
+async function t2Load() { if (!(typeof akOwn === 'function' && akOwn())) return null; try { T2.st = await t2Api({op: 'status'}); } catch (e) { T2.st = null; } return T2.st; }
+function t2Card() {
+  const s = T2.st; if (!s?.ok) return '';
+  const pc = v => v == null ? '' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, dd = t => new Date(t).toLocaleString(undefined, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  const open = (s.positions || []).filter(p => p.status === 'open'), done = (s.positions || []).filter(p => p.status !== 'open').slice(0, 5), offers = (s.offers || []).filter(o => o.status === 'offered' && Date.parse(o.expires_at) > Date.now() && o.strategy !== 'TEST');
+  return `<div class="t2"><div class="t2-h"><b>🤖 Auto-trading · Trading 212</b><label class="t2-sw"><input type="checkbox" id="t2-on"${s.cfg?.enabled ? ' checked' : ''}><span>${s.cfg?.enabled ? 'On' : 'Off'}</span></label></div>
+    <p class="t2-s">€${s.cfg?.eur_per_trade} per buy, only when you tap · sells automatically when the strategy exits · ${s.counts?.today || 0}/${s.cfg?.max_buys_day} buys today · ${s.counts?.open || 0}/${s.cfg?.max_open} open</p>
+    ${offers.map(o => `<button type="button" class="t2-of" data-t2o="${esc(o.id)}">● Buy €${s.cfg?.eur_per_trade} of <b>${esc(o.ticker)}</b>? ${esc(o.name || '')} · review ›</button>`).join('')}
+    ${open.length ? `<div class="t2-l">${open.map(p => `<div class="t2-p"><b>${esc(p.ticker)}</b><span>${esc(p.name || p.strategy)}</span><small>${(+p.quantity).toFixed(3)} sh · €${(+p.est_eur).toFixed(2)} · since ${esc(dd(p.bought_at))}</small></div>`).join('')}</div>` : '<p class="t2-s">No open positions.</p>'}
+    ${done.length ? `<details class="t2-d"><summary>Recent (${done.length})</summary>${done.map(p => `<p>${esc(p.ticker)} · ${esc(p.status === 'sell_failed' ? 'SELL FAILED' : 'sold')} ${esc(p.exit_why || '')} · ${p.exit_at ? esc(dd(p.exit_at)) : ''}</p>`).join('')}</details>` : ''}</div>`;
+}
+async function t2Offer(id) {
+  if (!id || document.getElementById('t2-sheet')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div id="t2-sheet" class="fwd-sheet" role="dialog" aria-modal="true"><div class="fwd-card sc"><p class="t2-s">Checking the offer at the live price…</p></div></div>`);
+  const sh = document.getElementById('t2-sheet'), close = () => { sh.remove(); if (location.hash.startsWith('#t212buy')) history.replaceState(null, '', location.pathname + location.search); };
+  const d = await t2Api({op: 'buy', offer: id, confirm: true, dry: true}), of = (T2.st?.offers || []).find(o => o.id === id) || (await t2Load())?.offers?.find(o => o.id === id) || {};
+  const card = sh.querySelector('.fwd-card');
+  if (!d.ok) { card.innerHTML = `<div class="sc-h"><div><b>${esc(of.ticker || 'Offer')}</b></div><button type="button" class="sc-x" data-t2="x">✕</button></div><p class="note">${esc(d.error || 'not available')}</p>`; }
+  else { const w = d.would_buy;
+    card.innerHTML = `<div class="sc-h"><div><b>Buy ${esc(w.ticker)}?</b><small>${esc(of.name || '')}</small></div><button type="button" class="sc-x" data-t2="x">✕</button></div>
+      <div class="sc-v best"><span>${esc(of.reason || 'Very promising signal')}</span><div class="sc-vn"><em>€${w.est_eur.toFixed(2)}</em><small>${w.quantity} shares at $${(+w.price_usd).toFixed(2)} · free cash €${(+w.free_cash).toFixed(2)}</small></div></div>
+      <p class="t2-s">A <b>real market order</b> on your Trading 212 account. Finny sells these shares automatically when ${esc(of.name || 'the strategy')} exits (its target, stop, holding limit or sell rule). Offer valid until ${esc(new Date(of.expires_at || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}))}.</p>
+      <div class="sc-a"><button type="button" class="primary" data-t2="buy">Buy €${w.est_eur.toFixed(2)}</button><button type="button" class="sc-ib" data-t2="no" style="width:auto;padding:0 14px">Not now</button></div>`; }
+  sh.addEventListener('click', async e => { if (e.target === sh) return close(); const b = e.target.closest('[data-t2]'); if (!b) return;
+    if (b.dataset.t2 === 'x') return close();
+    if (b.dataset.t2 === 'no') { await t2Api({op: 'decline', offer: id}); close(); return; }
+    if (b.dataset.t2 === 'buy') { b.disabled = true; b.textContent = 'Sending…'; const r = await t2Api({op: 'buy', offer: id, confirm: true});
+      close(); if (typeof fwdToast === 'function') fwdToast(r.ok ? `<b>${esc(r.ticker)}</b>: bought ${r.quantity} shares (≈ €${(+r.est_eur).toFixed(2)})` : 'Not bought: ' + esc(r.error || 'error'), !r.ok); await t2Load(); if (typeof wlRender === 'function') wlRender(); } });
+}
+function t2Hash() { const m = location.hash.match(/^#t212buy=([0-9a-f-]{36})/i); if (!m) return; const go = async (k = 0) => { try { if (typeof akOwn === 'function' && akOwn()) return t2Offer(m[1]); } catch (e) {} if (k < 40) setTimeout(() => go(k + 1), 500); }; go(); }
+window.addEventListener('hashchange', t2Hash); window.addEventListener('load', () => setTimeout(t2Hash, 800));
+document.addEventListener('click', async e => { const o = e.target.closest?.('[data-t2o]'); if (o) { e.preventDefault(); return t2Offer(o.dataset.t2o); }
+  if (e.target.id === 't2-on') { const r = await t2Api({op: 'toggle', enabled: e.target.checked}); await t2Load(); if (typeof wlRender === 'function') wlRender(); if (typeof fwdToast === 'function') fwdToast(r.ok ? `Auto-trading ${r.enabled ? 'on' : 'off'}` : 'Could not switch: ' + esc(r.error || ''), !r.ok); } });
 
 // ---------------- Custom NASDAQ & NYSE Pool: Stoxy TradingView Screener + Manual Basket + All 21 Swing Strategies ----------------
 // Ports Stoxy's 268-column TradingView Query/Column filter builder (stoxy_returns_H0_classes_v3_old.py) + the smart screener pipeline
