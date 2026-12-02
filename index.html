@@ -11320,6 +11320,7 @@ async function fwdMenu(el) {
       : (man.length ? man.map(b => `<button class="fwd-o" data-act="add" data-book="${b.id}"><b>Add to ${esc(b.name)}</b><span>${FWD.pos.filter(p => p.book_id === b.id && !p.exit_at).length} open · $1,000 at the live price</span></button>`).join('')
         : `<button class="fwd-o fwd-main" data-act="add"><b>Start a forward test</b><span>$1,000 at the live price now · tracked against SPY</span></button>`)
         + `<button class="fwd-o" data-act="new"><b>Add to a new forward-test book…</b><span>keep this test apart from the others</span></button>`)
+      + (intl || typeof t2Offer !== 'function' ? '' : `<button class="fwd-o" data-act="t212buy"><b>💶 Buy €10 on Trading 212</b><span>real order · you see the price and confirm first · sold automatically when its strategy exits</span></button>`)   // 2026-12-02 (owner)
       + `<a class="fwd-o fwd-lite" data-act="tv" href="${tvU}" target="_blank" rel="noopener" style="text-decoration:none"><b>Open on TradingView ↗</b><span>this stock's page with its chart, in a new tab</span></a>`
       + (typeof odGo === 'function' ? `<button class="fwd-o fwd-lite" data-act="odds"><b>Open the stock check</b></button>` : '')
       + (intl ? '' : (inWl ? '' : `<button class="fwd-o fwd-lite" data-act="watch"><b>☆ Add to watchlist</b></button>`)
@@ -11347,6 +11348,9 @@ async function fwdMenu(el) {
     if (e.target === sh) return close(); const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
     if (act === 'x') return close();
     if (act === 'tv') return close();
+    if (act === 't212buy') { close(); fwdToast(`Preparing a €10 buy of <b>${esc(T.t)}</b>…`);
+      const d = await t2Api({op: 'manual_offer', ticker: T.t}); if (!d.ok) return fwdToast(esc(d.error || 'not available'), true);
+      if (typeof t2Load === 'function') await t2Load(); return t2Offer(d.offer); }
     if (act === 'odds') { close(); if (typeof viewSet === 'function' && typeof VIEW !== 'undefined' && VIEW.cur !== 'analyze') viewSet('analyze'); return odGo(T.t); }
     if (act === 'copy') { close(); try { await navigator.clipboard.writeText(T.t); fwdToast(`<b>${esc(T.t)}</b> copied`); } catch (x) { fwdToast('Copy failed', true); } return; }
     if (act === 'ask') { close(); const q = document.getElementById('ak-q'); if (q) { q.value = `How is ${T.t} doing, and which of our strategies buy it now?`; akAsk(); fwdToast(`Asking Finny about <b>${esc(T.t)}</b>… the answer appears in the chat`); } return; }
@@ -12785,7 +12789,7 @@ async function t2Offer(id, autoBuy = false) {   // autoBuy: the 'Buy €10' butt
       <div class="sc-v best"><span>${esc(of.reason || 'Very promising signal')}</span><div class="sc-vn"><em>€${w.est_eur.toFixed(2)}</em><small>${w.quantity} shares at $${(+w.price_usd).toFixed(2)} · free cash €${(+w.free_cash).toFixed(2)}</small></div></div>
       ${(() => { const ny = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})), m = ny.getHours() * 60 + ny.getMinutes(), wk = ny.getDay() > 0 && ny.getDay() < 6;
         return !wk || m < 570 || m >= 960 ? '<p class="t2-s" style="color:#e0a64a"><b>The US market is closed:</b> Trading 212 queues the order and it fills at the open, at the opening price (the amount above uses the latest price).</p>' : ''; })()}
-      <p class="t2-s">A <b>real market order</b> on your Trading 212 account. Finny sells these shares automatically when ${esc(of.name || 'the strategy')} exits (its target, stop, holding limit or sell rule). Offer valid until ${esc(new Date(of.expires_at || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}))}.</p>
+      <p class="t2-s">A <b>real market order</b> on your Trading 212 account. ${of.strategy === 'manual' ? 'No strategy buys this stock now, so Finny will <b>not</b> sell it automatically; the Trading 212 watcher still tells you when a strategy signals a sell.' : `Finny sells these shares automatically when ${esc(of.name || 'the strategy')} exits (its target, stop, holding limit or sell rule).`} Offer valid until ${esc(new Date(of.expires_at || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}))}.</p>
       <div class="sc-a"><button type="button" class="primary" data-t2="buy">Buy €${w.est_eur.toFixed(2)}</button><button type="button" class="sc-ib" data-t2="no" style="width:auto;padding:0 14px">Not now</button></div>`; }
   if (autoBuy && d.ok) setTimeout(() => sh.querySelector('[data-t2="buy"]')?.click(), 400);
   sh.addEventListener('click', async e => { if (e.target === sh) return close(); const b = e.target.closest('[data-t2]'); if (!b) return;
