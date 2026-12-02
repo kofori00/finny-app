@@ -1337,6 +1337,8 @@
   .sc-f2{margin:0 0 12px} .sc-rng{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:11px;color:var(--muted)} .sc-rl{font-size:12px;margin:6px 0 10px}
   .sc-fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} .sc-fg div{padding:7px 8px;border-radius:10px;background:var(--surface);min-width:0} .sc-fg span{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em} .sc-fg b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sc-fg b.warn{color:#e0a64a}
   @media (max-width:420px){.sc-fg{grid-template-columns:repeat(2,minmax(0,1fr))}} .sc-nw{margin-top:10px;font-size:12px} .sc-nw p{margin:4px 0 0;line-height:1.35} .sc-nw small{color:var(--muted)}
+  .stx2-rib.sell{background:color-mix(in srgb,var(--bad,#e5655a) 20%,transparent);color:var(--bad,#e5655a)} .stx2-fit.sig-sell{border-left:4px solid var(--bad,#e5655a)} .stx2-st.sell{color:var(--bad,#e5655a)}
+  .sc-v.sell{border-color:var(--bad,#e5655a);background:color-mix(in srgb,var(--bad,#e5655a) 10%,var(--surface))} .sc-v.sell span{color:var(--bad,#e5655a)}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
   .sx-blk{padding:12px 12px 10px;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface))}
   .sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px} .sx-h b{font-size:15px} .sx-h small{color:var(--muted);font-size:11.5px}
@@ -13222,9 +13224,11 @@ function stxNet(box, R, tierMatch) {
   }
   const S = (R.stocks || []).filter(s => !s.error).map(s => { const B = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)), N = (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), bb = best(s);
     const lead = B.slice().sort((a, c) => ((c.rec_1y?.cum ?? -9) - (a.rec_1y?.cum ?? -9)))[0], r = lead ? lead.rec_1y : bb ? {cum: bb.cum_ret, win: bb.win, trades: bb.trades} : null;
-    return {s, B, N, bb, lead, r, bestBuy: !!bb && B.some(b => b.id === bb.id), score: (B.length ? 2 : N.length ? 1 : 0) * 10 + (r && r.trades >= 3 ? r.cum : -1)}; }).sort((a, c) => c.score - a.score);
+    const XS = (s.exit_strats || []).filter(x => tierMatch(x.tier, x.id));
+    return {s, B, N, XS, bb, lead, r, bestBuy: !!bb && B.some(b => b.id === bb.id), score: (XS.length ? 25 : 0) + (B.length ? 2 : N.length ? 1 : 0) * 10 + (r && r.trades >= 3 ? r.cum : -1)}; }).sort((a, c) => c.score - a.score);
   const top = S.slice(0, 16), nB = S.filter(z => z.B.length).length, nN = S.filter(z => !z.B.length && z.N.length).length;
   const nodes = top.map(z => { const P = ngPerf(z.r?.cum ?? null, z.r?.win ?? null, 0.5);
+    if (z.XS.length) return {label: z.s.symbol, tag: `▼ sell · ${sh(z.XS[0].name).slice(0, 12)}`, tagCls: 'dn', size: 1, fill: 'hsl(8, 75%, 46%)', strength: 0.9, state: 'dn', inner: '▼', onTap: go(z.s.symbol)};
     return {label: z.s.symbol, tag: z.B.length ? `${sh(z.lead.name).slice(0, 14)}${z.r ? ' ' + pct(z.r.cum) : ''}` : z.N.length ? `near: ${sh(z.N[0].name).slice(0, 12)}` : 'waiting',
       tagCls: z.B.length ? (z.r && z.r.cum < 0 ? 'dn' : 'up') : '', size: (P.size || 0.3) * (z.r ? Math.min(1.4, 0.6 + (z.r.trades || 0) / 25) : 0.6) * (z.B.length ? 1.15 : 0.85), fill: z.B.length || z.N.length ? P.fill : null,
       strength: z.B.length ? 0.9 : z.N.length ? 0.4 : 0.15, state: (z.B.length ? 'on' : z.N.length ? 'wait' : '') + (z.bestBuy ? ' top-winner' : ''), inner: z.bestBuy ? '★' : '', onTap: go(z.s.symbol)}; });
@@ -13261,8 +13265,10 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
     <div class="sc-px"><b>$${st.price != null ? (+st.price).toFixed(2) : '–'}</b><span class="${(st.move ?? 0) >= 0 ? 'v2-up' : 'v2-dn'}">${st.move == null ? '' : `${st.move >= 0 ? '+' : ''}${(st.move * 100).toFixed(1)}%`}</span>
       <i>${esc(st.sector || '')}</i><i>${st.member ? 'S&amp;P 500' : 'outside S&amp;P'}</i></div>
     ${stxFactsCard(sym)}
+    ${(st.exit_strats || []).filter(x => tierMatch(x.tier, x.id)).map(x => `<div class="sc-v sell"><span>▼ Sell signal · ${x.when === 'next_open' ? 'sells at the next open' : esc(x.why) + ' today'}</span><b>${nm(x)}</b><div class="sc-vn"><em class="${x.net >= 0 ? 'v2-up' : 'v2-dn'}">${P(x.net)}</em><small>this trade · bought ${dd(x.entry)} · held ${x.held} days</small></div></div>`).join('')}
     <div class="sc-v ${verdict.cls}"><span>${verdict.h}</span>${verdict.x ? `<b>${nm(verdict.x)}</b>` : ''}${vr ? `<div class="sc-vn"><em class="${vr.cum >= 0 ? 'v2-up' : 'v2-dn'}">${P(vr.cum)}</em><small>${vr.trades} trades · ${Math.round(vr.win * 100)}% won · past year</small></div>` : ''}</div>
     ${L.length ? `<div class="sc-ss">${L.map(card).join('')}</div>` : ''}
+    ${(st.open_strats || []).filter(o => tierMatch(o.tier, o.id)).length ? `<details class="sc-more sc-tops"${(st.open_strats || []).length <= 2 ? ' open' : ''}><summary>In a trade now (${(st.open_strats || []).filter(o => tierMatch(o.tier, o.id)).length})</summary>${(st.open_strats || []).filter(o => tierMatch(o.tier, o.id)).map(o => `<p>${nm(o)} · since ${dd(o.entry)} · <b class="${o.ret >= 0 ? 'v2-up' : 'v2-dn'}">${P(o.ret)}</b> · day ${o.held} of max ${o.hold}${o.target ? ` · target $${o.target}` : ''}${o.stop ? ` · stop $${o.stop}` : ''}${o.exit_next_open ? ' · <b class="v2-dn">sells at the next open</b>' : ''}</p>`).join('')}</details>` : ''}
     ${tops.length > 1 ? `<details class="sc-more sc-tops"><summary>Top strategies on ${esc(sym)}</summary>${tops.slice(0, 3).map((f, k) => `<p>${k + 1}. ${nm(f)} · <b class="${f.cum_ret >= 0 ? 'v2-up' : 'v2-dn'}">${P(f.cum_ret)}</b> · ${f.trades} tr</p>`).join('')}</details>` : ''}
     <div class="sc-a"><button type="button" class="primary" data-sc="od">Full stock check</button><button type="button" class="sc-ib" data-sc="menu" data-t="${esc(sym)}" title="Forward test, TradingView…">⋯</button>
       ${inWl ? '' : '<button type="button" class="sc-ib" data-sc="wl" title="Add to watchlist">☆</button>'}<button type="button" class="sc-ib${pinned ? ' on' : ''}" data-sc="pin" title="${pinned ? 'Unpin' : 'Pin to the pool'}">📌</button></div>
@@ -13368,7 +13374,7 @@ function stxRender() {
         <b>${esc(b.symbol)}</b>${mv != null && isFinite(mv) ? `<i class="${mv >= 0 ? 'v2-up' : 'v2-dn'}">${mv >= 0 ? '+' : ''}${(+mv).toFixed(1)}%</i>` : ''}
         <small>${px != null ? '$' + (+px).toFixed(2) : '–'}</small>
         ${R?.ok ? stxFactsTile(b.symbol) : ''}
-        ${nBuy ? `<em class="stx2-st buy">● ${nBuy} buy</em>` : nNear ? `<em class="stx2-st near">◐ ${nNear} near</em>` : st ? '<em class="stx2-st">waiting</em>' : ''}
+        ${(st?.exit_strats || []).some(x => tierMatch(x.tier, x.id)) ? `<em class="stx2-st sell">▼ sell signal</em>` : ''}${nBuy ? `<em class="stx2-st buy">● ${nBuy} buy</em>` : nNear ? `<em class="stx2-st near">◐ ${nNear} near</em>` : st ? '<em class="stx2-st">waiting</em>' : ''}
         ${(() => { // 2026-12-01: which strategy, since when, and its own record on this stock over the past year
           const nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, '')), dd = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '';
           const rec = r => r ? `<span class="stx2-rec ${r.cum >= 0 ? 'up' : 'dn'}">this stock, 1y: ${r.trades} trade${r.trades === 1 ? '' : 's'} · ${Math.round(r.win * 100)}% won · ${Math.round(r.cum * 100) > 0 ? '+' : ''}${Math.round(r.cum * 100)}%</span>` : '<span class="stx2-rec">no trades on this stock in the past year</span>';
@@ -13437,7 +13443,8 @@ function stxRender() {
       const bNow = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)); return {s, tv, bs, bNow, nNow: (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), ok: !!bs && bs.trades >= 3, bb: !!bs && bNow.some(b => b.id === bs.id)};
     }).sort((a, c) => (c.ok - a.ok) || ((c.bs?.cum_ret ?? -9) - (a.bs?.cum_ret ?? -9)));
     const maxAbs = Math.max(0.01, ...fitData.filter(x => x.bs).map(x => Math.abs(x.bs.cum_ret)));
-    const fitShow = (STX.fitView || 'sig') === 'sig' ? fitData.filter(x => x.bNow.length || x.nNow.length).sort((a, c) => (c.bNow.length > 0) - (a.bNow.length > 0)) : fitData;
+    const hasX = x => (x.s.exit_strats || []).some(e => tierMatch(e.tier, e.id));
+    const fitShow = (STX.fitView || 'sig') === 'sig' ? fitData.filter(x => x.bNow.length || x.nNow.length || hasX(x)).sort((a, c) => (hasX(c) - hasX(a)) || ((c.bNow.length > 0) - (a.bNow.length > 0))) : fitData;
     const fitRows = fitShow.map((x, k) => { const {s, tv, bs, bNow, nNow, ok} = x;
       // 2026-12-01 (user: "what about this section?" after the best-combo question): is the buy / near signal from this stock's best strategy?
       const bestBuy = !!bs && bNow.some(b => b.id === bs.id), bestNear = !!bs && !bestBuy && nNow.find(n => n.id === bs.id), nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, ''));
@@ -13450,9 +13457,11 @@ function stxRender() {
       // 2026-12-01 (user: "still not clear in the cards which stocks have live signals"): a banner + stripe for live buy / one rule away
       const dd = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '';
       const first = bNow.slice().sort((a, c) => (c.id === bs?.id) - (a.id === bs?.id))[0], when = R.live ? 'live price' : 'at the close';
-      const rib = bNow.length ? `<span class="stx2-rib buy">● BUY SIGNAL NOW · ${nm(first)}${bNow.length > 1 ? ` +${bNow.length - 1}` : ''}${first.since ? ` · since ${dd(first.since)}` : ''} · ${when}</span>`
-        : nNow.length ? `<span class="stx2-rib near">◐ ONE RULE AWAY · ${nm(nNow[0])} needs ${esc(String(nNow[0].missing || '').slice(0, 28))}</span>` : '';
-      return `<button type="button" class="stx2-fit${ok ? '' : ' few'}${bNow.length ? ' sig-buy' : nNow.length ? ' sig-near' : ' sig-none'}" data-stxgo="${esc(s.symbol)}">${rib}
+      const X = (s.exit_strats || []).filter(x => tierMatch(x.tier, x.id));
+      const xrib = X.length ? `<span class="stx2-rib sell">▼ SELL SIGNAL · ${nm(X[0])}${X.length > 1 ? ` +${X.length - 1}` : ''} · ${X[0].when === 'next_open' ? 'sells at the next open' : esc(X[0].why) + ' today'} · trade ${X[0].net >= 0 ? '+' : ''}${(X[0].net * 100).toFixed(1)}%</span>` : '';
+      const rib = xrib + (bNow.length ? `<span class="stx2-rib buy">● BUY SIGNAL NOW · ${nm(first)}${bNow.length > 1 ? ` +${bNow.length - 1}` : ''}${first.since ? ` · since ${dd(first.since)}` : ''} · ${when}</span>`
+        : nNow.length ? `<span class="stx2-rib near">◐ ONE RULE AWAY · ${nm(nNow[0])} needs ${esc(String(nNow[0].missing || '').slice(0, 28))}</span>` : '');
+      return `<button type="button" class="stx2-fit${ok ? '' : ' few'}${X.length ? ' sig-sell' : bNow.length ? ' sig-buy' : nNow.length ? ' sig-near' : ' sig-none'}" data-stxgo="${esc(s.symbol)}">${rib}
         <span class="stx2-rk">${k + 1}</span>
         <span class="stx2-fh"><b>${esc(s.symbol)}</b><small>$${s.price?.toFixed(2) ?? '–'} <i class="${cls(s.move)}">${pc(s.move)}</i>${tv?.rvol ? ` · RVol ${(+tv.rvol).toFixed(1)}×` : ''}${tv?.floatSh ? ` · float ${fmtSh(tv.floatSh)}` : ''}</small></span>
         ${pill}
@@ -13476,7 +13485,7 @@ function stxRender() {
 
     resultsBody = `
       <details class="about" open><summary><b>Best strategy per stock</b>${fitData.filter(x => x.bb).length ? ` <span class="stx2-pill best">★ ${fitData.filter(x => x.bb).length} where the best strategy signals now</span>` : ' <small class="muted">· no stock has its best strategy signalling now</small>'} <small class="muted">past year, after ${R.cost_bps_side} bp/side · best first · one stock's record is mostly luck</small></summary>
-        <div class="stx2-fv"><button type="button" class="hs-tier-chip${(STX.fitView || 'sig') === 'sig' ? ' on' : ''}" data-stxfv="sig">Signals now <b>${fitData.filter(x => x.bNow.length || x.nNow.length).length}</b></button><button type="button" class="hs-tier-chip${STX.fitView === 'all' ? ' on' : ''}" data-stxfv="all">All stocks <b>${fitData.length}</b></button></div>
+        <div class="stx2-fv"><button type="button" class="hs-tier-chip${(STX.fitView || 'sig') === 'sig' ? ' on' : ''}" data-stxfv="sig">Signals now <b>${fitData.filter(x => x.bNow.length || x.nNow.length || hasX(x)).length}</b></button><button type="button" class="hs-tier-chip${STX.fitView === 'all' ? ' on' : ''}" data-stxfv="all">All stocks <b>${fitData.length}</b></button></div>
         <div class="stx2-fits">${fitRows || '<p class="note">No stock in the pool has a buy signal or is one rule away right now. Tap "All stocks".</p>'}</div>
       </details>
 `;
