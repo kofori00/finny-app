@@ -10871,6 +10871,7 @@ function ngDraw(box, center, nodes, opts = {}) {
       ${center.sub ? `<text x="${cx}" y="${center.edge ? cy + 17 : cy + 13}" class="ng-cs" text-anchor="middle">${esc(center.sub)}</text>` : ''}</g>${dots}</svg>
     ${opts.legend ? `<div class="ng-leg">${opts.legend}</div>` : ''}`;
   box.querySelectorAll('.ng-n').forEach(g => { const d = nodes[+g.dataset.i]; if (!d.onTap) return; g.onclick = () => d.onTap(); g.onkeydown = e => { if (e.key === 'Enter') d.onTap(); }; });
+  if (opts.onCenter) { const c = box.querySelector('.ng-ctr'); if (c) { c.style.cursor = 'pointer'; c.setAttribute('role', 'button'); c.setAttribute('tabindex', '0'); c.onclick = opts.onCenter; c.onkeydown = e => { if (e.key === 'Enter') opts.onCenter(); }; } }   // 2026-12-03 drill back up
 }
 // clean sector names for display in network graphs
 function cleanSectorName(s) {
@@ -13453,7 +13454,7 @@ function stxNetData(R, tierMatch) {
 }
 function stxNetChips(R, tierMatch) {
   const L = stxNetData(R, tierMatch), k = STX.netKey || 'all', sh = n => esc(String(n || '').replace(/\s*\(.*$/, '').slice(0, 22));
-  return `<button type="button" class="hs-tier-chip${k === 'all' ? ' on' : ''}" data-stxnk="all">All stocks</button>` +
+  return `<button type="button" class="hs-tier-chip${k === 'all' ? ' on' : ''}" data-stxnk="all">Strategies</button><button type="button" class="hs-tier-chip${k === 'stocks' ? ' on' : ''}" data-stxnk="stocks">All stocks</button>` +
     L.map(x => `<button type="button" class="hs-tier-chip${k === x.id ? ' on' : ''}" data-stxnk="${esc(x.id)}">${sh(x.name)}${L.filter(y => sh(y.name) === sh(x.name)).length > 1 ? ' ' + esc(x.id.slice(-4)) : ''} <b>${x.buy.length}</b>${x.near.length ? `<small> +${x.near.length}</small>` : ''}</button>`).join('');
 }
 function stxNet(box, R, tierMatch) {
@@ -13461,14 +13462,31 @@ function stxNet(box, R, tierMatch) {
   const sh = n => String(n || '').replace(/\s*\(.*$/, ''), pct = v => v == null ? '' : `${Math.round(v * 100) > 0 ? '+' : ''}${Math.round(v * 100)}%`, k = STX.netKey || 'all';
   const go = sym => () => stxCard(sym, R, tierMatch);   // 2026-12-01 (user: tapping a ticker in the graph should open a scorecard with full information)
   const best = s => { const t = (s.top_strats_1y || []).filter(f => tierMatch(f.tier, f.id)); return t.find(f => f.trades >= 3) || t[0] || null; };
-  if (k !== 'all') {
+  // 2026-12-03 (owner: "make the graph nodes supernodes of strategies; clicking a strategy node gives the tickers; better strategies bigger and
+  // greener"): default view = one node per strategy. Size and colour = that strategy's past year ON THIS POOL (average return per trade, win rate,
+  // more trades = bigger), the number inside = stocks it buys now. Tap a strategy = it moves to the centre with its stocks; tap the centre = back.
+  if (k === 'all') {
+    const ST = (R.strategies || []).filter(x => tierMatch(x.tier, x.id)).map(x => ({x, nb: (x.buy_now || []).length, nn: (x.near_now || []).length, t: x.trades_1y || 0}))
+      .filter(z => z.nb || z.nn || z.t).map(z => ({...z, q: (z.x.avg_net_1y ?? -0.02) * Math.min(1, z.t / 10) + (z.nb ? 0.01 : 0)})).sort((a, c) => c.q - a.q).slice(0, 14);
+    if (ST.length) {
+      const nodes = ST.map(z => { const P = ngPerf(z.t ? z.x.avg_net_1y : null, z.t ? z.x.win_1y : null, 0.03), conf = Math.min(1.5, 0.55 + z.t / 30);
+        return {label: sh(z.x.name).slice(0, 15), tag: `${z.nb ? `${z.nb} buy` : z.nn ? `${z.nn} near` : 'no signal'} · ${z.t ? `${z.x.avg_net_1y >= 0 ? '+' : ''}${(z.x.avg_net_1y * 100).toFixed(1)}%/tr · ${Math.round((z.x.win_1y || 0) * 100)}% won` : 'no 1y trades'}`,
+          tagCls: z.t ? (z.x.avg_net_1y >= 0 ? 'up' : 'dn') : '', size: (P.size || 0.3) * conf, fill: P.fill, strength: z.nb ? 0.9 : z.nn ? 0.4 : 0.15,
+          state: (z.nb ? 'on' : z.nn ? 'wait' : '') + (z === ST[0] && z.t >= 5 && z.x.avg_net_1y > 0 ? ' top-winner' : ''), inner: z.nb ? String(z.nb) : '', onTap: () => { STX.netKey = z.x.id; stxRender(); }}; });
+      const nS = (R.stocks || []).filter(x => !x.error).length, nBuy = ST.filter(z => z.nb).length;
+      ngDraw(box, {label: 'Your pool', edge: `${nBuy} strateg${nBuy === 1 ? 'y' : 'ies'} buying`, sub: `${nS} stocks`, state: nBuy ? 'up' : ''}, nodes,
+        {h: 360, pad: 52, legend: `one node per strategy · bigger &amp; greener = better past year on these stocks (avg return per trade, win rate; more trades = bigger) · orange-red = lost · number = stocks it buys now · solid = buying, dashed = one rule away · <b>tap a strategy to see its stocks</b>`});
+      return;
+    }
+  }
+  if (k !== 'all' && k !== 'stocks') {
     const x = stxNetData(R, tierMatch).find(z => z.id === k); if (!x) { STX.netKey = 'all'; return stxNet(box, R, tierMatch); }
     const items = [...x.buy.map(([s, b]) => [s, b, true]), ...x.near.map(([s, n]) => [s, n, false])].slice(0, 20);
     const nodes = items.map(([s, z, buy]) => { const r = z.rec_1y, P = ngPerf(r?.cum ?? null, r?.win ?? null, 0.5), bb = best(s), isBest = buy && bb && bb.id === z.id;
       return {label: s.symbol, tag: buy ? (r ? `${pct(r.cum)} · ${r.trades} tr` : 'buy · no 1y trades') : `needs ${String(z.missing || '').slice(0, 18)}`, tagCls: buy ? (r && r.cum < 0 ? 'dn' : 'up') : '',
         size: (P.size || 0.3) * (r ? Math.min(1.4, 0.6 + r.trades / 25) : 0.7), fill: P.fill, strength: buy ? 0.9 : 0.35, state: (buy ? 'on' : 'wait') + (isBest ? ' top-winner' : ''), inner: isBest ? '★' : '', onTap: go(s.symbol)}; });
-    ngDraw(box, {label: sh(x.name).slice(0, 13), edge: stxTierLbl(x.tier), sub: `${x.buy.length} buy · ${x.near.length} near`, state: x.buy.length ? 'up' : ''}, nodes,
-      {h: 330, pad: 40, legend: `solid = buying now · dashed = one rule away · size &amp; colour = this strategy's past year on the stock · ★ = it is the stock's best${items.length < x.buy.length + x.near.length ? ` · top ${items.length} shown` : ''}`});
+    ngDraw(box, {label: sh(x.name).slice(0, 13), edge: stxTierLbl(x.tier), sub: `${x.buy.length} buy · ${x.near.length} near · ‹ back`, state: x.buy.length ? 'up' : ''}, nodes,
+      {h: 330, pad: 40, onCenter: () => { STX.netKey = 'all'; stxRender(); }, legend: `tap the centre to go back to all strategies · solid = buying now · dashed = one rule away · size &amp; colour = this strategy's past year on the stock · ★ = it is the stock's best${items.length < x.buy.length + x.near.length ? ` · top ${items.length} shown` : ''}`});
     return;
   }
   const S = (R.stocks || []).filter(s => !s.error).map(s => { const B = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)), N = (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), bb = best(s);
