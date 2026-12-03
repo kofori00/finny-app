@@ -1391,6 +1391,9 @@
     body.dk .dk-off{display:none!important}
   }
   .ng-svg.ng-zoomin{animation:ngZin .38s cubic-bezier(.2,.8,.2,1)} .ng-svg.ng-zoomout{animation:ngZout .38s cubic-bezier(.2,.8,.2,1)} @keyframes ngZin{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}} @keyframes ngZout{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}} .ng-svg{transform-origin:50% 50%}
+  .ng-ask,.ux-ask{all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+  .ng-ask{display:block;margin:8px auto 2px;width:max-content} .ux-ask{margin-left:8px;font-size:10.5px;padding:2px 8px;vertical-align:middle;letter-spacing:0;text-transform:none;font-family:inherit}
+  .ng-ask:hover,.ux-ask:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
   .t2-w p i{font-style:normal;font-size:10.5px;opacity:.85} .t2-w p i.lv{color:var(--good)} .t2-w p i.cl{color:var(--muted)} .t2-w p.off{opacity:.5}
   .t2-w p.sell span{color:var(--bad,#e5655a)} .t2-w p.buy span{color:var(--good)} .t2-w p b[data-t]{cursor:pointer}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
@@ -3493,6 +3496,20 @@ loadRegime();
   MQ.addEventListener?.('change', () => refresh(true));
   setTimeout(() => refresh(true), 1200); setInterval(() => refresh(false), 4000);   // sections appear as their data loads
   window.dkShow = el => { const s = secs.find(x => x.p === el || x.p.contains(el)); if (s && MQ.matches && sel !== '__all' && s.t !== sel) { sel = s.t; render(); apply(); } };   // for Jump-to / Go-to links
+})();
+
+// 2026-12-03 (owner: "...and other bigger elements in the app"): a small "✦ Ask" chip at each section's title (Analyze / Research / Accounts
+// panels, which include their charts); it sends the section's title, text and chart series to Ask Finny (akAskAbout)
+(function askChips() {
+  const add = () => { if (typeof akAskAbout !== 'function') return;
+    for (const p of document.querySelectorAll('.panel, .sec')) {
+      if (p.id === 'login-panel' || p.closest('#ak-sheet, #ux-js, #dk-nav, .fwd-sheet') || p.parentElement?.closest('.panel, .sec') || p.querySelector(':scope .ux-ask')) continue;
+      const h = p.querySelector('.panel-title, .chart-title, .sec-h, h2, h3'); if (!h || !h.textContent.trim() || /ask finny/i.test(h.textContent)) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ux-ask'; b.title = 'Ask Finny about this section'; b.textContent = '✦ Ask';
+      b.onclick = e => { e.preventDefault(); e.stopPropagation(); akAskAbout(p, h.textContent.trim().replace(/\s+/g, ' ').slice(0, 80)); };
+      h.appendChild(b);
+    } };
+  setTimeout(add, 2000); setInterval(add, 5000);
 })();
 
 // ---------------- Events layer: market news on the charts, event date ranges, scenario generator ----------------
@@ -7490,10 +7507,29 @@ function akNums(A) {                                         // the odds checker
       range_of_9_in_10_misses_pct: [pc(wf.q05), pc(wf.q95)]} : null,
     swing_signal_today: w?.head?.edge ? (w.sig || 'yes') : 'none', price_change_last_12_months_pct: pc(A.f?.mom12m ?? A.own?.f?.mom12m), history_since: A.own?.first || null};
 }
+// 2026-12-03 (owner: "a way to ask the chatbot about this graph, and other bigger elements"): "Ask Finny about this" on graphs, charts and
+// sections stores what the element shows (AK.focus); it goes with the question and the follow-ups of that chat as context.on_screen
+function akElData(el) {
+  if (!el) return null; const out = {};
+  if (el._ng) out.graph = el._ng;                                   // netgraph: centre + every node (label, numbers, state)
+  const P = [...el.querySelectorAll('.js-plotly-plot')].slice(0, 4).map(g => ({title: g.layout?.title?.text || g.closest('.panel, .sec')?.querySelector('.panel-title, .chart-title, h2, h3')?.textContent?.trim() || '',
+    series: (g.data || []).slice(0, 8).map(t => { const y = (t.y || []).filter(v => v != null && isFinite(v)), x = t.x || []; return {name: t.name || '', points: y.length, first: x[0] != null ? [String(x[0]).slice(0, 10), y[0]] : null, last: x.length ? [String(x[x.length - 1]).slice(0, 10), y[y.length - 1]] : null, min: y.length ? Math.min(...y) : null, max: y.length ? Math.max(...y) : null}; })}));
+  if (P.length) out.charts = P;
+  out.text = (el.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 4500);
+  return out;
+}
+function akAskAbout(el, title, q) {
+  AK.focus = {what: String(title || 'this part of the app').slice(0, 120), view: typeof VIEW !== 'undefined' ? VIEW.cur : null, ...akElData(el), at: Date.now()};
+  const box = document.getElementById('ak-q'); if (!box) return;
+  box.value = q || `Explain "${AK.focus.what}" on my screen: what does it show, what stands out, and how should I read it?`;
+  if (typeof viewSet === 'function' && typeof VIEW !== 'undefined' && VIEW.cur !== 'analyze') viewSet('analyze');
+  akAsk();
+}
 function akContext() {                                       // compact numbers for the stock on screen (hero / odds checker state)
-  const A = typeof HERO !== 'undefined' ? HERO.last : null; if (!A || !A.sym) return null;
+  const F = AK.focus && Date.now() - AK.focus.at < 30 * 60e3 ? {on_screen: AK.focus} : null;
+  const A = typeof HERO !== 'undefined' ? HERO.last : null; if (!A || !A.sym) return F;
   const sc = A.member && typeof TL !== 'undefined' && TL.scores ? TL.scores.sc[A.sym] : null;
-  return {...akNums(A), strategy_fit_score: sc != null ? Math.round(sc) : null,
+  return {...(F || {}), ...akNums(A), strategy_fit_score: sc != null ? Math.round(sc) : null,
     strategies_that_would_buy_it: typeof TL !== 'undefined' && TL.lastFit?.ticker === A.sym ? {count: TL.lastFit.held, of_validated_families: TL.lastFit.of, top: TL.lastFit.top} : null};
 }
 // ---- the lookups Gemini may ask for (names and arguments as declared in ask-finny) ----
@@ -8528,7 +8564,7 @@ function akStxCard(force = false) {
 }
 { const f = akShow; akShow = function (...x) { const r = f.apply(this, x); try { akStxCard(); } catch (e) { console.error('screener card', e); } return r; }; }
 { const f = akShow; akShow = function (...x) { const r = f.apply(this, x); try { akCard(); } catch (e) { console.error('order card', e); } return r; }; }
-function akNew() { AK.chat = null; AK.turns = []; akSave(); const out = document.getElementById('ak-out'); if (out) out.innerHTML = ''; const qIn = document.getElementById('ak-q'); if (qIn) { try { qIn.focus({preventScroll: true}); } catch (e) { qIn.focus(); } const p = document.getElementById('ask-panel'), sb = document.getElementById('ak-scroll-body'); if (p) p.scrollLeft = 0; if (sb) sb.scrollLeft = 0; } }
+function akNew() { AK.chat = null; AK.turns = []; AK.focus = null; akSave(); const out = document.getElementById('ak-out'); if (out) out.innerHTML = ''; const qIn = document.getElementById('ak-q'); if (qIn) { try { qIn.focus({preventScroll: true}); } catch (e) { qIn.focus(); } const p = document.getElementById('ask-panel'), sb = document.getElementById('ak-scroll-body'); if (p) p.scrollLeft = 0; if (sb) sb.scrollLeft = 0; } }
 async function akPast() {                                     // the user's saved conversations (RLS: own rows only)
   const out = document.getElementById('ak-out'); if (!out) return;
   out.innerHTML = '<div class="ak-think"><i></i><i></i><i></i><span>Loading your past chats…</span></div>';
@@ -10872,6 +10908,9 @@ function ngDraw(box, center, nodes, opts = {}) {
       ${center.sub ? `<text x="${cx}" y="${center.edge ? cy + 17 : cy + 13}" class="ng-cs" text-anchor="middle">${esc(center.sub)}</text>` : ''}</g>${dots}</svg>
     ${opts.legend ? `<div class="ng-leg">${opts.legend}</div>` : ''}`;
   box.querySelectorAll('.ng-n').forEach(g => { const d = nodes[+g.dataset.i]; if (!d.onTap) return; g.onclick = () => d.onTap(); g.onkeydown = e => { if (e.key === 'Enter') d.onTap(); }; });
+  box._ng = {centre: [center.label, center.edge, center.sub].filter(Boolean).join(' · '), nodes: nodes.map(d => ({label: d.label, info: d.tag || '', state: (d.state || '').trim() || null, inner: d.inner || null})), legend: String(opts.legend || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')};
+  if (typeof akAskAbout === 'function' && opts.ask !== false) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ng-ask'; b.innerHTML = '✦ Ask Finny about this graph';
+    b.onclick = () => akAskAbout(box, `graph: ${center.label}${center.edge ? ' (' + center.edge + ')' : ''}`); box.appendChild(b); }   // 2026-12-03
   if (opts.onCenter) { const c = box.querySelector('.ng-ctr'); if (c) { c.style.cursor = 'pointer'; c.setAttribute('role', 'button'); c.setAttribute('tabindex', '0'); c.onclick = opts.onCenter; c.onkeydown = e => { if (e.key === 'Enter') opts.onCenter(); }; } }   // 2026-12-03 drill back up
 }
 // clean sector names for display in network graphs
