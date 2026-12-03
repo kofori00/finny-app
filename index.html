@@ -1434,6 +1434,9 @@
   .ak-sym{display:inline-flex;align-items:center;justify-content:center;font:600 12px var(--font-mono);color:#dfc07e;background:rgba(223,192,126,.10);padding:1.5px 7px;border-radius:5px;border:1px solid rgba(223,192,126,.22);letter-spacing:.02em;flex:none;cursor:pointer;outline:none}
   .ak-comp{color:var(--ink);font-weight:600;font-size:13.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ak-rest{color:var(--muted);font-size:13px}
+  .ak-txt{flex:1;min-width:0;display:block;line-height:1.4} .ak-txt .ak-comp{display:inline;white-space:normal;overflow:visible} .ak-txt .ak-rest{display:inline}
+  .ak-a-body ul li.ak-item-ticker.ak-long{align-items:flex-start;flex-wrap:wrap;row-gap:4px} .ak-long .ak-txt{flex:1 1 100%;font-size:13px} .ak-long .ak-txt .ak-comp{font-size:13.5px} .ak-long .ak-chev{display:none}
+  .ak-txt .ak-pct{white-space:nowrap}
   .ak-chev{flex:none;width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;margin-left:auto}
   .ak-item-ticker:hover .ak-chev{stroke:#dfc07e;opacity:.9}
   .ak-sym-btn{display:inline-flex;align-items:center;vertical-align:baseline;padding:1px 6px;border-radius:5px;border:1px solid rgba(223,192,126,.22);background:rgba(223,192,126,.10);color:#dfc07e;font:600 11.5px var(--font-mono);letter-spacing:.02em;cursor:pointer;line-height:1.35;margin:0 1.5px;transition:all .12s;outline:none}
@@ -7977,15 +7980,20 @@ async function akRun(c) {
   }
 }
 const akSep = l => /^\s*\|?\s*:?-{2,}/.test(l || '');
-const akPlain = s => String(s || '').split('\n').map((l, i, L) => {      // models sometimes still write markdown tables or headings: make them bullets / bold lines
-  if (akSep(l) || akSep(L[i + 1])) return null;                        // the separator line and the table's header row
-  if (/^\s*\|.*\|\s*$/.test(l)) { const c = l.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim()).filter(Boolean); return c.length ? '- ' + c[0] + (c.length > 1 ? ': ' + c.slice(1).join(' · ') : '') : null; }
+const akCells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+let akHdr = null;
+const akPlain = s => { akHdr = null; return String(s || '').split('\n').map((l, i, L) => {      // models sometimes still write markdown tables or headings: make them bullets / bold lines
+  if (akSep(L[i + 1]) && /^\s*\|.*\|\s*$/.test(l)) { akHdr = akCells(l); return null; }   // 2026-12-03: keep the header names as labels
+  if (akSep(l)) return null;
+  if (/^\s*\|.*\|\s*$/.test(l)) { const c = akCells(l); if (!c.some(Boolean)) return null;
+    const lab = (k, v) => akHdr && akHdr[k] && !/^(stock|ticker|symbol|name)$/i.test(akHdr[k]) && v.length < 40 ? `${akHdr[k]} ${v}` : v;   // "Win rate 85%" instead of a bare "85%"
+    return '- ' + c[0] + (c.length > 1 ? ': ' + c.slice(1).filter(Boolean).map((v, k) => lab(k + 1, v)).join(' · ') : ''); }
   const h = l.match(/^\s*#{1,6}\s+(.*)$/); if (h) return `**${h[1].replace(/\*\*/g, '')}**`;
   if (/^\s*[-*•]\s+([^:\n]+:)\s*$/.test(l) && L[i + 1] && /^\s{2,}[-*•]/.test(L[i + 1])) {
     return `**${l.replace(/^\s*[-*•]\s+/, '').replace(/\*\*/g, '')}**`;
   }
   return l;
-}).filter(l => l !== null).join('\n');
+}).filter(l => l !== null).join('\n'); };
 const AK_BASE_TICKERS = 'A,AAL,AAP,AAPL,ABBV,ABNB,ABT,ACGL,ACN,ADBE,ADI,ADM,ADP,ADSK,ADT,AEE,AEP,AES,AFL,AIG,AIV,AIZ,AJG,AKAM,ALB,ALGN,ALK,ALL,ALLE,ALLO,ALNY,AMAT,AMCR,AMD,AME,AMG,AMGN,AMP,AMT,AMTM,AMZN,AN,ANET,ANSS,AON,AOS,APA,APC,APD,APH,APO,APP,APTV,ARE,ARKK,ATO,AVB,AVGO,AVY,AWK,AXON,AXP,AYI,AZO,BA,BAC,BALL,BAX,BBT,BBY,BDX,BEN,BF.B,BG,BHF,BIIB,BIO,BK,BKNG,BKR,BLK,BLMN,BMY,BNY,BR,BRK.A,BRK.B,BRO,BSX,BWA,BX,BXP,C,CAG,CAH,CAM,CARR,CAT,CB,CBOE,CBRE,CCI,CCL,CDNS,CDW,CE,CEG,CF,CFG,CHD,CHRW,CHTR,CI,CINF,CL,CLX,CMA,CMCSA,CME,CMG,CMI,CMS,CNC,CNP,CNX,COF,COO,COP,COR,COST,COTY,CPB,CPAY,CPRT,CPT,CRL,CRM,CRWD,CSCO,CSGP,CSX,CTAS,CTLT,CTRA,CTSH,CTVA,CVS,CVX,CZR,D,DAL,DD,DDOG,DE,DECK,DELL,DFS,DG,DGX,DHI,DHR,DIA,DIS,DISH,DLR,DLTR,DOC,DOV,DOW,DPZ,DRI,DTE,DUK,DVA,DVN,DXCM,DXC,EA,EBAY,ECL,ED,EFX,EG,EIX,EL,ELV,EMC,EME,EMN,EMR,ENPH,EOG,EPAM,EQIX,EQR,EQT,ES,ESS,ETN,ETR,EVRG,EW,EXC,EXE,EXPD,EXPE,EXR,F,FANG,FAST,FB,FCX,FDS,FDX,FE,FFIV,FI,FICO,FIS,FITB,FIX,FLIR,FLR,FLS,FMC,FOX,FOXA,FRT,FSLR,FTI,FTNT,FTV,FXI,GD,GE,GEHC,GEN,GEV,GILD,GIS,GL,GLD,GLW,GM,GME,GNRC,GNW,GOOG,GOOGL,GPC,GPN,GRMN,GS,GT,GWW,HAL,HAS,HBAN,HCA,HD,HES,HIG,HII,HLT,HOG,HOLX,HON,HP,HPE,HPQ,HRB,HRL,HSIC,HST,HSY,HUBB,HUM,HWM,IBM,ICE,IDXX,IEX,IFF,ILMN,INCY,INTC,INTU,INVH,IP,IPG,IQV,IR,IRM,ISRG,IT,ITW,IVZ,IWM,J,JBHT,JBL,JCI,JEF,JKHY,JNJ,JNPR,JPM,K,KDP,KEY,KEYS,KHC,KIM,KKR,KLAC,KMB,KMI,KMX,KO,KR,KSS,KWEB,L,LB,LDOS,LEN,LH,LHX,LII,LIN,LKQ,LLY,LMT,LNC,LNT,LQD,LOW,LRCX,LULU,LUV,LVS,LW,LYB,LYV,M,MA,MAA,MAC,MAR,MAS,MAT,MCD,MCK,MCO,MDLZ,MDT,MET,META,MGM,MHK,MKC,MKTX,MLM,MMM,MNST,MO,MOH,MOS,MPC,MPWR,MRK,MRNA,MS,MSFT,MSI,MTB,MTCH,MTD,MU,MUR,NDAQ,NDSN,NE,NEE,NEM,NFLX,NI,NKE,NLOK,NOC,NOV,NOW,NRG,NSC,NTAP,NTRS,NUE,NVDA,NVR,NWL,NWS,NWSA,NXPI,O,ODFL,OGN,OI,OKE,OMC,ON,ONEOK,ORCL,ORLY,OTIS,OXY,PANW,PAYC,PAYX,PBI,PCAR,PCG,PCL,PEG,PEP,PFE,PFG,PG,PGR,PH,PHM,PKG,PLD,PLTR,PM,PNC,PNR,PNW,PODD,POM,POOL,PPG,PPL,PRU,PSA,PSX,PTC,PVH,PWR,PXD,Q,QCOM,QRVO,QQQ,R,RCL,REG,REGN,RF,RHI,RIG,RJF,RL,RMD,ROK,ROL,ROP,ROST,RRC,RSG,RTX,RVTY,SBAC,SBUX,SCHW,SE,SHW,SIG,SJM,SLB,SLG,SLV,SMCI,SMH,SNA,SNPS,SO,SOXX,SOXL,SPG,SPGI,SPY,SQQQ,SRE,STE,STI,STLD,STT,STX,STZ,SW,SWK,SWKS,SYF,SYK,SYY,T,TAP,TDG,TDY,TE,TECH,TEL,TER,TFC,TFX,TGT,THC,TJX,TKO,TLT,TMO,TMUS,TOWR,TPE,TPL,TPR,TPX,TQQQ,TRGP,TRMB,TROW,TRV,TSCO,TSLA,TSN,TT,TTD,TTWO,TXN,TXT,TYL,UA,UAA,UAL,UBER,UDR,UHS,ULTA,UNH,UNM,UNP,UPS,UPRO,URI,USB,V,VALE,VFC,VICI,VLO,VLTO,VMC,VNO,VNT,VRSK,VRSN,VRT,VRTX,VST,VTR,VTI,VOO,VZ,WAB,WAT,WBA,WDC,WEC,WELL,WFC,WHR,WM,WMB,WMT,WRB,WRK,WST,WTW,WU,WY,WYNN,XBI,XEL,XLB,XLC,XLE,XLF,XLI,XLK,XLP,XLRE,XLU,XLV,XLY,XOM,XRAY,XRX,XYL,XYZ,YUM,ZBH,ZBRA,ZION,ZTS';
 const AK_TICKERS = new Set(AK_BASE_TICKERS.split(','));
 const AK_NON_TICKERS = new Set(['A','ALL','ARE','HAS','IT','ON','SO','LOW','KEY','NOW','SEE','AI','US','ML','BE','DO','GO','OR','IF','BY','AS','AT','IN','TO','NO','IS','AM','AN','ME','MY','HE','WE','UP','OUT','CAN','FOR','DAY','TOP','FAQ','RLS','API','SEC','FED','FOMC','CPI','PCE','GDP','PE','EPS','ROE','ROIC','FCF','EBITDA','MOC','LOO','MOO','LOC','AUC','CAGR','SPX','ETF','ETFS','HTTP','HTTPS','SQL','JSON','CSV','PDF','NYSE','NASDAQ','ARCA','AMEX','RSI','MACD','ATR','SMA','EMA','VWAP','TWAP','SHARPE','SORTINO','MAXDD','WIN','LOSS','NEW','YORK','UTC','EST','EDT','CST','CDT','PST','PDT','T212','AND','THE','NOT','BUT','WAS','OUR','ITS','HAD','MAY','ONE','TWO','WEEK','MON','YEAR','YOU','WHY','HOW','WHO','WHAT','WHEN','WHERE','WHICH','BUY','SELL','HOLD','CLOSE','OPEN','HIGH','TRUE','FALSE']);
@@ -8123,6 +8131,10 @@ const akFmt = s => {
     .replace(/<br>\s*(<\/?(?:ul|ol|p|div))/gi, '$1')
     .replace(/(<\/(?:ul|ol|p|div)>)\s*<br>/gi, '$1');
   html = akLinkStrategies(html);
+  // 2026-12-03 (owner: "output style of the chatbot is hideous"): everything after a list item's ticker is ONE wrapping text block (separate
+  // spans were laid out as narrow flex columns, a word per line); long items get the text under the ticker
+  html = html.replace(/(<li class="ak-item-ticker" data-t="[^"]*">)(<button[^>]*>[^<]*<\/button>)([\s\S]*?)(<svg class="ak-chev"[\s\S]*?<\/svg>)?(<\/li>)/g,
+    (m, a, btn, mid, chev, z) => `${a.replace('ak-item-ticker"', `ak-item-ticker${mid.replace(/<[^>]+>/g, '').length > 48 ? ' ak-long' : ''}"`)}${btn}<span class="ak-txt">${mid}</span>${chev || ''}${z}`);
   return akLinkTickers(html);
 };
 // Sources: only the passages the answer actually cites, renumbered 1..k in reading order; the other close passages fold away.
