@@ -1362,6 +1362,7 @@
   .hx-l time{display:inline-block;min-width:58px;font-size:10px;color:var(--muted)} .hx-l a{color:var(--text)} .hx-l p{margin:1px 0 0 58px;font-size:11px;color:var(--muted)}
   .hx-tag{font-size:9.5px;font-weight:800;text-transform:uppercase;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a}
   .t2-dil{margin:6px 0 2px;padding:6px 9px;border-radius:9px;font-size:11.5px;font-weight:700;line-height:1.35} .t2-dil.high{background:color-mix(in srgb,var(--bad,#e5655a) 16%,transparent);color:var(--bad,#e5655a)} .t2-dil.medium{background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a} .t2-dil.low{color:var(--good)}
+  .t2-nopush{margin:8px 0;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--bad,#e5655a) 16%,transparent);color:var(--bad,#e5655a);font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap} .t2-nopush button{margin-left:auto;border:0;border-radius:999px;padding:6px 12px;font-weight:800;background:var(--bad,#e5655a);color:#fff}
   .t2-w p i{font-style:normal;font-size:10.5px;opacity:.85} .t2-w p i.lv{color:var(--good)} .t2-w p i.cl{color:var(--muted)} .t2-w p.off{opacity:.5}
   .t2-w p.sell span{color:var(--bad,#e5655a)} .t2-w p.buy span{color:var(--good)} .t2-w p b[data-t]{cursor:pointer}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
@@ -12772,7 +12773,7 @@ const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + 
 async function pushFn(op) { const token = await getToken(); const r = await fetch(`${SB_URL}/functions/v1/push`, {method: 'POST', headers: {Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({op})});
   const j = await r.json().catch(() => ({ok: false, error: 'HTTP ' + r.status})); if (!j.ok) throw new Error(j.error || 'push error'); return j; }
 const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-async function pushSub() { if (!pushOk()) return null; const reg = await navigator.serviceWorker.ready; PUSH.sub = await reg.pushManager.getSubscription(); return PUSH.sub; }
+async function pushSub() { if (!pushOk()) return null; const reg = await navigator.serviceWorker.ready; PUSH.sub = await reg.pushManager.getSubscription(); PUSH.checked = true; return PUSH.sub; }
 async function pushOn() {
   if (!pushOk()) throw new Error('This browser cannot show notifications. On iPhone: add Finny to the home screen first.');
   const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error('Notifications are blocked: allow them for this site in the phone settings.');
@@ -12819,6 +12820,7 @@ function t2Card() {
   const pc = v => v == null ? '' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, dd = t => new Date(t).toLocaleString(undefined, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
   const open = (s.positions || []).filter(p => p.status === 'open'), done = (s.positions || []).filter(p => p.status !== 'open').slice(0, 5), offers = (s.offers || []).filter(o => o.status === 'offered' && Date.parse(o.expires_at) > Date.now() && o.strategy !== 'TEST');
   return `<div class="t2"><div class="t2-h"><b>🤖 Auto-trading · Trading 212</b><label class="t2-sw"><input type="checkbox" id="t2-on"${s.cfg?.enabled ? ' checked' : ''}><span>${s.cfg?.enabled ? 'On' : 'Off'}</span></label></div>
+    ${s.cfg?.enabled && PUSH.checked && !PUSH.sub ? `<div class="t2-nopush"><b>⚠ Push is off on this phone: buy offers and sell alerts cannot reach you.</b><button type="button" data-t2push="1">Turn on push</button></div>` : ''}
     <p class="t2-s">€${s.cfg?.eur_per_trade} per buy, only when you tap · sells automatically when the strategy exits · ${s.counts?.today || 0}/${s.cfg?.max_buys_day} buys today · ${s.counts?.open || 0}/${s.cfg?.max_open} open</p>
     ${offers.map(o => `<button type="button" class="t2-of" data-t2o="${esc(o.id)}">● Buy €${s.cfg?.eur_per_trade} of <b>${esc(o.ticker)}</b>? ${esc(o.name || '')} · review ›</button>`).join('')}
     ${open.length ? `<div class="t2-l">${open.map(p => `<div class="t2-p"><b>${esc(p.ticker)}</b><span>${esc(p.name || p.strategy)}</span><small>${(+p.quantity).toFixed(3)} sh · €${(+p.est_eur).toFixed(2)} · since ${esc(dd(p.bought_at))}</small></div>`).join('')}</div>` : '<p class="t2-s">No open positions.</p>'}
@@ -12879,6 +12881,7 @@ async function t2Offer(id, autoBuy = false) {   // autoBuy: the 'Buy €10' butt
 function t2Hash() { const m = location.hash.match(/^#t212buy=([0-9a-f-]{36})(!buy)?/i); if (!m) return; const go = async (k = 0) => { try { if (typeof akOwn === 'function' && akOwn()) return t2Offer(m[1], !!m[2]); } catch (e) {} if (k < 40) setTimeout(() => go(k + 1), 500); }; go(); }
 window.addEventListener('hashchange', t2Hash); window.addEventListener('load', () => setTimeout(t2Hash, 800));
 document.addEventListener('click', async e => { const o = e.target.closest?.('[data-t2o]'); if (o) { e.preventDefault(); return t2Offer(o.dataset.t2o); }
+  if (e.target.closest?.('[data-t2push]')) { try { await pushOn(); await pushSub(); if (typeof wlRender === 'function') wlRender(); if (typeof fwdToast === 'function') fwdToast('Push is on: tap Test to check'); } catch (x) { alert(x.message); } return; }   // 2026-12-03
   if (e.target.id === 't2-on') { const r = await t2Api({op: 'toggle', enabled: e.target.checked}); await t2Load(); if (typeof wlRender === 'function') wlRender(); if (typeof fwdToast === 'function') fwdToast(r.ok ? `Auto-trading ${r.enabled ? 'on' : 'off'}` : 'Could not switch: ' + esc(r.error || ''), !r.ok); } });
 
 // 2026-12-02 (user: "is this a buy or sell"): a strategy that closes its last trade today AND buys again today is a re-entry (net buy), not a sell
