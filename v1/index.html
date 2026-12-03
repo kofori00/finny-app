@@ -1363,6 +1363,20 @@
   .hx-tag{font-size:9.5px;font-weight:800;text-transform:uppercase;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a}
   .t2-dil{margin:6px 0 2px;padding:6px 9px;border-radius:9px;font-size:11.5px;font-weight:700;line-height:1.35} .t2-dil.high{background:color-mix(in srgb,var(--bad,#e5655a) 16%,transparent);color:var(--bad,#e5655a)} .t2-dil.medium{background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a} .t2-dil.low{color:var(--good)}
   .t2-nopush{margin:8px 0;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--bad,#e5655a) 16%,transparent);color:var(--bad,#e5655a);font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap} .t2-nopush button{margin-left:auto;border:0;border-radius:999px;padding:6px 12px;font-weight:800;background:var(--bad,#e5655a);color:#fff}
+  #dk-nav{display:none}
+  @media (min-width:1100px){
+    body.dk{padding-left:236px}
+    body.dk #dk-nav{display:flex;flex-direction:column;gap:6px;position:fixed;left:0;top:0;bottom:0;width:220px;padding:18px 12px;overflow-y:auto;z-index:40;
+      background:var(--glass-2,var(--surface));border-right:1px solid var(--glass-line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+    body.dk #view-tabs{display:none}
+    .dk-views{display:flex;flex-direction:column;gap:3px;margin-bottom:10px} .dk-views button,.dk-list button{all:unset;cursor:pointer;display:block;padding:8px 11px;border-radius:10px;font-size:13px;color:var(--muted);line-height:1.3}
+    .dk-views button{font-weight:800;font-size:14px;color:var(--text)} .dk-views button.on{background:var(--accent);color:var(--lime-ink,#0f1a12)}
+    .dk-views button:hover:not(.on),.dk-list button:hover:not(.on){background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
+    .dk-h{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 11px 2px;border-top:1px solid var(--glass-line);margin-top:2px}
+    .dk-list{display:flex;flex-direction:column;gap:2px} .dk-list button.on{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--text);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+    .dk-list .dk-all{margin-top:8px;font-size:12px;border:1px dashed var(--glass-line);text-align:center}
+    body.dk .dk-off{display:none!important}
+  }
   .t2-w p i{font-style:normal;font-size:10.5px;opacity:.85} .t2-w p i.lv{color:var(--good)} .t2-w p i.cl{color:var(--muted)} .t2-w p.off{opacity:.5}
   .t2-w p.sell span{color:var(--bad,#e5655a)} .t2-w p.buy span{color:var(--good)} .t2-w p b[data-t]{cursor:pointer}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
@@ -2909,7 +2923,7 @@ function syncTopbar() {
   sh.addEventListener('click', e => {
     if (e.target.closest('.ux-js-bg')) return close();
     if (e.target.closest('.ux-js-fold')) { document.querySelectorAll('details.fold[open]').forEach(d => { d.open = false; }); return close(); }
-    const b = e.target.closest('.ux-js-i'); if (!b) return; const p = targets[+b.dataset.i]?.[1]; close(); if (!p) return; if (typeof anOpen === 'function') anOpen(p);
+    const b = e.target.closest('.ux-js-i'); if (!b) return; const p = targets[+b.dataset.i]?.[1]; close(); if (!p) return; window.dkShow?.(p); if (typeof anOpen === 'function') anOpen(p);
     if (p.tagName === 'DETAILS') p.open = true;
     const y = p.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 8; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
   });
@@ -2948,6 +2962,57 @@ async function loadRegime() {
   }
 }
 loadRegime();
+
+// ---- 2026-12-03 (owner: "the laptop version is a bit messy, maybe a left-hand tab instead of everything underneath each other"): on wide screens
+// (>= 1100 px) a fixed left sidebar: the three views, then the current view's sections (same list as "Jump to"); ONE section is shown at a time
+// ("Show all" brings the long page back). Phones are unchanged.
+(function deskNav() {
+  const MQ = window.matchMedia('(min-width: 1100px)'), KEY = 'finny-dk-sec';
+  const nav = document.createElement('aside'); nav.id = 'dk-nav'; nav.setAttribute('aria-label', 'Sections'); document.body.appendChild(nav);
+  const vis = el => el.getClientRects().length > 0 || el.classList.contains('dk-off');
+  const view = () => document.body.classList.contains('v-accounts') ? 'accounts' : document.body.classList.contains('v-research') ? 'research' : 'analyze';
+  const title = p => p.classList.contains('hero') ? 'Overview' : (p.querySelector('.panel-title, .chart-title, .ak-h, .sec-h, h2, h3')?.textContent || '').trim().replace(/\s+/g, ' ').replace(/\.$/, '');
+  let secs = [], sel = null, sig = '';
+  const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+  const save = t => { try { const o = saved(); o[view()] = t; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+  function collect() {
+    const out = [], seen = new Set();
+    for (const p of document.querySelectorAll('.hero, .panel, .sec')) {
+      if (p.id === 'login-panel' || p.closest('#ux-js, #dk-nav') || p.parentElement?.closest('.hero, .panel, .sec')) continue;
+      const folded = p.classList.contains('an-col');
+      if (!vis(p) && !folded && !p.classList.contains('dk-off')) continue;
+      const t = title(p); if (!t || seen.has(t)) continue; seen.add(t); out.push({t: t.length > 38 ? t.slice(0, 37) + '…' : t, p});
+    }
+    return out;
+  }
+  function apply() {
+    const on = MQ.matches && sel !== '__all';
+    document.body.classList.toggle('dk', MQ.matches);
+    for (const s of secs) { const show = !on || s.t === sel; s.p.classList.toggle('dk-off', !show); if (show && on && s.p.classList.contains('an-col') && typeof anOpen === 'function') anOpen(s.p); }
+    requestAnimationFrame(() => { document.querySelectorAll('.js-plotly-plot').forEach(p => { try { if (p.offsetParent && window.Plotly) Plotly.Plots.resize(p); } catch (e) {} }); window.dispatchEvent(new Event('resize')); });
+  }
+  function render() {
+    const V = [['analyze', 'Analyze'], ['research', 'Research'], ['accounts', 'Accounts']].filter(([v]) => document.querySelector(`#view-tabs button[data-v="${v}"]`) && !(v === 'accounts' && document.body.classList.contains('role-customer')));
+    nav.innerHTML = `<div class="dk-views">${V.map(([v, n]) => `<button type="button" data-dkv="${v}" class="${view() === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="dk-h">${view()[0].toUpperCase() + view().slice(1)} sections</div>
+      <div class="dk-list">${secs.map((s, i) => `<button type="button" data-dki="${i}" class="${s.t === sel ? 'on' : ''}">${typeof esc === 'function' ? esc(s.t) : s.t}</button>`).join('')}
+      <button type="button" data-dki="all" class="dk-all${sel === '__all' ? ' on' : ''}">Show all on one page</button></div>`;
+  }
+  function refresh(force) {
+    if (!MQ.matches) { document.body.classList.remove('dk'); document.querySelectorAll('.dk-off').forEach(p => p.classList.remove('dk-off')); return; }
+    const S = collect(), s2 = view() + '|' + S.map(s => s.t).join('|'); if (!force && s2 === sig) return; sig = s2; secs = S;
+    const want = saved()[view()]; sel = want === '__all' || secs.some(s => s.t === want) ? want : secs[0]?.t || '__all';
+    render(); apply();
+  }
+  nav.addEventListener('click', e => {
+    const v = e.target.closest('[data-dkv]'); if (v) { document.querySelector(`#view-tabs button[data-v="${v.dataset.dkv}"]`)?.click(); setTimeout(() => refresh(true), 450); return; }
+    const b = e.target.closest('[data-dki]'); if (!b) return; sel = b.dataset.dki === 'all' ? '__all' : secs[+b.dataset.dki]?.t; save(sel); render(); apply(); window.scrollTo({top: 0});
+  });
+  document.addEventListener('click', e => { if (e.target.closest?.('#view-tabs button')) setTimeout(() => refresh(true), 450); });
+  MQ.addEventListener?.('change', () => refresh(true));
+  setTimeout(() => refresh(true), 1200); setInterval(() => refresh(false), 4000);   // sections appear as their data loads
+  window.dkShow = el => { const s = secs.find(x => x.p === el || x.p.contains(el)); if (s && MQ.matches && sel !== '__all' && s.t !== sel) { sel = s.t; render(); apply(); } };   // for Jump-to / Go-to links
+})();
 
 // ---------------- Events layer: market news on the charts, event date ranges, scenario generator ----------------
 // Runs inside bootApp after ux.js (renderCoreCharts calls evDecor) and before the extras. Three parts:
