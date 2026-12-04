@@ -1467,6 +1467,9 @@
   .ak-sym{display:inline-flex;align-items:center;justify-content:center;font:600 12px var(--font-mono);color:#dfc07e;background:rgba(223,192,126,.10);padding:1.5px 7px;border-radius:5px;border:1px solid rgba(223,192,126,.22);letter-spacing:.02em;flex:none;cursor:pointer;outline:none}
   .ak-comp{color:var(--ink);font-weight:600;font-size:13.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ak-rest{color:var(--muted);font-size:13px}
+  .ak-math{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--glass-line);text-align:center;font-size:15px;font-family:'Cambria Math','STIX Two Math',Georgia,serif;overflow-x:auto}
+  .ak-math-i{font-family:'Cambria Math','STIX Two Math',Georgia,serif;white-space:nowrap}
+  .ak-frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.92em} .ak-frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px 1px} .ak-frac>span:last-child{padding:1px 3px 0}
   .ak-txt{flex:1;min-width:0;display:block;line-height:1.4} .ak-txt .ak-comp{display:inline;white-space:normal;overflow:visible} .ak-txt .ak-rest{display:inline}
   .ak-a-body ul li.ak-item-ticker.ak-long{align-items:flex-start;flex-wrap:wrap;row-gap:4px} .ak-long .ak-txt{flex:1 1 100%;font-size:13px} .ak-long .ak-txt .ak-comp{font-size:13.5px} .ak-long .ak-chev{display:none}
   .ak-txt .ak-pct{white-space:nowrap}
@@ -8211,7 +8214,19 @@ function akLinkStrategies(html) {
   return res;
 }
 
+// 2026-12-04 (owner asked for "the formula": the answer showed raw LaTeX $$\frac{...}$$): TeX -> readable HTML (fractions, sub/superscripts,
+// symbols); $$...$$ = a centred block, $...$ with TeX in it = inline; plain "$0.5$" = the number
+function akTex(t) {
+  let x = esc(String(t).trim());
+  const SYM = {times: '×', cdot: '·', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', sum: 'Σ', Sigma: 'Σ', sigma: 'σ', mu: 'μ', Delta: 'Δ', delta: 'δ', alpha: 'α', beta: 'β', lambda: 'λ', pi: 'π', infty: '∞', pm: '±', to: '→', rightarrow: '→', ln: 'ln', log: 'log', max: 'max', min: 'min', mid: '|', ldots: '…', dots: '…'};
+  x = x.replace(/\\(?:text|mathrm|textbf|mathbf|operatorname)\{([^{}]*)\}/g, '$1').replace(/\\left|\\right/g, '').replace(/\\[,;: !]/g, ' ').replace(/\\%/g, '%');
+  for (let k = 0; k < 4; k++) x = x.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="ak-frac"><span>$1</span><span>$2</span></span>').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)');
+  x = x.replace(/\\([A-Za-z]+)/g, (m, w) => SYM[w] ?? w).replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/_([A-Za-z0-9])/g, '<sub>$1</sub>').replace(/\^([A-Za-z0-9])/g, '<sup>$1</sup>').replace(/[{}]/g, '');
+  return x;
+}
 const akFmt = s => {
+  const MATH = []; s = String(s || '').replace(/\$\$([\s\S]+?)\$\$/g, (m, t) => { MATH.push(`<div class="ak-math">${akTex(t)}</div>`); return `\u0001M${MATH.length - 1}\u0001`; })
+    .replace(/\$([^$\n]{1,160}?)\$/g, (m, t) => /\\|[=^_]/.test(t) ? (MATH.push(`<span class="ak-math-i">${akTex(t)}</span>`), `\u0001M${MATH.length - 1}\u0001`) : /^\s*[-+]?\d+(\.\d+)?\s*$/.test(t) ? t.trim() : m);
   let html = esc(akPlain(s))
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/<b>([^<]+?:)<\/b>/g, '<b class="ak-lead">$1</b>')
@@ -8251,6 +8266,7 @@ const akFmt = s => {
     .replace(/\n/g, '<br>')
     .replace(/<br>\s*(<\/?(?:ul|ol|p|div))/gi, '$1')
     .replace(/(<\/(?:ul|ol|p|div)>)\s*<br>/gi, '$1');
+  html = html.replace(/\u0001M(\d+)\u0001/g, (m, k) => MATH[+k] || '');
   html = akLinkStrategies(html);
   // 2026-12-03 (owner: "output style of the chatbot is hideous"): everything after a list item's ticker is ONE wrapping text block (separate
   // spans were laid out as narrow flex columns, a word per line); long items get the text under the ticker
