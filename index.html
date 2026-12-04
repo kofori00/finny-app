@@ -1394,6 +1394,7 @@
   .ng-ask,.ux-ask{all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
   .ng-ask{display:block;margin:8px auto 2px;width:max-content} .ux-ask{margin-left:8px;font-size:10.5px;padding:2px 8px;vertical-align:middle;letter-spacing:0;text-transform:none;font-family:inherit}
   .ng-ask:hover,.ux-ask:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  .stx-intra{margin:8px 0;padding:9px 11px;border-radius:10px;font-size:12px;line-height:1.4;background:color-mix(in srgb,#e0a64a 14%,transparent);color:#e0a64a} .stx-intra b{color:inherit} .stx-intra button{display:block;margin-top:7px;border:0;border-radius:999px;padding:6px 12px;font-weight:800;background:#e0a64a;color:#1b1406;cursor:pointer}
   .t2-w p i{font-style:normal;font-size:10.5px;opacity:.85} .t2-w p i.lv{color:var(--good)} .t2-w p i.cl{color:var(--muted)} .t2-w p.off{opacity:.5}
   .t2-w p.sell span{color:var(--bad,#e5655a)} .t2-w p.buy span{color:var(--good)} .t2-w p b[data-t]{cursor:pointer}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
@@ -13125,12 +13126,36 @@ function stxMatchCol(rawName) {
   return best && bestSc >= 0.35 ? { label: best, method: 'fuzzy' } : null;
 }
 
+// 2026-12-04 (owner: "the scanner doesn't seem to be working": "4 hr change smaller than -10 percent" gave no rule, then Map lost the -10):
+// everyday wording -> the screener's own syntax before parsing
+function stxTfCol(t) {   // "4 hr change", "change over 4 hours", "1h move", "weekly change", "change today" -> the % change column of that time frame
+  const m = t.match(/\b(\d+)\s*-?\s*(m|min|mins|minutes?|h|hr|hrs|hours?|d|days?|w|wk|weeks?|mo|months?)\b/i), word = /\b(change|move|moved|performance|perf|gain|drop|fall|rise|up|down)\b/i.test(t);
+  if (!word) return null;
+  if (m) { const n = +m[1], u = m[2].toLowerCase()[0] === 'h' ? 'h' : /^mo/i.test(m[2]) ? 'M' : m[2].toLowerCase()[0];
+    const key = u === 'm' ? ({1: '1m', 5: '5m', 15: '15m', 60: '1h', 240: '4h'})[n] : u === 'h' ? ({1: '1h', 4: '4h'})[n] : u === 'd' ? (n === 1 ? '' : n === 5 || n === 7 ? '1W' : null) : u === 'w' ? (n === 1 ? '1W' : null) : u === 'M' ? (n === 1 ? '1M' : null) : null;
+    if (key === '') return 'Change %'; if (key && STX_COLS[`Change ${key}, %`]) return `Change ${key}, %`; }
+  if (/\b(weekly|this week|past week|last week)\b/i.test(t)) return 'Change 1W, %'; if (/\b(monthly|this month|past month)\b/i.test(t)) return 'Change 1M, %';
+  if (/\b(today|daily|1 ?day|since (the )?(last )?close)\b/i.test(t)) return 'Change %'; if (/\bhourly\b/i.test(t)) return 'Change 1h, %';
+  return null;
+}
+function stxNormRule(p) {
+  let x = ' ' + p + ' ';
+  x = x.replace(/\s*(percent|pct|per cent)\b/gi, '%').replace(/[−–—]/g, '-');
+  x = x.replace(/\b(?:is\s+)?(?:down|dropped|fell|falling|lost|declined)\s+(?:by\s+)?(?:more than|over|at least|>=?)\s*\+?([\d.]+%?)/i, (m, v) => ` < -${v}`)   // "down more than 10%" -> < -10%
+       .replace(/\b(?:is\s+)?(?:up|rose|gained|rising|climbed)\s+(?:by\s+)?(?:more than|over|at least|>=?)\s*\+?([\d.]+%?)/i, (m, v) => ` > ${v}`)
+       .replace(/\b(?:is\s+)?(?:smaller|less|lower|fewer|worse)\s+than\b|\bunder\b|\bbelow\b/gi, ' < ').replace(/\b(?:is\s+)?(?:greater|bigger|larger|higher|more|better)\s+than\b|\babove\b|\bover\b/gi, ' > ')
+       .replace(/\bno more than\b|\bnot above\b/gi, ' <= ').replace(/\bno less than\b|\bnot below\b/gi, ' >= ');
+  return x.replace(/\s+/g, ' ').trim();
+}
 // Ported from parse_llm_filters in ai_screener_backtest_final.py (lines 613-692)
 function stxParseNaturalText(txt) {
   const parts = String(txt || '').split(/[;\n]+|,(?=\s*[A-Za-z0-9\-\s()\/%*]+?(?::|\s*(?:>=|<=|>|<|=|\bbetween\b|\bfrom\b)))/i).map(s => s.trim()).filter(Boolean);
   const out = [], notes = [], seen = new Set();
   for (let p of parts) {
     p = p.replace(/^\d+\.\s*/, '').replace(/^filter\s+/i, '').trim();
+    const tf = stxTfCol(p); p = stxNormRule(p);   // 2026-12-04
+    if (tf) { const m = p.match(/(>=|<=|>|<|=)\s*([+-]?[\d.]+\s*%?)/); if (m) { const v = stxParseNum(m[2]), op = m[1][0] === '<' ? 'lte' : 'gte', key = `${tf}|${op}|${v}`;
+      if (isFinite(v) && !seen.has(key)) { seen.add(key); out.push({left: tf, op, right: stxFmtNum(v)}); notes.push(`${tf} [time frame]`); } continue; } }
     let mB = p.match(/^(.+?)(?::|\s+)\b(?:between|from)\s+([^\s,]+(?:\s*(?:thousand|million|billion))?)\s*(?:and|to|,|\.\.)\s*([^\s,]+(?:\s*(?:thousand|million|billion))?)$/i);
     if (mB) {
       const mc = stxMatchCol(mB[1]);
@@ -13356,6 +13381,9 @@ async function stxRunScreener(andScan = true) {
     }
     if (skipped.length) STX.msg = `⚠ Auto-sanitized unsupported filter (${skipped.join(', ')}) and retried cleanly.`;
     STX.tvTotal = j.totalCount ?? 0;
+    // 2026-12-04: outside US market hours TradingView returns nothing for intraday columns (1m-4h change, change from open): say so
+    { const ny = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})), m = ny.getHours() * 60 + ny.getMinutes(), open = ny.getDay() > 0 && ny.getDay() < 6 && m >= 570 && m < 960;
+      const ID = STX.rows.filter(r => /^Change (1m|5m|15m|1h|4h)\b|^Change from Open/.test(r.left)).map(r => r.left); STX.intraWarn = !open && ID.length ? [...new Set(ID)] : null; }
     const cols = payload.columns;
     const idx = Object.fromEntries(cols.map((c, i) => [c, i]));
     const out = [], seen = new Set();
@@ -13858,6 +13886,7 @@ function stxRender() {
 
     ${STX.err ? `<p class="note" style="color:var(--bad)">${esc(STX.err)}</p>` : ''}
     ${STX.msg ? `<p class="v2-note" style="color:var(--good)">${esc(STX.msg)}</p>` : ''}
+    ${STX.intraWarn ? `<div class="stx-intra"><b>⚠ ${esc(STX.intraWarn.join(', '))}: only available while the US market is open (15:30–22:00 your time).</b> TradingView returns no intraday data now, so this filter finds ${STX.tvTotal ? 'only a few' : 'no'} stocks. <button type="button" data-stxintra="1">Use today's change instead</button></div>` : ''}
 
     <section class="stx2-step"><div class="stx2-sh"><span>3</span><b>Strategies</b><small>which strategy fits each stock · which work outside the S&amp;P 500</small></div>
       <div class="stx2-seg">
@@ -13871,6 +13900,7 @@ function stxRender() {
 
   if (R?.ok) { const syms = (R.stocks || []).filter(x => !x.error).map(x => x.symbol); if (syms.some(t => !STX.facts?.[t]) && !STX.factsBusy) setTimeout(() => stxFacts(syms), 50);
     try { stxNet(el.querySelector('#stx-net'), R, tierMatch); } catch (e) { console.error('pool graph', e); }
+    el.querySelector('[data-stxintra]')?.addEventListener('click', () => { STX.rows = STX.rows.map(r => /^Change (1m|5m|15m|1h|4h)\b|^Change from Open/.test(r.left) ? {...r, left: 'Change %'} : r); STX.intraWarn = null; stxRunScreener(true); });   // 2026-12-04
     el.querySelectorAll('[data-stxnk]').forEach(b => b.onclick = () => { STX.netKey = b.dataset.stxnk; stxRender(); }); }
   el.querySelectorAll('[data-stxfv]').forEach(b => b.onclick = () => { STX.fitView = b.dataset.stxfv; stxRender(); });
   const edS = el.querySelector('.stx2-ed'), edB = el.querySelector('.stx2-edbody');
