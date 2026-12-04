@@ -13512,6 +13512,12 @@ function stxWhy(sym, st, R, tierMatch) {
 // the pool as a radial graph (netgraph.js ngDraw). View 'all': the pool in the centre, one node per stock (top 16 by prominence). View <strategy>:
 // that strategy in the centre, the stocks it buys (solid) or is one rule away from (dashed). Node size and colour = the record of the relevant
 // strategy on that stock over the past year (return, win rate; ngPerf); ★ = the stock's best strategy is buying. Tap a node = the stock check.
+// consistency x return of a strategy's record on one stock: log(1 + total return) x the 95% Wilson lower bound of its win rate (few trades or
+// a low win rate = low score, so one lucky trade cannot top the list)
+function stxConsist(b) {
+  if (!b || !b.trades) return -9; const n = b.trades, p = b.win ?? 0, z = 1.96, lb = (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n);
+  const r = Math.log1p(Math.max(-0.99, b.cum_ret ?? b.cum ?? 0)); return r >= 0 ? r * lb : r * (1 - lb);
+}
 function stxNetData(R, tierMatch) {
   const by = {};
   for (const s of (R.stocks || []).filter(x => !x.error)) {
@@ -13540,7 +13546,7 @@ function stxNet(box, R, tierMatch) {
       // 2026-12-03 (owner: "the strategy-stock strengths incorporated smoothly"): each strategy's strongest stock combination (its own past year
       // on that stock, 3+ trades first) is named on the node and sets the edge width
       const ND = stxNetData(R, tierMatch), comboOf = id => { const x = ND.find(z => z.id === id); if (!x) return null;
-        return x.buy.map(([st, b]) => ({sym: st.symbol, r: b.rec_1y})).filter(c => c.r).sort((a, c) => ((c.r.trades >= 3) - (a.r.trades >= 3)) || (c.r.cum - a.r.cum))[0] || null; };
+        return x.buy.map(([st, b]) => ({sym: st.symbol, r: b.rec_1y})).filter(c => c.r).sort((a, c) => stxConsist(c.r) - stxConsist(a.r))[0] || null; };
       const nodes = ST.map(z => { const P = ngPerf(z.t ? z.x.avg_net_1y : null, z.t ? z.x.win_1y : null, 0.03), conf = Math.min(1.5, 0.55 + z.t / 30), cb = comboOf(z.x.id);
         return {label: sh(z.x.name).slice(0, 15), tag: cb ? `${z.nb} buy · best ${cb.sym} ${pct(cb.r.cum)}` : `${z.nb ? `${z.nb} buy` : z.nn ? `${z.nn} near` : 'no signal'}${z.t ? ` · ${z.x.avg_net_1y >= 0 ? '+' : ''}${(z.x.avg_net_1y * 100).toFixed(1)}%/tr` : ''}`,
           tagCls: cb ? (cb.r.cum >= 0 ? 'up' : 'dn') : z.t ? (z.x.avg_net_1y >= 0 ? 'up' : 'dn') : '', size: (P.size || 0.3) * conf, fill: P.fill,
@@ -13554,11 +13560,11 @@ function stxNet(box, R, tierMatch) {
   }
   if (k !== 'all' && k !== 'stocks') {
     const x = stxNetData(R, tierMatch).find(z => z.id === k); if (!x) { STX.netKey = 'all'; return stxNet(box, R, tierMatch); }
-    const cs = z => z?.rec_1y ? z.rec_1y.cum * Math.min(1, (z.rec_1y.trades || 0) / 5) : -9;   // combo strength: its return on the stock, trusted more with more trades
+    const cs = z => z?.rec_1y ? stxConsist(z.rec_1y) : -9;   // combo strength = consistency x return (2026-12-04)
     const items = [...x.buy.map(([s, b]) => [s, b, true]).sort((a, c) => cs(c[1]) - cs(a[1])), ...x.near.map(([s, n]) => [s, n, false]).sort((a, c) => cs(c[1]) - cs(a[1]))].slice(0, 20);
     const nodes = items.map(([s, z, buy]) => { const r = z.rec_1y, P = ngPerf(r?.cum ?? null, r?.win ?? null, 0.5), bb = best(s), isBest = buy && bb && bb.id === z.id;
       return {label: s.symbol, tag: buy ? (r ? `${pct(r.cum)} · ${Math.round((r.win || 0) * 100)}% won · ${r.trades} tr` : 'buy · no 1y trades') : `needs ${String(z.missing || '').slice(0, 18)}`, tagCls: buy ? (r && r.cum < 0 ? 'dn' : 'up') : '',
-        size: (P.size || 0.3) * (r ? Math.min(1.4, 0.6 + r.trades / 25) : 0.7), fill: P.fill, strength: buy ? (r ? Math.max(0.3, Math.min(1, 0.5 + r.cum)) : 0.5) : 0.25, state: (buy ? 'on' : 'wait') + (isBest ? ' top-winner' : ''), inner: isBest ? '★' : '', onTap: go(s.symbol)}; });
+        size: (P.size || 0.3) * (r ? Math.min(1.4, 0.6 + r.trades / 25) : 0.7), fill: P.fill, strength: buy ? (r ? Math.max(0.25, Math.min(1, 0.3 + 1.4 * stxConsist(r))) : 0.5) : 0.25, state: (buy ? 'on' : 'wait') + (isBest ? ' top-winner' : ''), inner: isBest ? '★' : '', onTap: go(s.symbol)}; });
     ngDraw(box, {label: sh(x.name).slice(0, 13), edge: stxTierLbl(x.tier), sub: `${x.buy.length} buy · ${x.near.length} near · ‹ back`, state: x.buy.length ? 'up' : ''}, nodes,
       {h: 330, pad: 40, cls: STX.netAnim === 'in' ? 'ng-zoomin' : '', onCenter: () => { STX.netKey = 'all'; STX.netAnim = 'out'; stxRender(); }, legend: `strongest combination first (clockwise from the top) · thicker line = stronger · tap the centre to go back to all strategies · solid = buying now · dashed = one rule away · size &amp; colour = this strategy's past year on the stock · ★ = it is the stock's best${items.length < x.buy.length + x.near.length ? ` · top ${items.length} shown` : ''}`});
     return;
@@ -13783,10 +13789,13 @@ function stxRender() {
     const fitData = validStocks.map(s => {
       const tv = tvMap[s.symbol], tops = (s.top_strats_1y || []).filter(f => tierMatch(f.tier, f.id)), bs = tops.find(f => f.trades >= 3) || tops[0] || (s.best_strat_1y && tierMatch(s.best_strat_1y.tier, s.best_strat_1y.id) ? s.best_strat_1y : null);   // a record with >= 3 trades beats a 1-2 trade one
       const bNow = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)); return {s, tv, bs, bNow, nNow: (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), ok: !!bs && bs.trades >= 3, bb: !!bs && bNow.some(b => b.id === bs.id)};
-    }).sort((a, c) => (c.ok - a.ok) || ((c.bs?.cum_ret ?? -9) - (a.bs?.cum_ret ?? -9)));
+    }).map(x => ({...x, sc: stxConsist(x.bs)})).sort((a, c) => (c.ok - a.ok) || (c.sc - a.sc));
     const maxAbs = Math.max(0.01, ...fitData.filter(x => x.bs).map(x => Math.abs(x.bs.cum_ret)));
     const hasX = x => stxExits(x.s).some(e => tierMatch(e.tier, e.id));
-    const fitShow = (STX.fitView || 'sig') === 'sig' ? fitData.filter(x => x.bNow.length || x.nNow.length || hasX(x)).sort((a, c) => (hasX(c) - hasX(a)) || ((c.bNow.length > 0) - (a.bNow.length > 0))) : fitData;
+    // 2026-12-04 (owner: BNAI was number 1 with +483.6% from 3 trades, 33% won, and a sell signal: "is this good? why is it number 1?"): groups
+    // best strategy buying > other buys > sell signals > one rule away, each ranked by the consistency score (stxConsist), not raw return
+    const grp = x => x.bb ? 0 : x.bNow.length ? 1 : hasX(x) ? 2 : 3;
+    const fitShow = (STX.fitView || 'sig') === 'sig' ? fitData.filter(x => x.bNow.length || x.nNow.length || hasX(x)).sort((a, c) => (grp(a) - grp(c)) || (c.sc - a.sc)) : fitData;
     const fitRows = fitShow.map((x, k) => { const {s, tv, bs, bNow, nNow, ok} = x;
       // 2026-12-01 (user: "what about this section?" after the best-combo question): is the buy / near signal from this stock's best strategy?
       const bestBuy = !!bs && bNow.some(b => b.id === bs.id), bestNear = !!bs && !bestBuy && nNow.find(n => n.id === bs.id), nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, ''));
