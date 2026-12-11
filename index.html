@@ -2186,6 +2186,10 @@
   .sc-tvs .k.in::before{background:color-mix(in srgb,var(--ink) 30%,transparent);border:1px solid var(--ink-2)} .sc-tvs .k.out::before{background:color-mix(in srgb,var(--good) 40%,transparent);border:1px solid var(--good)} .sc-tvs .k.nw::before{width:2px;height:10px;background:var(--accent)}
   .sc-dp .fin{fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3;opacity:.9} .sc-dp .fout{fill:none;stroke:var(--good);stroke-width:1.2;stroke-dasharray:4 3;opacity:.9}
   .sc-tvi small{color:var(--muted);font-size:10.5px}
+  .sc-rg{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0 6px;font-size:11.5px;color:var(--ink-2)}
+  .sc-rg>span{margin-right:2px} .sc-rg button{all:unset;cursor:pointer;padding:3px 9px;border-radius:999px;border:1px solid var(--border);font-weight:700;font-size:11px}
+  .sc-rg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .sc-rg label{display:inline-flex;align-items:center;gap:4px;font-size:11px} .sc-rg input[type=date]{background:var(--surface-2);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:2px 4px;font:inherit;font-size:11px;color-scheme:light dark}
 </style>
 </head>
 <body>
@@ -13741,8 +13745,9 @@ function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of
   const kde = (xs, grid) => { const n = xs.length; return grid.map(g => xs.reduce((a, x) => a + Math.exp(-0.5 * ((g - x) / hB) ** 2), 0) / (n * hB * 2.5066)); };   // xs, grid in log price
   const fitN = xs => { const n = xs.length, mu = xs.reduce((a, b) => a + b, 0) / n, sd = n > 1 ? Math.sqrt(xs.reduce((a, b) => a + (b - mu) ** 2, 0) / (n - 1)) : 0; return {mu, sd}; };
   const pdfN = (f, grid) => f.sd > 0 ? grid.map(g => Math.exp(-0.5 * ((g - f.mu) / f.sd) ** 2) / (f.sd * 2.5066)) : null;
+  let TT = T;   // 2026-12-11 (owner: "I want to control the date range as well"): the trades ENTERED inside the chosen range
   function draw(th) {
-    const S = T.filter(t => t[4] >= th / 100 && t[2] > 0 && t[3] > 0), W = 340, H = 150, top = 8, bot = 118, X = p => 6 + (Math.log(p) - lo) / (hi - lo) * (W - 12), XL = l => 6 + (l - lo) / (hi - lo) * (W - 12);
+    const S = TT.filter(t => t[4] >= th / 100 && t[2] > 0 && t[3] > 0), W = 340, H = 150, top = 8, bot = 118, X = p => 6 + (Math.log(p) - lo) / (hi - lo) * (W - 12), XL = l => 6 + (l - lo) / (hi - lo) * (W - 12);
     if (!S.length) return { svg: `<svg viewBox="0 0 ${W} ${H}"><text x="${W / 2}" y="70" text-anchor="middle" class="tx">no trade returned ≥ +${th}%</text></svg>`, txt: `No trade of this strategy on ${esc(sym)} returned ≥ +${th}%.` };
     const grid = Array.from({length: 120}, (_, k) => lo + (hi - lo) * k / 119), Li = S.map(t => Math.log(t[2])), Lo = S.map(t => Math.log(t[3]));
     const eIn = kde(Li, grid), eOut = kde(Lo, grid), fI = fitN(Li), fO = fitN(Lo), nI = pdfN(fI, grid), nO = pdfN(fO, grid);
@@ -13758,17 +13763,32 @@ function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of
     return { svg: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="price distribution of entries and exits"><path d="${path(eIn)}" class="din"/><path d="${path(eOut)}" class="dout"/>
       <path d="${curve(nI)}" class="fin"/><path d="${curve(nO)}" class="fout"/>
       <line x1="${X(mi).toFixed(1)}" x2="${X(mi).toFixed(1)}" y1="${top}" y2="${bot}" class="mi"/><line x1="${X(mo).toFixed(1)}" x2="${X(mo).toFixed(1)}" y1="${top}" y2="${bot}" class="mo"/>${nowL}${rug}${ticks}</svg>`,
-      txt: `<b>${S.length} of ${T.length}</b> trades returned ≥ <b>+${th}%</b> · entries cluster around <b>${$(mi)}</b> · exits around <b>${$(mo)}</b>${now != null ? ` · now <b>${$(now)}</b>` : ''}${fitTxt}` };
+      txt: `<b>${S.length} of ${TT.length}</b> trades returned ≥ <b>+${th}%</b> · entries cluster around <b>${$(mi)}</b> · exits around <b>${$(mo)}</b>${now != null ? ` · now <b>${$(now)}</b>` : ''}${fitTxt}` };
   }
+  const d0 = T.length ? T.map(t => t[0]).sort()[0] : (C[0] || [''])[0], d1 = (C[C.length - 1] || [''])[0] || new Date().toISOString().slice(0, 10);
+  const back = m => { const x = new Date(d1 + 'T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() - m); const v = x.toISOString().slice(0, 10); return v < d0 ? d0 : v; };
+  const lists = () => { const by = TT.slice().sort((a, b) => b[4] - a[4]), bw2 = [...by.filter(t => t[4] > 0).slice(0, 3), ...(by.length && by[by.length - 1][4] < 0 ? [by[by.length - 1]] : [])];
+    const w2 = TT.filter(t => t[4] > 0).length, tot2 = TT.reduce((e, t) => e * (1 + t[4]), 1) - 1, avg2 = TT.length ? TT.reduce((z, t) => z + t[4], 0) / TT.length : 0;
+    return { sum: `${TT.length} trades · ${w2} won · avg <b class="${avg2 >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg2)}</b> · total <b class="${tot2 >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot2)}</b>`,
+      best: bw2.length ? `<small>Best and worst trades</small>${bw2.map(row).join('')}` : '', all: `<summary>Every trade (${TT.length})</summary>${TT.slice().reverse().map(row).join('')}` }; };
   setTimeout(() => { const el = document.getElementById(id); if (!el) return; const r = el.querySelector('input[type=range]'), out = el.querySelector('.sc-thv'), pl = el.querySelector('.sc-dp'), tx = el.querySelector('.sc-tvi');
-    const upd = () => { const v = +r.value, d = draw(v); out.textContent = `+${v}%`; pl.innerHTML = d.svg; tx.innerHTML = d.txt; }; r.addEventListener('input', upd); upd(); }, 0);
+    const fI = el.querySelector('input[name=from]'), tI = el.querySelector('input[name=to]');
+    const upd = () => { const a = fI.value || d0, b = tI.value || d1; TT = T.filter(t => t[0] >= a && t[0] <= b);
+      const v = +r.value, d = draw(v); out.textContent = `+${v}%`; pl.innerHTML = d.svg; tx.innerHTML = d.txt;
+      const L = lists(); el.querySelector('.sc-sum').innerHTML = L.sum; el.querySelector('.sc-tb').innerHTML = L.best; el.querySelector('.sc-tl').innerHTML = L.all; };
+    const preset = m => { fI.value = m ? back(m) : d0; tI.value = d1; el.querySelectorAll('[data-rg]').forEach(x => x.classList.toggle('on', x.dataset.rg === String(m))); upd(); };
+    el.querySelectorAll('[data-rg]').forEach(x => x.addEventListener('click', () => preset(+x.dataset.rg)));
+    [fI, tI].forEach(x => x.addEventListener('change', () => { el.querySelectorAll('[data-rg]').forEach(y => y.classList.remove('on')); upd(); }));
+    r.addEventListener('input', upd); preset(12); }, 0);
   return `<div class="sc-tv" id="${id}">
+    <div class="sc-rg"><span>Trades entered</span>${[[3, '3M'], [6, '6M'], [12, '1Y'], [24, '2Y'], [0, 'All']].map(([m, l]) => `<button type="button" data-rg="${m}">${l}</button>`).join('')}
+      <label>from <input type="date" name="from" min="${d0}" max="${d1}"></label><label>to <input type="date" name="to" min="${d0}" max="${d1}"></label></div>
     <label class="sc-th"><span>Trades that returned at least</span><b class="sc-thv">+0%</b><input type="range" min="0" max="${maxPct}" step="1" value="0" aria-label="minimum return of the trades shown"></label>
     <div class="sc-dp"></div>
     <p class="sc-tvi"></p>
-    <p class="sc-tvs"><span class="k in">entry prices</span> <span class="k out">exit prices</span> <span class="k nw">today</span> · ${T.length} trades · ${won} won · avg <b class="${avg >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg)}</b> · total <b class="${tot >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot)}</b><small>Smoothed from ${T.length} trades: a sketch of where this strategy's winning trades bought and sold, not a forecast.</small></p>
-    ${bw.length ? `<div class="sc-tb"><small>Best and worst trades</small>${bw.map(row).join('')}</div>` : ''}
-    <details class="sc-tl"><summary>Every trade (${T.length})</summary>${T.slice().reverse().map(row).join('')}</details></div>`;
+    <p class="sc-tvs"><span class="k in">entry prices</span> <span class="k out">exit prices</span> <span class="k nw">today</span> · <span class="sc-sum"></span><small>Smoothed from the trades in the range: a sketch of where this strategy's winning trades bought and sold, not a forecast.</small></p>
+    <div class="sc-tb"></div>
+    <details class="sc-tl"></details></div>`;
 }
 function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and cluttered, make it more visually appealing and simple"): one verdict, details on demand
   const st = (R.stocks || []).find(x => x.symbol === sym); if (!st) return;
