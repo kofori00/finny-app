@@ -2173,6 +2173,17 @@
   .sc-tvi{font-size:11.5px;margin:4px 0 0;color:var(--ink-2)} .sc-tb{margin:6px 0 2px} .sc-tb>small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .sc-tb p{display:flex;gap:8px;align-items:baseline;font-size:11.5px;margin:4px 0;border-top:1px solid var(--border);padding-top:4px} .sc-tb p span{flex:1} .sc-tb p small{color:var(--muted);font-size:10px}
   .sc-ask{display:block;width:100%;margin:6px 0 10px;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;text-align:center}
+  /* 2026-12-11 v3: threshold slider + entry / exit price distributions */
+  .sc-th{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-2);margin:2px 0 4px} .sc-th b{color:var(--accent);min-width:42px}
+  .sc-th input[type=range]{flex:1 1 100%;accent-color:var(--accent);height:22px}
+  .sc-dp svg{width:100%;height:auto;display:block}
+  .sc-dp .din{fill:color-mix(in srgb,var(--ink) 16%,transparent);stroke:var(--ink-2);stroke-width:1.3}
+  .sc-dp .dout{fill:color-mix(in srgb,var(--good) 24%,transparent);stroke:var(--good);stroke-width:1.5}
+  .sc-dp .mi{stroke:var(--ink-2);stroke-dasharray:3 3;stroke-width:1} .sc-dp .mo{stroke:var(--good);stroke-dasharray:3 3;stroke-width:1}
+  .sc-dp .now{stroke:var(--accent);stroke-width:1.6} .sc-dp .nowt{fill:var(--accent);font-size:9px;font-weight:800;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+  .sc-dp .rin{fill:var(--surface);stroke:var(--ink);stroke-width:1.1} .sc-dp .rout{fill:var(--good)} .sc-dp .tx{fill:var(--muted);font-size:9px}
+  .sc-tvs .k{display:inline-flex;align-items:center;gap:4px;margin-right:6px;font-size:10.5px} .sc-tvs .k::before{content:"";width:10px;height:6px;border-radius:2px}
+  .sc-tvs .k.in::before{background:color-mix(in srgb,var(--ink) 30%,transparent);border:1px solid var(--ink-2)} .sc-tvs .k.out::before{background:color-mix(in srgb,var(--good) 40%,transparent);border:1px solid var(--good)} .sc-tvs .k.nw::before{width:2px;height:10px;background:var(--accent)}
 </style>
 </head>
 <body>
@@ -13708,41 +13719,41 @@ async function stxTradesFill(sym, root) {
   const d = STX_DET[sym], C = d.closes_1y || [], TB = d.trades_by_strat || {};
   for (const b of boxes) { const T = (TB[b.dataset.sctr] || []).slice().sort((a, c) => a[0].localeCompare(c[0])); b.innerHTML = T.length && C.length > 5 ? stxTradeViz(T, C, sym) : '<p class="mu">No trades of this strategy on this stock in the past year.</p>'; }
 }
-function stxTradeViz(T, C, sym) {   // 2026-12-11 v2 (owner: "I don't see the entry / exit prices with the most returns highlighted")
-  const W = 340, H1 = 110, H2 = 50, G = 12, H = H1 + G + H2 + 14, di = new Map(C.map((c, i) => [c[0], i])), n = C.length;
-  const ix = dt => { if (di.has(dt)) return di.get(dt); let k = C.findIndex(c => c[0] >= dt); return k < 0 ? n - 1 : k; };
-  const X = i => 4 + i / Math.max(1, n - 1) * (W - 8), ps = C.map(c => c[1]).concat(T.flatMap(t => [t[2], t[3]]));
-  const lo = Math.min(...ps), hi = Math.max(...ps), Y = p => 14 + (1 - (p - lo) / (hi - lo || 1)) * (H1 - 22);
-  const mx = Math.max(0.01, ...T.map(t => Math.abs(t[4]))), base = H1 + G + H2 / 2, Yr = r => base - r / mx * (H2 / 2 - 6);
+function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of entry / exit prices but the DISTRIBUTION of all profitable
+  // entries and exits for a return threshold, changing with the selected threshold"): a slider (0% .. the best trade) filters the trades with a
+  // return >= threshold; two smooth price distributions (Gaussian kernel, Silverman bandwidth) of their ENTRY and EXIT prices, rug marks per
+  // trade and today's price. A few trades only: the curves are a smoothed sketch, not a forecast.
   const P = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, dd = s => new Date(s + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}), $ = v => `$${(+v).toFixed(2)}`;
-  // highlighted: the 3 best winners + the worst loser
-  const byR = T.map((t, k) => [k, t[4]]).sort((a, b) => b[1] - a[1]), hl = new Set([...byR.filter(x => x[1] > 0).slice(0, 3).map(x => x[0]), ...(byR.length && byR[byR.length - 1][1] < 0 ? [byR[byR.length - 1][0]] : [])]);
-  const line = C.map((c, i) => `${X(i).toFixed(1)},${Y(c[1]).toFixed(1)}`).join(' ');
-  let flip = 0;
-  const g = T.map((t, k) => { const a = X(ix(t[0])), b = X(ix(t[1])), up = t[4] >= 0, w = Math.max(2, b - a), h = hl.has(k), ye = Y(t[3]);
-    const lab = h ? (() => { const above = (flip++ % 2 === 0), ty = above ? Math.max(9, Math.min(Y(t[2]), ye) - 7) : Math.min(H1 - 2, Math.max(Y(t[2]), ye) + 13), tx = Math.min(W - 4, Math.max(4, a + w / 2));
-      return `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${tx > W - 70 ? 'end' : tx < 70 ? 'start' : 'middle'}" class="lb ${up ? 'up' : 'dn'}"><tspan class="lr">${P(t[4])}</tspan> ${$(t[2])}→${$(t[3])}</text>`; })() : '';
-    return `<g class="${up ? 'w' : 'l'}${h ? ' hl' : ''}" data-k="${k}" tabindex="0"><title>${dd(t[0])} ${$(t[2])} → ${dd(t[1])} ${$(t[3])} · ${P(t[4])} · ${t[5]}</title>
-      <rect x="${a.toFixed(1)}" y="2" width="${w.toFixed(1)}" height="${H1 - 4}" class="bd"/>
-      <line x1="${a.toFixed(1)}" y1="${Y(t[2]).toFixed(1)}" x2="${(a + w).toFixed(1)}" y2="${ye.toFixed(1)}" class="tl"/>
-      <circle cx="${a.toFixed(1)}" cy="${Y(t[2]).toFixed(1)}" r="${h ? 3.4 : 2.6}" class="in"/><rect x="${(a + w - 2.6).toFixed(1)}" y="${(ye - 2.6).toFixed(1)}" width="5.2" height="5.2" transform="rotate(45 ${(a + w).toFixed(1)} ${ye.toFixed(1)})" class="out"/>
-      ${lab}
-      <rect x="${a.toFixed(1)}" y="${Math.min(base, Yr(t[4])).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1, Math.abs(Yr(t[4]) - base)).toFixed(1)}" class="hb"/>
-      ${h ? `<text x="${Math.min(W - 4, a + w / 2).toFixed(1)}" y="${(t[4] >= 0 ? Yr(t[4]) - 2 : Yr(t[4]) + 9).toFixed(1)}" text-anchor="middle" class="hl2 ${up ? 'up' : 'dn'}">${P(t[4])}</text>` : ''}</g>`; }).join('');
+  const now = C.length ? C[C.length - 1][1] : null, best = Math.max(0, ...T.map(t => t[4])), maxPct = Math.max(1, Math.floor(best * 100));
   const won = T.filter(t => t[4] > 0).length, tot = T.reduce((e, t) => e * (1 + t[4]), 1) - 1, avg = T.reduce((z, t) => z + t[4], 0) / T.length;
   const row = t => `<p><span>${dd(t[0])} <b>${$(t[2])}</b> → ${dd(t[1])} <b>${$(t[3])}</b></span><b class="${t[4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(t[4])}</b><small>${esc(t[5])}</small></p>`;
-  const best = [...hl].map(k => T[k]).sort((a, b) => b[4] - a[4]);
+  const byR = T.slice().sort((a, b) => b[4] - a[4]), bw = [...byR.filter(t => t[4] > 0).slice(0, 3), ...(byR.length && byR[byR.length - 1][4] < 0 ? [byR[byR.length - 1]] : [])];
   const id = 'tv' + Math.random().toString(36).slice(2, 8);
-  setTimeout(() => { const el = document.getElementById(id); if (!el) return; const info = el.querySelector('.sc-tvi');
-    el.querySelectorAll('g[data-k]').forEach(gg => { const on = () => { const t = T[+gg.dataset.k]; el.querySelectorAll('g.sel').forEach(x => x.classList.remove('sel')); gg.classList.add('sel');
-      info.innerHTML = `<b>${dd(t[0])} ${$(t[2])}</b> → <b>${dd(t[1])} ${$(t[3])}</b> · <b class="${t[4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(t[4])}</b> · ${esc(t[5])} · held ${Math.max(0, ix(t[1]) - ix(t[0]))} days`; };
-      gg.addEventListener('click', on); gg.addEventListener('keydown', e => { if (e.key === 'Enter') on(); }); }); }, 0);
-  return `<div class="sc-tv" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.length} trades on ${esc(sym)}">
-    <polyline points="${line}" class="pl"/>${g}<line x1="0" x2="${W}" y1="${base}" y2="${base}" class="ax"/>
-    <text x="4" y="${H - 2}" class="tx">${dd(C[0][0])}</text><text x="${W - 4}" y="${H - 2}" text-anchor="end" class="tx">${dd(C[n - 1][0])}</text></svg>
-    <p class="sc-tvi">${best.length ? `<b>Best: ${dd(best[0][0])} ${$(best[0][2])}</b> → <b>${dd(best[0][1])} ${$(best[0][3])}</b> · <b class="${best[0][4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(best[0][4])}</b> · tap a trade for its prices` : 'Tap a trade for its prices'}</p>
-    <p class="sc-tvs"><b>${T.length} trades</b> · ${won} won · avg <b class="${avg >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg)}</b> · total <b class="${tot >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot)}</b> <small>● entry price ◆ exit price · bars = each trade's return · highlighted: the 3 best and the worst</small></p>
-    ${best.length ? `<div class="sc-tb"><small>Best and worst trades</small>${best.map(row).join('')}</div>` : ''}
+  const allP = T.flatMap(t => [t[2], t[3]]).concat(now != null ? [now] : []), lo0 = Math.min(...allP), hi0 = Math.max(...allP), pad = (hi0 - lo0 || hi0 * 0.1) * 0.12, lo = lo0 - pad, hi = hi0 + pad;
+  const med = a => { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  const kde = (xs, grid) => { const n = xs.length, mu = xs.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(xs.reduce((a, b) => a + (b - mu) ** 2, 0) / Math.max(1, n - 1)) || (hi - lo) * 0.05;
+    const h = Math.max((hi - lo) * 0.03, 1.06 * sd * Math.pow(n, -0.2)); return grid.map(g => xs.reduce((a, x) => a + Math.exp(-0.5 * ((g - x) / h) ** 2), 0) / (n * h * 2.5066)); };
+  function draw(th) {
+    const S = T.filter(t => t[4] >= th / 100), W = 340, H = 150, top = 8, bot = 118, X = p => 6 + (p - lo) / (hi - lo) * (W - 12);
+    if (!S.length) return { svg: `<svg viewBox="0 0 ${W} ${H}"><text x="${W / 2}" y="70" text-anchor="middle" class="tx">no trade returned ≥ +${th}%</text></svg>`, txt: `No trade of this strategy on ${esc(sym)} returned ≥ +${th}%.` };
+    const grid = Array.from({length: 90}, (_, k) => lo + (hi - lo) * k / 89), eIn = kde(S.map(t => t[2]), grid), eOut = kde(S.map(t => t[3]), grid), m = Math.max(...eIn, ...eOut) || 1;
+    const path = d => `M${X(grid[0]).toFixed(1)},${bot} ` + d.map((v, k) => `L${X(grid[k]).toFixed(1)},${(bot - v / m * (bot - top)).toFixed(1)}`).join(' ') + ` L${X(grid[89]).toFixed(1)},${bot} Z`;
+    const ticks = [lo0, (lo0 + hi0) / 2, hi0].map(v => `<text x="${X(v).toFixed(1)}" y="${H - 2}" text-anchor="middle" class="tx">${$(v)}</text>`).join('');
+    const rug = S.map(t => `<circle cx="${X(t[2]).toFixed(1)}" cy="${bot + 7}" r="2.4" class="rin"><title>entry ${dd(t[0])} ${$(t[2])} → ${P(t[4])}</title></circle><rect x="${(X(t[3]) - 2.3).toFixed(1)}" y="${bot + 11.7}" width="4.6" height="4.6" transform="rotate(45 ${X(t[3]).toFixed(1)} ${bot + 14})" class="rout"><title>exit ${dd(t[1])} ${$(t[3])} (${P(t[4])})</title></rect>`).join('');
+    const nowL = now != null ? `<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${top - 2}" y2="${bot + 18}" class="now"/><text x="${Math.min(W - 4, Math.max(4, X(now))).toFixed(1)}" y="${top + 6}" text-anchor="${X(now) > W - 50 ? 'end' : X(now) < 50 ? 'start' : 'middle'}" class="nowt">now ${$(now)}</text>` : '';
+    const mi = med(S.map(t => t[2])), mo = med(S.map(t => t[3]));
+    return { svg: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="price distribution of entries and exits"><path d="${path(eIn)}" class="din"/><path d="${path(eOut)}" class="dout"/>
+      <line x1="${X(mi).toFixed(1)}" x2="${X(mi).toFixed(1)}" y1="${top}" y2="${bot}" class="mi"/><line x1="${X(mo).toFixed(1)}" x2="${X(mo).toFixed(1)}" y1="${top}" y2="${bot}" class="mo"/>${nowL}${rug}${ticks}</svg>`,
+      txt: `<b>${S.length} of ${T.length}</b> trades returned ≥ <b>+${th}%</b> · entries cluster around <b>${$(mi)}</b> · exits around <b>${$(mo)}</b>${now != null ? ` · now <b>${$(now)}</b>` : ''}` };
+  }
+  setTimeout(() => { const el = document.getElementById(id); if (!el) return; const r = el.querySelector('input[type=range]'), out = el.querySelector('.sc-thv'), pl = el.querySelector('.sc-dp'), tx = el.querySelector('.sc-tvi');
+    const upd = () => { const v = +r.value, d = draw(v); out.textContent = `+${v}%`; pl.innerHTML = d.svg; tx.innerHTML = d.txt; }; r.addEventListener('input', upd); upd(); }, 0);
+  return `<div class="sc-tv" id="${id}">
+    <label class="sc-th"><span>Trades that returned at least</span><b class="sc-thv">+0%</b><input type="range" min="0" max="${maxPct}" step="1" value="0" aria-label="minimum return of the trades shown"></label>
+    <div class="sc-dp"></div>
+    <p class="sc-tvi"></p>
+    <p class="sc-tvs"><span class="k in">entry prices</span> <span class="k out">exit prices</span> <span class="k nw">today</span> · ${T.length} trades · ${won} won · avg <b class="${avg >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg)}</b> · total <b class="${tot >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot)}</b><small>Smoothed from ${T.length} trades: a sketch of where this strategy's winning trades bought and sold, not a forecast.</small></p>
+    ${bw.length ? `<div class="sc-tb"><small>Best and worst trades</small>${bw.map(row).join('')}</div>` : ''}
     <details class="sc-tl"><summary>Every trade (${T.length})</summary>${T.slice().reverse().map(row).join('')}</details></div>`;
 }
 function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and cluttered, make it more visually appealing and simple"): one verdict, details on demand

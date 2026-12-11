@@ -1,7 +1,7 @@
 // Finny app service worker: network-first for the page (always the newest published dashboard), cached copy only when offline.
 // Data never goes through this cache: Supabase requests are not intercepted.
 const VENDOR = 'finny-vendor-v1';   // 2026-12-11: versioned libraries (plotly-X.Y.Z.min.js): cache-first, kept across publishes
-const CACHE = 'finny-shell-202612112107';
+const CACHE = 'finny-shell-202612112124';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './manifest.webmanifest', './icon-192.png', './icon-512.png']))); });
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VENDOR).map(k => caches.delete(k))))
