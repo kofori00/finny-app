@@ -13766,7 +13766,7 @@ function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of
       txt: `<b>${S.length} of ${TT.length}</b> trades returned ≥ <b>+${th}%</b> · entries cluster around <b>${$(mi)}</b> · exits around <b>${$(mo)}</b>${now != null ? ` · now <b>${$(now)}</b>` : ''}${fitTxt}` };
   }
   const d0 = T.length ? T.map(t => t[0]).sort()[0] : (C[0] || [''])[0], d1 = (C[C.length - 1] || [''])[0] || new Date().toISOString().slice(0, 10);
-  const back = m => { const x = new Date(d1 + 'T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() - m); const v = x.toISOString().slice(0, 10); return v < d0 ? d0 : v; };
+  const back = dys => { const x = new Date(d1 + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - dys); const v = x.toISOString().slice(0, 10); return v < d0 ? d0 : v; };   // calendar days
   const lists = () => { const by = TT.slice().sort((a, b) => b[4] - a[4]), bw2 = [...by.filter(t => t[4] > 0).slice(0, 3), ...(by.length && by[by.length - 1][4] < 0 ? [by[by.length - 1]] : [])];
     const w2 = TT.filter(t => t[4] > 0).length, tot2 = TT.reduce((e, t) => e * (1 + t[4]), 1) - 1, avg2 = TT.length ? TT.reduce((z, t) => z + t[4], 0) / TT.length : 0;
     return { sum: `${TT.length} trades · ${w2} won · avg <b class="${avg2 >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg2)}</b> · total <b class="${tot2 >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot2)}</b>`,
@@ -13779,9 +13779,9 @@ function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of
     const preset = m => { fI.value = m ? back(m) : d0; tI.value = d1; el.querySelectorAll('[data-rg]').forEach(x => x.classList.toggle('on', x.dataset.rg === String(m))); upd(); };
     el.querySelectorAll('[data-rg]').forEach(x => x.addEventListener('click', () => preset(+x.dataset.rg)));
     [fI, tI].forEach(x => x.addEventListener('change', () => { el.querySelectorAll('[data-rg]').forEach(y => y.classList.remove('on')); upd(); }));
-    r.addEventListener('input', upd); preset(12); }, 0);
+    r.addEventListener('input', upd); fI.value = back(365); tI.value = d1; upd(); }, 0);   // opens on the past year (the card's headline record)
   return `<div class="sc-tv" id="${id}">
-    <div class="sc-rg"><span>Trades entered</span>${[[3, '3M'], [6, '6M'], [12, '1Y'], [24, '2Y'], [0, 'All']].map(([m, l]) => `<button type="button" data-rg="${m}">${l}</button>`).join('')}
+    <div class="sc-rg"><span>Trades entered</span>${[[7, '5D'], [21, '3W'], [30, '1M'], [0, 'All']].map(([m, l]) => `<button type="button" data-rg="${m}">${l}</button>`).join('')}
       <label>from <input type="date" name="from" min="${d0}" max="${d1}"></label><label>to <input type="date" name="to" min="${d0}" max="${d1}"></label></div>
     <label class="sc-th"><span>Trades that returned at least</span><b class="sc-thv">+0%</b><input type="range" min="0" max="${maxPct}" step="1" value="0" aria-label="minimum return of the trades shown"></label>
     <div class="sc-dp"></div>
