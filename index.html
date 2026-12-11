@@ -13836,7 +13836,7 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
     const card = sh.querySelector('.fwd-card'); try { if (!STX_DET[sym]) await stxTradesFill(sym, sh); } catch (e) {}
     const d = STX_DET[sym] || {}, shown = [...sh.querySelectorAll('[data-sctr]')].map(b => b.dataset.sctr), TB = d.trades_by_strat || {}, C = d.closes_1y || [];
     const names = Object.fromEntries([...(st.buy_strats || []), ...(st.near_strats || []), ...(st.top_strats_1y || [])].map(x => [x.id, String(x.name || x.id).replace(/\s*\(.*$/, '')]));
-    const trades = Object.fromEntries(shown.filter(id => TB[id]).map(id => [names[id] || id, TB[id].map(t => ({entry: t[0], entry_price: t[2], exit: t[1], exit_price: t[3], ret_pct: +(t[4] * 100).toFixed(1), why: t[5]}))]));
+    const trades = Object.fromEntries(shown.filter(id => TB[id]).map(id => [names[id] || id, TB[id].slice().sort((x, y) => x[0].localeCompare(y[0])).slice(-40).map(t => ({entry: t[0], entry_price: t[2], exit: t[1], exit_price: t[3], ret_pct: +(t[4] * 100).toFixed(1), why: t[5]}))]));
     const extra = {stock: sym, price: st.price, move_today: st.move, year_start_close: C[0] || null, latest_close: C[C.length - 1] || null, trades_per_strategy_past_year: trades,
       note: 'Each trade is that strategy\'s own simulated trade (10 bp costs per side); one stock\'s record is mostly luck in our tests (combo_window_test, Dec 2026).'};
     close(); akAskAbout(card, `scorecard: ${sym}`, `Explain this ${sym} scorecard: what it shows, which strategies buy it and why, how each one's trades on ${sym} went (entries, exits, best and worst), and what the risks are.`, extra);
