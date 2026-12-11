@@ -1396,6 +1396,33 @@
   .ng-ask:hover,.ux-ask:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
   .stx-intra{margin:8px 0;padding:9px 11px;border-radius:10px;font-size:12px;line-height:1.4;background:color-mix(in srgb,#e0a64a 14%,transparent);color:#e0a64a} .stx-intra b{color:inherit} .stx-intra button{display:block;margin-top:7px;border:0;border-radius:999px;padding:6px 12px;font-weight:800;background:#e0a64a;color:#1b1406;cursor:pointer}
   .stx2-late{display:block;font-size:11px;color:var(--muted);margin-top:2px} .stx2-late em{font-style:normal;font-size:9.5px;padding:0 5px;border-radius:4px;background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a;margin-left:3px}
+  /* ===== v4 visual layer (2026-12-11, owner: "more images and interaction, more opaqueness, a modern feel"; choices: MIXED surfaces = glass for
+     bars / navigation / sheets, solid cards for data; animated interactions; mini charts; section illustrations). Additive, roll back by deleting. */
+  body{background:radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb,var(--accent) 16%,transparent), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, color-mix(in srgb,#e0a64a 10%,transparent), transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%2300987a' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M28 6 L50 28 L28 50 L6 28 Z'/%3E%3Cpath d='M28 17 L39 28 L28 39 L17 28 Z'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3C/g%3E%3C/svg%3E"),
+    var(--bg);background-attachment:fixed}
+  /* glass: the sticky bar, view tabs, laptop sidebar, bottom sheets, toasts */
+  #ux-bar,.vt,body.dk #dk-nav,.fwd-card,.ak-fab,#fwd-toast,.ux-js-card{background:color-mix(in srgb,var(--surface) 68%,transparent)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid color-mix(in srgb,#fff 14%,var(--glass-line,transparent))!important;
+    box-shadow:0 12px 36px -16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}
+  .fwd-sheet{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  /* solid data cards: opaque, deeper elevation, softer corners */
+  .panel{background:var(--surface);border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 34px -18px rgba(0,0,0,.32);border-color:color-mix(in srgb,var(--border) 80%,transparent)}
+  /* interactions: press feedback, hover lift on pointer devices, smooth open of folded parts */
+  button,.wlc,.trg-c,.stx2-tile,.hx,.an-bar,.stx2-fit,.ng-n,.dk-list button{transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s,opacity .2s}
+  button:active,.wlc:active,.trg-c:active,.stx2-tile:active,.hx:active,.an-bar:active,.stx2-fit:active{transform:scale(.97)}
+  @media (hover:hover){.wlc:hover,.stx2-tile:hover,.hx:hover,.an-bar:hover,.stx2-fit:hover,.trg-c:hover{transform:translateY(-2px);box-shadow:0 12px 26px -14px rgba(0,0,0,.4)}}
+  details[open]>*:not(summary){animation:v4open .28s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes v4open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  body.dk .panel:not(.dk-off),body.dk .hero:not(.dk-off){animation:v4in .34s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes v4in{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}
+  /* mini charts */
+  .v4-spark{width:56px;height:18px;flex:none;display:inline-block;vertical-align:middle;margin-left:6px;overflow:visible}
+  .v4-spark polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .v4-spark.up polyline{stroke:var(--good)} .v4-spark.dn polyline{stroke:var(--bad,#e5655a)}
+  .wlc-px .v4-spark{display:block;margin:3px 0 0 auto} .trg-c .v4-spark{width:40px;height:14px;margin-left:5px} .stx2-tm .v4-spark{display:block;width:100%;height:20px;margin:4px 0 0}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   .t2-w p i{font-style:normal;font-size:10.5px;opacity:.85} .t2-w p i.lv{color:var(--good)} .t2-w p i.cl{color:var(--muted)} .t2-w p.off{opacity:.5}
   .t2-w p.sell span{color:var(--bad,#e5655a)} .t2-w p.buy span{color:var(--good)} .t2-w p b[data-t]{cursor:pointer}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
@@ -14119,6 +14146,39 @@ async function stxScanApi(symbols, cost_bps = 10) {
     trades_1y_all_strategies: s.trades_1y, won_1y_pct: pc(s.win_1y)}));
   return {ok: true, as_of: j.as_of, live: j.live, session: j.session, cost_bps_side: j.cost_bps_side, stocks, raw: j};
 }
+
+// v4 visual layer (2026-12-11; owner: "more images and interaction, more opaqueness, a modern feel" -> mixed glass / solid surfaces,
+// mini charts everywhere, animated interactions, section illustrations). Additive: remove this file + the v4 CSS block to roll back.
+// Mini charts: the last 30 daily closes (stoxy-pool op sparks, one call per 80 tickers) on watchlist cards, signal chips, screener tiles and
+// the Trading 212 holdings, kept for the day in localStorage (a few KB; the app works the same without them).
+(function v4Sparks() {
+  const day = new Date().toISOString().slice(0, 10), KEY = 'finny-spark-' + day; let C = {};
+  try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('finny-spark-') && k !== KEY) localStorage.removeItem(k); } C = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const T = [['.wlc[data-wlo]', 'data-wlo', '.wlc-px'], ['.trg-c[data-trg]', 'data-trg', ''], ['.stx2-tm[data-stxgo]', 'data-stxgo', ''], ['.hx header b[data-t]', 'data-t', 'after']];
+  const want = new Set(); let timer = null, busy = false;
+  const svg = v => { if (!v || v.length < 2) return ''; const mn = Math.min(...v), mx = Math.max(...v), r = mx - mn || 1, w = 56, h = 18;
+    const pts = v.map((y, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 1.5 - (y - mn) / r * (h - 3)).toFixed(1)}`).join(' '), up = v[v.length - 1] >= v[0];
+    return `<svg class="v4-spark ${up ? 'up' : 'dn'}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><polyline points="${pts}"/></svg>`; };
+  function paint() {
+    for (const [sel, attr, where] of T) document.querySelectorAll(sel).forEach(el => {
+      if (el.dataset.v4s) return; const t = el.getAttribute(attr); if (!t || !/^[A-Z][A-Z.]{0,5}$/.test(t)) return;
+      const v = C[t]; if (!v) { want.add(t); return; } el.dataset.v4s = '1'; const h = svg(v); if (!h) return;
+      if (where === 'after') el.insertAdjacentHTML('afterend', h); else (where && el.querySelector(where) || el).insertAdjacentHTML('beforeend', h);
+    });
+    if (want.size && !timer && !busy) timer = setTimeout(load, 500);
+  }
+  async function load() {
+    timer = null; const L = [...want].filter(t => !(t in C)).slice(0, 80); want.clear(); if (!L.length || typeof getToken !== 'function') return;
+    busy = true;
+    try { const token = await getToken(); if (!token) return;
+      const r = await fetch(`${SB_URL}/functions/v1/stoxy-pool`, {method: 'POST', headers: {Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({op: 'sparks', symbols: L})});
+      const d = await r.json(); if (d && d.ok) { for (const t of L) C[t] = (d.sparks || {})[t] || []; try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) {} }
+    } catch (e) {} finally { busy = false; }
+    paint();
+  }
+  let deb = null; new MutationObserver(() => { clearTimeout(deb); deb = setTimeout(paint, 300); }).observe(document.body, {childList: true, subtree: true});
+  setTimeout(paint, 1500);
+})();
 
 </script>
 
