@@ -2172,6 +2172,7 @@
   .sc-tv g[data-k]{cursor:pointer} .sc-tv g.sel .bd{opacity:.42} .sc-tv g.sel .hb{opacity:1}
   .sc-tvi{font-size:11.5px;margin:4px 0 0;color:var(--ink-2)} .sc-tb{margin:6px 0 2px} .sc-tb>small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .sc-tb p{display:flex;gap:8px;align-items:baseline;font-size:11.5px;margin:4px 0;border-top:1px solid var(--border);padding-top:4px} .sc-tb p span{flex:1} .sc-tb p small{color:var(--muted);font-size:10px}
+  .sc-ask{display:block;width:100%;margin:6px 0 10px;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;text-align:center}
 </style>
 </head>
 <body>
@@ -7614,8 +7615,8 @@ function akElData(el) {
   out.text = (el.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 4500);
   return out;
 }
-function akAskAbout(el, title, q) {
-  AK.focus = {what: String(title || 'this part of the app').slice(0, 120), view: typeof VIEW !== 'undefined' ? VIEW.cur : null, ...akElData(el), at: Date.now()};
+function akAskAbout(el, title, q, extra) {   // extra (2026-12-11): structured data of the element (e.g. a scorecard's trades per strategy)
+  AK.focus = {what: String(title || 'this part of the app').slice(0, 120), view: typeof VIEW !== 'undefined' ? VIEW.cur : null, ...akElData(el), ...(extra || {}), at: Date.now()};
   const box = document.getElementById('ak-q'); if (!box) return;
   box.value = q || `Explain "${AK.focus.what}" on my screen: what does it show, what stands out, and how should I read it?`;
   if (typeof viewSet === 'function' && typeof VIEW !== 'undefined' && VIEW.cur !== 'analyze') viewSet('analyze');
@@ -13770,6 +13771,7 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
   const pinned = STX.pinned.includes(sym), inWl = typeof WL !== 'undefined' && (WL.rows || []).some(r => r.ticker === sym);
   document.body.insertAdjacentHTML('beforeend', `<div id="stx-card" class="fwd-sheet" role="dialog" aria-modal="true" aria-label="${esc(sym)} scorecard"><div class="fwd-card sc">
     <div class="sc-h"><div><b>${esc(sym)}</b><small>${esc(tv.desc || '')}</small></div><button type="button" class="sc-x" data-sc="x" aria-label="Close">✕</button></div>
+    ${typeof akAskAbout === 'function' ? `<button type="button" class="sc-ask" data-scask="1">✦ Ask Finny about this card</button>` : ''}
     <div class="sc-px"><b>$${st.price != null ? (+st.price).toFixed(2) : '–'}</b><span class="${(st.move ?? 0) >= 0 ? 'v2-up' : 'v2-dn'}">${st.move == null ? '' : `${st.move >= 0 ? '+' : ''}${(st.move * 100).toFixed(1)}%`}</span>
       <i>${esc(st.sector || '')}</i><i>${st.member ? 'S&amp;P 500' : 'outside S&amp;P'}</i></div>
     ${stxFactsCard(sym)}
@@ -13784,6 +13786,16 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
     <p class="sc-f">Past year after costs · one stock's record is mostly luck · not advice</p></div></div>`);
   const sh = document.getElementById('stx-card'), close = () => sh.remove();
   stxTradesFill(sym, sh);   // 2026-12-11: entries / exits per strategy (loaded once per stock)
+  // 2026-12-11 (owner: "ask the chatbot about the card with all this information in one click"): the card's text + every trade per strategy
+  sh.querySelector('[data-scask]')?.addEventListener('click', async () => {
+    const card = sh.querySelector('.fwd-card'); try { if (!STX_DET[sym]) await stxTradesFill(sym, sh); } catch (e) {}
+    const d = STX_DET[sym] || {}, shown = [...sh.querySelectorAll('[data-sctr]')].map(b => b.dataset.sctr), TB = d.trades_by_strat || {}, C = d.closes_1y || [];
+    const names = Object.fromEntries([...(st.buy_strats || []), ...(st.near_strats || []), ...(st.top_strats_1y || [])].map(x => [x.id, String(x.name || x.id).replace(/\s*\(.*$/, '')]));
+    const trades = Object.fromEntries(shown.filter(id => TB[id]).map(id => [names[id] || id, TB[id].map(t => ({entry: t[0], entry_price: t[2], exit: t[1], exit_price: t[3], ret_pct: +(t[4] * 100).toFixed(1), why: t[5]}))]));
+    const extra = {stock: sym, price: st.price, move_today: st.move, year_start_close: C[0] || null, latest_close: C[C.length - 1] || null, trades_per_strategy_past_year: trades,
+      note: 'Each trade is that strategy\'s own simulated trade (10 bp costs per side); one stock\'s record is mostly luck in our tests (combo_window_test, Dec 2026).'};
+    close(); akAskAbout(card, `scorecard: ${sym}`, `Explain this ${sym} scorecard: what it shows, which strategies buy it and why, how each one's trades on ${sym} went (entries, exits, best and worst), and what the risks are.`, extra);
+  });
   sh.addEventListener('click', async e => {
     if (e.target === sh) return close(); const b = e.target.closest('[data-sc]'); if (!b) return; const a = b.dataset.sc;
     if (a === 'x') return close();

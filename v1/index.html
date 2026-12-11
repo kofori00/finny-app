@@ -7060,8 +7060,8 @@ function akElData(el) {
   out.text = (el.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 4500);
   return out;
 }
-function akAskAbout(el, title, q) {
-  AK.focus = {what: String(title || 'this part of the app').slice(0, 120), view: typeof VIEW !== 'undefined' ? VIEW.cur : null, ...akElData(el), at: Date.now()};
+function akAskAbout(el, title, q, extra) {   // extra (2026-12-11): structured data of the element (e.g. a scorecard's trades per strategy)
+  AK.focus = {what: String(title || 'this part of the app').slice(0, 120), view: typeof VIEW !== 'undefined' ? VIEW.cur : null, ...akElData(el), ...(extra || {}), at: Date.now()};
   const box = document.getElementById('ak-q'); if (!box) return;
   box.value = q || `Explain "${AK.focus.what}" on my screen: what does it show, what stands out, and how should I read it?`;
   if (typeof viewSet === 'function' && typeof VIEW !== 'undefined' && VIEW.cur !== 'analyze') viewSet('analyze');
