@@ -1396,54 +1396,6 @@
   .ng-ask:hover,.ux-ask:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
   .stx-intra{margin:8px 0;padding:9px 11px;border-radius:10px;font-size:12px;line-height:1.4;background:color-mix(in srgb,#e0a64a 14%,transparent);color:#e0a64a} .stx-intra b{color:inherit} .stx-intra button{display:block;margin-top:7px;border:0;border-radius:999px;padding:6px 12px;font-weight:800;background:#e0a64a;color:#1b1406;cursor:pointer}
   .stx2-late{display:block;font-size:11px;color:var(--muted);margin-top:2px} .stx2-late em{font-style:normal;font-size:9.5px;padding:0 5px;border-radius:4px;background:color-mix(in srgb,#e0a64a 16%,transparent);color:#e0a64a;margin-left:3px}
-  /* ===== v4 visual layer (2026-12-11, owner: "more images and interaction, more opaqueness, a modern feel"; MIXED surfaces; then the owner's
-     Canva design "Brown Sand and Golden Modern Morocco" -> "blend: sage colours, this layout" + "use those (contrast and gradients)":
-     FLAT high-contrast backgrounds, heavy uppercase section titles, ONE warm accent (terracotta) for small labels / dashes, hairline
-     dividers and outlined boxes, gradients only inside the section images. Additive: delete this block + v4.js to roll back. */
-  :root,:root:not([data-theme="dark"]){--bg:#eceee6;--surface:#f7f8f3;--surface-2:#e5e9de;--surface-3:#dbe0d3;--border:rgba(20,34,25,.16);
-    --ink:#132018;--ink-2:#3c4a40;--muted:#6c776c;--glass:rgba(247,248,243,.74);--glass-2:rgba(247,248,243,.6);--glass-line:rgba(20,34,25,.12);
-    --v4-warm:#b55f35;--v4-dune1:#f4dcb6;--v4-dune2:#e7ad78;--v4-dune3:#c66d3f;--v4-dune4:#8f4a2a}
-  [data-theme="dark"]{--bg:#0e1913;--surface:#142219;--surface-2:#1a2b21;--surface-3:#21352a;--border:rgba(241,234,223,.13);
-    --ink:#f2ebe0;--ink-2:#cfc7ba;--muted:#939b8f;--glass:rgba(20,34,25,.76);--glass-2:rgba(26,43,33,.66);--glass-line:rgba(241,234,223,.1);
-    --v4-warm:#df9064;--v4-dune1:#2a3d2f;--v4-dune2:#8a5a38;--v4-dune3:#c9794a;--v4-dune4:#5c3321}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1913;--surface:#142219;--surface-2:#1a2b21;--surface-3:#21352a;--border:rgba(241,234,223,.13);
-    --ink:#f2ebe0;--ink-2:#cfc7ba;--muted:#939b8f;--glass:rgba(20,34,25,.76);--glass-2:rgba(26,43,33,.66);--glass-line:rgba(241,234,223,.1);
-    --v4-warm:#df9064;--v4-dune1:#2a3d2f;--v4-dune2:#8a5a38;--v4-dune3:#c9794a;--v4-dune4:#5c3321}}
-  body{background:var(--bg)}
-  /* glass (navigation, bars, sheets) */
-  #ux-bar,.vt,body.dk #dk-nav,.fwd-card,.ak-fab,#fwd-toast,.ux-js-card{background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
-    border:1px solid var(--glass-line)!important;box-shadow:0 12px 36px -18px rgba(0,0,0,.35)!important}
-  .fwd-sheet{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-  /* solid, flat, outlined data cards with hairlines (no soft shadows) */
-  .panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:none}
-  .panel hr,.panel .hr{border:0;border-top:1px solid var(--border)}
-  /* heavy uppercase section titles + warm dash, small uppercase captions in the one warm accent */
-  .sec b{font:900 clamp(22px,6.2vw,34px)/.95 var(--font-display);text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
-  .sec > div > span{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;font-weight:700;color:var(--v4-warm);margin-top:6px}
-  .sec > div > span::before{content:"";display:inline-block;width:18px;height:2px;background:var(--v4-warm);vertical-align:middle;margin-right:8px}
-  .panel-title{color:var(--v4-warm)!important;letter-spacing:.12em}
-  .panel-title::before{content:"";display:inline-block;width:16px;height:2px;background:var(--v4-warm);margin-right:8px;vertical-align:middle}
-  /* section images: the only gradients, a warm dune landscape next to each section title (light = desert day, dark = dusk) */
-  .sec{gap:14px}
-  .sec::after{content:"";flex:0 0 min(34%,170px);height:72px;margin-left:auto;border-radius:4px;border:1px solid var(--border);
-    background:radial-gradient(130% 70% at 25% 115%,var(--v4-dune4) 0 38%,transparent 39%),radial-gradient(120% 80% at 85% 125%,var(--v4-dune3) 0 45%,transparent 46%),
-      radial-gradient(160% 70% at 55% 135%,var(--v4-dune2) 0 55%,transparent 56%),radial-gradient(24px 24px at 78% 30%,rgba(255,240,210,.9),rgba(255,240,210,0) 70%),
-      linear-gradient(180deg,var(--v4-dune1) 0%,color-mix(in srgb,var(--v4-dune2) 60%,var(--v4-dune1)) 70%,var(--v4-dune2) 100%)}
-  .sec:nth-of-type(3n+1)::after{background-position:0 0,0 0,0 0,0 0,0 0;filter:hue-rotate(-8deg)} .sec:nth-of-type(3n+2)::after{filter:saturate(1.15) hue-rotate(6deg)}
-  /* interactions */
-  button,.wlc,.trg-c,.stx2-tile,.hx,.an-bar,.stx2-fit,.dk-list button{transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s,opacity .2s}
-  button:active,.wlc:active,.trg-c:active,.stx2-tile:active,.hx:active,.an-bar:active,.stx2-fit:active{transform:scale(.97)}
-  @media (hover:hover){.wlc:hover,.stx2-tile:hover,.hx:hover,.an-bar:hover,.stx2-fit:hover,.trg-c:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px rgba(0,0,0,.35)}}
-  details[open]>*:not(summary){animation:v4open .28s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes v4open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-  body.dk .panel:not(.dk-off),body.dk .hero:not(.dk-off){animation:v4in .34s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes v4in{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}
-  /* mini charts */
-  .v4-spark{width:56px;height:18px;flex:none;display:inline-block;vertical-align:middle;margin-left:6px;overflow:visible}
-  .v4-spark polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-  .v4-spark.up polyline{stroke:var(--good)} .v4-spark.dn polyline{stroke:var(--bad,#e5655a)}
-  .wlc-px .v4-spark{display:block;margin:3px 0 0 auto} .trg-c .v4-spark{width:40px;height:14px;margin-left:5px} .stx2-tm .v4-spark{display:block;width:100%;height:20px;margin:4px 0 0}
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   .t2-w p i{font-style:normal;font-size:10.5px;opacity:.85} .t2-w p i.lv{color:var(--good)} .t2-w p i.cl{color:var(--muted)} .t2-w p.off{opacity:.5}
   .t2-w p.sell span{color:var(--bad,#e5655a)} .t2-w p.buy span{color:var(--good)} .t2-w p b[data-t]{cursor:pointer}
   .wlc-sig{filter:grayscale(1);opacity:.45} .wlc-sig.on{filter:none;opacity:1}
@@ -2121,6 +2073,56 @@
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1315"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..800;1,14..32,400..700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style id="v4css">
+  /* ===== v4 visual layer (2026-12-11, owner: "more images and interaction, more opaqueness, a modern feel"; MIXED surfaces; then the owner's
+     Canva design "Brown Sand and Golden Modern Morocco" -> "blend: sage colours, this layout" + "use those (contrast and gradients)":
+     FLAT high-contrast backgrounds, heavy uppercase section titles, ONE warm accent (terracotta) for small labels / dashes, hairline
+     dividers and outlined boxes, gradients only inside the section images. Additive: delete this block + v4.js to roll back. */
+  :root,:root:not([data-theme="dark"]){--bg:#eceee6;--surface:#f7f8f3;--surface-2:#e5e9de;--surface-3:#dbe0d3;--border:rgba(20,34,25,.16);
+    --ink:#132018;--ink-2:#3c4a40;--muted:#6c776c;--glass:rgba(247,248,243,.74);--glass-2:rgba(247,248,243,.6);--glass-line:rgba(20,34,25,.12);
+    --v4-warm:#b55f35;--v4-dune1:#f4dcb6;--v4-dune2:#e7ad78;--v4-dune3:#c66d3f;--v4-dune4:#8f4a2a}
+  [data-theme="dark"]{--bg:#0e1913;--surface:#142219;--surface-2:#1a2b21;--surface-3:#21352a;--border:rgba(241,234,223,.13);
+    --ink:#f2ebe0;--ink-2:#cfc7ba;--muted:#939b8f;--glass:rgba(20,34,25,.76);--glass-2:rgba(26,43,33,.66);--glass-line:rgba(241,234,223,.1);
+    --v4-warm:#df9064;--v4-dune1:#2a3d2f;--v4-dune2:#8a5a38;--v4-dune3:#c9794a;--v4-dune4:#5c3321}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1913;--surface:#142219;--surface-2:#1a2b21;--surface-3:#21352a;--border:rgba(241,234,223,.13);
+    --ink:#f2ebe0;--ink-2:#cfc7ba;--muted:#939b8f;--glass:rgba(20,34,25,.76);--glass-2:rgba(26,43,33,.66);--glass-line:rgba(241,234,223,.1);
+    --v4-warm:#df9064;--v4-dune1:#2a3d2f;--v4-dune2:#8a5a38;--v4-dune3:#c9794a;--v4-dune4:#5c3321}}
+  body{background:var(--bg)}
+  /* glass (navigation, bars, sheets) */
+  #ux-bar,.vt,body.dk #dk-nav,.fwd-card,.ak-fab,#fwd-toast,.ux-js-card{background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid var(--glass-line)!important;box-shadow:0 12px 36px -18px rgba(0,0,0,.35)!important}
+  .fwd-sheet{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  /* solid, flat, outlined data cards with hairlines (no soft shadows) */
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:none}
+  .panel hr,.panel .hr{border:0;border-top:1px solid var(--border)}
+  /* heavy uppercase section titles + warm dash, small uppercase captions in the one warm accent */
+  .sec b{font:900 clamp(22px,6.2vw,34px)/.95 var(--font-display);text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
+  .sec > div > span{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;font-weight:700;color:var(--v4-warm);margin-top:6px}
+  .sec > div > span::before{content:"";display:inline-block;width:18px;height:2px;background:var(--v4-warm);vertical-align:middle;margin-right:8px}
+  .panel-title{color:var(--v4-warm)!important;letter-spacing:.12em}
+  .panel-title::before{content:"";display:inline-block;width:16px;height:2px;background:var(--v4-warm);margin-right:8px;vertical-align:middle}
+  /* section images: the only gradients, a warm dune landscape next to each section title (light = desert day, dark = dusk) */
+  .sec{gap:14px}
+  .sec::after{content:"";flex:0 0 min(34%,170px);height:72px;margin-left:auto;border-radius:4px;border:1px solid var(--border);
+    background:radial-gradient(130% 70% at 25% 115%,var(--v4-dune4) 0 38%,transparent 39%),radial-gradient(120% 80% at 85% 125%,var(--v4-dune3) 0 45%,transparent 46%),
+      radial-gradient(160% 70% at 55% 135%,var(--v4-dune2) 0 55%,transparent 56%),radial-gradient(24px 24px at 78% 30%,rgba(255,240,210,.9),rgba(255,240,210,0) 70%),
+      linear-gradient(180deg,var(--v4-dune1) 0%,color-mix(in srgb,var(--v4-dune2) 60%,var(--v4-dune1)) 70%,var(--v4-dune2) 100%)}
+  .sec:nth-of-type(3n+1)::after{background-position:0 0,0 0,0 0,0 0,0 0;filter:hue-rotate(-8deg)} .sec:nth-of-type(3n+2)::after{filter:saturate(1.15) hue-rotate(6deg)}
+  /* interactions */
+  button,.wlc,.trg-c,.stx2-tile,.hx,.an-bar,.stx2-fit,.dk-list button{transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s,opacity .2s}
+  button:active,.wlc:active,.trg-c:active,.stx2-tile:active,.hx:active,.an-bar:active,.stx2-fit:active{transform:scale(.97)}
+  @media (hover:hover){.wlc:hover,.stx2-tile:hover,.hx:hover,.an-bar:hover,.stx2-fit:hover,.trg-c:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px rgba(0,0,0,.35)}}
+  details[open]>*:not(summary){animation:v4open .28s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes v4open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  body.dk .panel:not(.dk-off),body.dk .hero:not(.dk-off){animation:v4in .34s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes v4in{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}
+  /* mini charts */
+  .v4-spark{width:56px;height:18px;flex:none;display:inline-block;vertical-align:middle;margin-left:6px;overflow:visible}
+  .v4-spark polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .v4-spark.up polyline{stroke:var(--good)} .v4-spark.dn polyline{stroke:var(--bad,#e5655a)}
+  .wlc-px .v4-spark{display:block;margin:3px 0 0 auto} .trg-c .v4-spark{width:40px;height:14px;margin-left:5px} .stx2-tm .v4-spark{display:block;width:100%;height:20px;margin:4px 0 0}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
