@@ -2078,16 +2078,31 @@
      Canva design "Brown Sand and Golden Modern Morocco" -> "blend: sage colours, this layout" + "use those (contrast and gradients)":
      FLAT high-contrast backgrounds, heavy uppercase section titles, ONE warm accent (terracotta) for small labels / dashes, hairline
      dividers and outlined boxes, gradients only inside the section images. Additive: delete this block + v4.js to roll back. */
-  :root,:root:not([data-theme="dark"]){--bg:#eceee6;--surface:#f7f8f3;--surface-2:#e5e9de;--surface-3:#dbe0d3;--border:rgba(20,34,25,.16);
-    --ink:#132018;--ink-2:#3c4a40;--muted:#6c776c;--glass:rgba(247,248,243,.74);--glass-2:rgba(247,248,243,.6);--glass-line:rgba(20,34,25,.12);
-    --v4-warm:#b55f35;--v4-dune1:#f4dcb6;--v4-dune2:#e7ad78;--v4-dune3:#c66d3f;--v4-dune4:#8f4a2a}
-  [data-theme="dark"]{--bg:#0e1913;--surface:#142219;--surface-2:#1a2b21;--surface-3:#21352a;--border:rgba(241,234,223,.13);
-    --ink:#f2ebe0;--ink-2:#cfc7ba;--muted:#939b8f;--glass:rgba(20,34,25,.76);--glass-2:rgba(26,43,33,.66);--glass-line:rgba(241,234,223,.1);
-    --v4-warm:#df9064;--v4-dune1:#2a3d2f;--v4-dune2:#8a5a38;--v4-dune3:#c9794a;--v4-dune4:#5c3321}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1913;--surface:#142219;--surface-2:#1a2b21;--surface-3:#21352a;--border:rgba(241,234,223,.13);
-    --ink:#f2ebe0;--ink-2:#cfc7ba;--muted:#939b8f;--glass:rgba(20,34,25,.76);--glass-2:rgba(26,43,33,.66);--glass-line:rgba(241,234,223,.1);
-    --v4-warm:#df9064;--v4-dune1:#2a3d2f;--v4-dune2:#8a5a38;--v4-dune3:#c9794a;--v4-dune4:#5c3321}}
-  body{background:var(--bg)}
+  @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Poppins:wght@600;700&display=swap');
+  /* 2026-12-11 (owner: "doesn't have the colour palette and gradient of the Canva examples"): the designs' OWN palettes.
+     LIGHT = Morocco (sand, chocolate brown, terracotta, hazy desert light); DARK = Angola (espresso, amber bokeh glow, cream -> sand titles).
+     Gains / losses keep green / red. */
+  :root,:root:not([data-theme="dark"]){--bg:#eee7df;--surface:#f7f2ec;--surface-2:#ebe2d7;--surface-3:#dfd3c5;--border:rgba(58,35,22,.16);
+    --ink:#3a2316;--ink-2:#674a38;--muted:#947a67;--accent:#c2653a;--accent-2:#d9834f;--accent-ink:#fff6ee;--accent-soft:rgba(194,101,58,.13);--lime:#c2653a;--lime-ink:#fff6ee;
+    --good:#3d7a47;--bad:#b4372b;--glass:rgba(247,242,236,.74);--glass-2:rgba(247,242,236,.6);--glass-line:rgba(58,35,22,.12);
+    --v4-warm:#c2653a;--v4-dune1:#f6efe6;--v4-dune2:#ecc9a3;--v4-dune3:#d99a6c;--v4-dune4:#c0703f;
+    --v4-bg:radial-gradient(90% 55% at 100% 0%,rgba(236,180,130,.30),transparent 60%),linear-gradient(180deg,#f4efe9 0%,#eee7df 40%,#ead8c4 100%)}
+  [data-theme="dark"]{--bg:#140b07;--surface:#1e130c;--surface-2:#28190f;--surface-3:#332116;--border:rgba(243,226,206,.12);
+    --ink:#f3e6d6;--ink-2:#d8c4ad;--muted:#a48c76;--accent:#e2a56c;--accent-2:#f1bd88;--accent-ink:#1e130c;--accent-soft:rgba(226,165,108,.15);--lime:#e2a56c;--lime-ink:#1e130c;
+    --good:#6fcf8a;--bad:#ff7d5e;--glass:rgba(30,19,12,.72);--glass-2:rgba(40,25,15,.62);--glass-line:rgba(243,226,206,.1);
+    --v4-warm:#e2a56c;--v4-dune1:#2a170c;--v4-dune2:#6b3c1f;--v4-dune3:#b0673a;--v4-dune4:#4a2614;
+    --v4-bg:radial-gradient(55% 40% at 22% 18%,rgba(190,110,55,.30),transparent 62%),radial-gradient(45% 38% at 88% 62%,rgba(140,70,30,.22),transparent 62%),
+      radial-gradient(18% 14% at 65% 30%,rgba(230,150,90,.10),transparent 70%),radial-gradient(12% 10% at 40% 80%,rgba(230,150,90,.08),transparent 70%),#140b07}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#140b07;--surface:#1e130c;--surface-2:#28190f;--surface-3:#332116;--border:rgba(243,226,206,.12);
+    --ink:#f3e6d6;--ink-2:#d8c4ad;--muted:#a48c76;--accent:#e2a56c;--accent-2:#f1bd88;--accent-ink:#1e130c;--accent-soft:rgba(226,165,108,.15);--lime:#e2a56c;--lime-ink:#1e130c;
+    --good:#6fcf8a;--bad:#ff7d5e;--glass:rgba(30,19,12,.72);--glass-2:rgba(40,25,15,.62);--glass-line:rgba(243,226,206,.1);
+    --v4-warm:#e2a56c;--v4-dune1:#2a170c;--v4-dune2:#6b3c1f;--v4-dune3:#b0673a;--v4-dune4:#4a2614;
+    --v4-bg:radial-gradient(55% 40% at 22% 18%,rgba(190,110,55,.30),transparent 62%),radial-gradient(45% 38% at 88% 62%,rgba(140,70,30,.22),transparent 62%),
+      radial-gradient(18% 14% at 65% 30%,rgba(230,150,90,.10),transparent 70%),radial-gradient(12% 10% at 40% 80%,rgba(230,150,90,.08),transparent 70%),#140b07}}
+  body{background:var(--v4-bg)!important;background-attachment:fixed!important}
+  /* the hero = the designs' title-over-landscape opening page */
+  .hero{background:radial-gradient(130% 60% at 20% 120%,var(--v4-dune4) 0 30%,transparent 31%),radial-gradient(120% 55% at 90% 125%,var(--v4-dune3) 0 36%,transparent 37%),
+    radial-gradient(150% 60% at 50% 140%,var(--v4-dune2) 0 48%,transparent 49%),linear-gradient(180deg,var(--v4-dune1) 0%,var(--v4-dune1) 45%,var(--v4-dune2) 100%)!important;border:0!important;border-radius:6px!important}
   /* glass (navigation, bars, sheets) */
   #ux-bar,.vt,body.dk #dk-nav,.fwd-card,.ak-fab,#fwd-toast,.ux-js-card{background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
     border:1px solid var(--glass-line)!important;box-shadow:0 12px 36px -18px rgba(0,0,0,.35)!important}
@@ -2096,7 +2111,12 @@
   .panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:none}
   .panel hr,.panel .hr{border:0;border-top:1px solid var(--border)}
   /* heavy uppercase section titles + warm dash, small uppercase captions in the one warm accent */
-  .sec b{font:900 clamp(22px,6.2vw,34px)/.95 var(--font-display);text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
+  .sec b{font-family:'Archivo',var(--font-display);font-weight:900;font-stretch:125%;font-variation-settings:'wdth' 125;font-size:clamp(22px,6vw,34px);line-height:.95;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
+  [data-theme="dark"] .sec b{font-family:'Poppins',var(--font-display);font-weight:700;font-stretch:normal;font-variation-settings:normal;text-transform:lowercase;letter-spacing:-.02em;
+    background:linear-gradient(90deg,#f7eee3 0%,#e9d3bb 55%,#c9a07c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  [data-theme="dark"] .sec b::after{content:"."}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sec b{font-family:'Poppins',var(--font-display);font-weight:700;font-stretch:normal;font-variation-settings:normal;text-transform:lowercase;letter-spacing:-.02em;
+    background:linear-gradient(90deg,#f7eee3 0%,#e9d3bb 55%,#c9a07c 100%);-webkit-background-clip:text;background-clip:text;color:transparent} :root:not([data-theme="light"]) .sec b::after{content:"."}}
   .sec > div > span{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;font-weight:700;color:var(--v4-warm);margin-top:6px}
   .sec > div > span::before{content:"";display:inline-block;width:18px;height:2px;background:var(--v4-warm);vertical-align:middle;margin-right:8px}
   .panel-title{color:var(--v4-warm)!important;letter-spacing:.12em}
