@@ -2165,6 +2165,13 @@
   .sc-tvs{font-size:11.5px;margin:4px 0 2px;color:var(--ink-2)} .sc-tvs small{display:block;color:var(--muted);font-size:10px}
   .sc-tl>summary{cursor:pointer;font-size:11.5px;color:var(--accent)} .sc-tl p{display:flex;gap:8px;align-items:baseline;font-size:11.5px;margin:4px 0;border-top:1px solid var(--border);padding-top:4px}
   .sc-tl p span{flex:1} .sc-tl p small{color:var(--muted);font-size:10px}
+  .sc-tv .lb{font-size:8.6px;fill:var(--ink-2);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round} .sc-tv .lb .lr{font-weight:800}
+  .sc-tv .lb.up .lr,.sc-tv .hl2.up{fill:var(--good)} .sc-tv .lb.dn .lr,.sc-tv .hl2.dn{fill:var(--bad)}
+  .sc-tv .hl2{font-size:8.4px;font-weight:800;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+  .sc-tv .hl .bd{opacity:.26} .sc-tv .hl .tl{stroke-width:2.4} .sc-tv .hl .in{stroke-width:1.8}
+  .sc-tv g[data-k]{cursor:pointer} .sc-tv g.sel .bd{opacity:.42} .sc-tv g.sel .hb{opacity:1}
+  .sc-tvi{font-size:11.5px;margin:4px 0 0;color:var(--ink-2)} .sc-tb{margin:6px 0 2px} .sc-tb>small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .sc-tb p{display:flex;gap:8px;align-items:baseline;font-size:11.5px;margin:4px 0;border-top:1px solid var(--border);padding-top:4px} .sc-tb p span{flex:1} .sc-tb p small{color:var(--muted);font-size:10px}
 </style>
 </head>
 <body>
@@ -13700,26 +13707,42 @@ async function stxTradesFill(sym, root) {
   const d = STX_DET[sym], C = d.closes_1y || [], TB = d.trades_by_strat || {};
   for (const b of boxes) { const T = (TB[b.dataset.sctr] || []).slice().sort((a, c) => a[0].localeCompare(c[0])); b.innerHTML = T.length && C.length > 5 ? stxTradeViz(T, C, sym) : '<p class="mu">No trades of this strategy on this stock in the past year.</p>'; }
 }
-function stxTradeViz(T, C, sym) {
-  const W = 340, H1 = 96, H2 = 46, G = 10, H = H1 + G + H2 + 14, di = new Map(C.map((c, i) => [c[0], i])), n = C.length;
+function stxTradeViz(T, C, sym) {   // 2026-12-11 v2 (owner: "I don't see the entry / exit prices with the most returns highlighted")
+  const W = 340, H1 = 110, H2 = 50, G = 12, H = H1 + G + H2 + 14, di = new Map(C.map((c, i) => [c[0], i])), n = C.length;
   const ix = dt => { if (di.has(dt)) return di.get(dt); let k = C.findIndex(c => c[0] >= dt); return k < 0 ? n - 1 : k; };
   const X = i => 4 + i / Math.max(1, n - 1) * (W - 8), ps = C.map(c => c[1]).concat(T.flatMap(t => [t[2], t[3]]));
-  const lo = Math.min(...ps), hi = Math.max(...ps), Y = p => 4 + (1 - (p - lo) / (hi - lo || 1)) * (H1 - 8);
-  const mx = Math.max(0.01, ...T.map(t => Math.abs(t[4]))), base = H1 + G + H2 / 2, Yr = r => base - r / mx * (H2 / 2 - 2);
-  const P = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, dd = s => new Date(s + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+  const lo = Math.min(...ps), hi = Math.max(...ps), Y = p => 14 + (1 - (p - lo) / (hi - lo || 1)) * (H1 - 22);
+  const mx = Math.max(0.01, ...T.map(t => Math.abs(t[4]))), base = H1 + G + H2 / 2, Yr = r => base - r / mx * (H2 / 2 - 6);
+  const P = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, dd = s => new Date(s + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}), $ = v => `$${(+v).toFixed(2)}`;
+  // highlighted: the 3 best winners + the worst loser
+  const byR = T.map((t, k) => [k, t[4]]).sort((a, b) => b[1] - a[1]), hl = new Set([...byR.filter(x => x[1] > 0).slice(0, 3).map(x => x[0]), ...(byR.length && byR[byR.length - 1][1] < 0 ? [byR[byR.length - 1][0]] : [])]);
   const line = C.map((c, i) => `${X(i).toFixed(1)},${Y(c[1]).toFixed(1)}`).join(' ');
-  const bands = T.map(t => { const a = X(ix(t[0])), b = X(ix(t[1])), up = t[4] >= 0, w = Math.max(2, b - a);
-    return `<g class="${up ? 'w' : 'l'}"><title>${dd(t[0])} $${(+t[2]).toFixed(2)} → ${dd(t[1])} $${(+t[3]).toFixed(2)} · ${P(t[4])} · ${t[5]}</title>
+  let flip = 0;
+  const g = T.map((t, k) => { const a = X(ix(t[0])), b = X(ix(t[1])), up = t[4] >= 0, w = Math.max(2, b - a), h = hl.has(k), ye = Y(t[3]);
+    const lab = h ? (() => { const above = (flip++ % 2 === 0), ty = above ? Math.max(9, Math.min(Y(t[2]), ye) - 7) : Math.min(H1 - 2, Math.max(Y(t[2]), ye) + 13), tx = Math.min(W - 4, Math.max(4, a + w / 2));
+      return `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${tx > W - 70 ? 'end' : tx < 70 ? 'start' : 'middle'}" class="lb ${up ? 'up' : 'dn'}"><tspan class="lr">${P(t[4])}</tspan> ${$(t[2])}→${$(t[3])}</text>`; })() : '';
+    return `<g class="${up ? 'w' : 'l'}${h ? ' hl' : ''}" data-k="${k}" tabindex="0"><title>${dd(t[0])} ${$(t[2])} → ${dd(t[1])} ${$(t[3])} · ${P(t[4])} · ${t[5]}</title>
       <rect x="${a.toFixed(1)}" y="2" width="${w.toFixed(1)}" height="${H1 - 4}" class="bd"/>
-      <line x1="${a.toFixed(1)}" y1="${Y(t[2]).toFixed(1)}" x2="${(a + w).toFixed(1)}" y2="${Y(t[3]).toFixed(1)}" class="tl"/>
-      <circle cx="${a.toFixed(1)}" cy="${Y(t[2]).toFixed(1)}" r="2.6" class="in"/><rect x="${(a + w - 2.4).toFixed(1)}" y="${(Y(t[3]) - 2.4).toFixed(1)}" width="4.8" height="4.8" transform="rotate(45 ${(a + w).toFixed(1)} ${Y(t[3]).toFixed(1)})" class="out"/>
-      <rect x="${a.toFixed(1)}" y="${Math.min(base, Yr(t[4])).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1, Math.abs(Yr(t[4]) - base)).toFixed(1)}" class="hb"/></g>`; }).join('');
+      <line x1="${a.toFixed(1)}" y1="${Y(t[2]).toFixed(1)}" x2="${(a + w).toFixed(1)}" y2="${ye.toFixed(1)}" class="tl"/>
+      <circle cx="${a.toFixed(1)}" cy="${Y(t[2]).toFixed(1)}" r="${h ? 3.4 : 2.6}" class="in"/><rect x="${(a + w - 2.6).toFixed(1)}" y="${(ye - 2.6).toFixed(1)}" width="5.2" height="5.2" transform="rotate(45 ${(a + w).toFixed(1)} ${ye.toFixed(1)})" class="out"/>
+      ${lab}
+      <rect x="${a.toFixed(1)}" y="${Math.min(base, Yr(t[4])).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1, Math.abs(Yr(t[4]) - base)).toFixed(1)}" class="hb"/>
+      ${h ? `<text x="${Math.min(W - 4, a + w / 2).toFixed(1)}" y="${(t[4] >= 0 ? Yr(t[4]) - 2 : Yr(t[4]) + 9).toFixed(1)}" text-anchor="middle" class="hl2 ${up ? 'up' : 'dn'}">${P(t[4])}</text>` : ''}</g>`; }).join('');
   const won = T.filter(t => t[4] > 0).length, tot = T.reduce((e, t) => e * (1 + t[4]), 1) - 1, avg = T.reduce((z, t) => z + t[4], 0) / T.length;
-  return `<div class="sc-tv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.length} trades on ${esc(sym)}">
-    <polyline points="${line}" class="pl"/>${bands}<line x1="0" x2="${W}" y1="${base}" y2="${base}" class="ax"/>
+  const row = t => `<p><span>${dd(t[0])} <b>${$(t[2])}</b> → ${dd(t[1])} <b>${$(t[3])}</b></span><b class="${t[4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(t[4])}</b><small>${esc(t[5])}</small></p>`;
+  const best = [...hl].map(k => T[k]).sort((a, b) => b[4] - a[4]);
+  const id = 'tv' + Math.random().toString(36).slice(2, 8);
+  setTimeout(() => { const el = document.getElementById(id); if (!el) return; const info = el.querySelector('.sc-tvi');
+    el.querySelectorAll('g[data-k]').forEach(gg => { const on = () => { const t = T[+gg.dataset.k]; el.querySelectorAll('g.sel').forEach(x => x.classList.remove('sel')); gg.classList.add('sel');
+      info.innerHTML = `<b>${dd(t[0])} ${$(t[2])}</b> → <b>${dd(t[1])} ${$(t[3])}</b> · <b class="${t[4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(t[4])}</b> · ${esc(t[5])} · held ${Math.max(0, ix(t[1]) - ix(t[0]))} days`; };
+      gg.addEventListener('click', on); gg.addEventListener('keydown', e => { if (e.key === 'Enter') on(); }); }); }, 0);
+  return `<div class="sc-tv" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.length} trades on ${esc(sym)}">
+    <polyline points="${line}" class="pl"/>${g}<line x1="0" x2="${W}" y1="${base}" y2="${base}" class="ax"/>
     <text x="4" y="${H - 2}" class="tx">${dd(C[0][0])}</text><text x="${W - 4}" y="${H - 2}" text-anchor="end" class="tx">${dd(C[n - 1][0])}</text></svg>
-    <p class="sc-tvs"><b>${T.length} trades</b> · ${won} won · avg <b class="${avg >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg)}</b> · total <b class="${tot >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot)}</b> <small>● entry ◆ exit · bars = return of each trade</small></p>
-    <details class="sc-tl"><summary>Every trade</summary>${T.slice().reverse().map(t => `<p><span>${dd(t[0])} <b>$${(+t[2]).toFixed(2)}</b> → ${dd(t[1])} <b>$${(+t[3]).toFixed(2)}</b></span><b class="${t[4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(t[4])}</b><small>${esc(t[5])}</small></p>`).join('')}</details></div>`;
+    <p class="sc-tvi">${best.length ? `<b>Best: ${dd(best[0][0])} ${$(best[0][2])}</b> → <b>${dd(best[0][1])} ${$(best[0][3])}</b> · <b class="${best[0][4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(best[0][4])}</b> · tap a trade for its prices` : 'Tap a trade for its prices'}</p>
+    <p class="sc-tvs"><b>${T.length} trades</b> · ${won} won · avg <b class="${avg >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg)}</b> · total <b class="${tot >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot)}</b> <small>● entry price ◆ exit price · bars = each trade's return · highlighted: the 3 best and the worst</small></p>
+    ${best.length ? `<div class="sc-tb"><small>Best and worst trades</small>${best.map(row).join('')}</div>` : ''}
+    <details class="sc-tl"><summary>Every trade (${T.length})</summary>${T.slice().reverse().map(row).join('')}</details></div>`;
 }
 function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and cluttered, make it more visually appealing and simple"): one verdict, details on demand
   const st = (R.stocks || []).find(x => x.symbol === sym); if (!st) return;
