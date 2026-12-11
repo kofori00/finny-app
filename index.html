@@ -2154,6 +2154,17 @@
   #ux-bar{position:sticky}
   #ux-bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--v4-kente);opacity:.75;pointer-events:none}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  /* 2026-12-11: per-strategy trade chart on the screener scorecard (entries / exits + returns histogram) */
+  .sc-tv{margin:8px 0 4px} .sc-tv svg{width:100%;height:auto;display:block}
+  .sc-tv .pl{fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.75}
+  .sc-tv .bd{opacity:.12} .sc-tv .w .bd,.sc-tv .w .hb{fill:var(--good)} .sc-tv .l .bd,.sc-tv .l .hb{fill:var(--bad)}
+  .sc-tv .tl{stroke-width:1.6} .sc-tv .w .tl{stroke:var(--good)} .sc-tv .l .tl{stroke:var(--bad)}
+  .sc-tv .in{fill:var(--surface);stroke:var(--ink);stroke-width:1.2} .sc-tv .w .out{fill:var(--good)} .sc-tv .l .out{fill:var(--bad)}
+  .sc-tv .hb{opacity:.85} .sc-tv .ax{stroke:var(--border);stroke-width:1} .sc-tv .tx{fill:var(--muted);font-size:9px}
+  .sc-tv g:hover .bd{opacity:.28}
+  .sc-tvs{font-size:11.5px;margin:4px 0 2px;color:var(--ink-2)} .sc-tvs small{display:block;color:var(--muted);font-size:10px}
+  .sc-tl>summary{cursor:pointer;font-size:11.5px;color:var(--accent)} .sc-tl p{display:flex;gap:8px;align-items:baseline;font-size:11.5px;margin:4px 0;border-top:1px solid var(--border);padding-top:4px}
+  .sc-tl p span{flex:1} .sc-tl p small{color:var(--muted);font-size:10px}
 </style>
 </head>
 <body>
@@ -13678,6 +13689,38 @@ function stxNet(box, R, tierMatch) {
 }
 // scorecard sheet for one stock of the pool: header facts, status + best strategy, every buying / near strategy in full (stxWhy), its top
 // strategies over the past year, and actions (full stock check, forward test / TradingView menu, watchlist, pin)
+// 2026-12-11 (owner: "the entries and exits of each buy in this section, per strategy, with a nice visual continuous histogram of the entry
+// and exit price with returns"): stoxy-pool {symbols: [sym], detail: true} -> every trade of every strategy on the stock in the past year
+// ([entry, exit, entry price, exit price, net, why]) + the year's closes. Per strategy card: price line with each trade as a band from entry
+// (●) to exit (◆), green = won / red = lost, and under it the returns as a continuous histogram on the same time axis; the list folds below.
+const STX_DET = {};
+async function stxTradesFill(sym, root) {
+  const boxes = [...root.querySelectorAll('[data-sctr]')]; if (!boxes.length) return;
+  try { if (!STX_DET[sym]) { const j = await stxPoolCall({symbols: [sym], detail: true}); STX_DET[sym] = (j?.stocks || [])[0] || {}; } } catch (e) { STX_DET[sym] = {}; }
+  const d = STX_DET[sym], C = d.closes_1y || [], TB = d.trades_by_strat || {};
+  for (const b of boxes) { const T = (TB[b.dataset.sctr] || []).slice().sort((a, c) => a[0].localeCompare(c[0])); b.innerHTML = T.length && C.length > 5 ? stxTradeViz(T, C, sym) : '<p class="mu">No trades of this strategy on this stock in the past year.</p>'; }
+}
+function stxTradeViz(T, C, sym) {
+  const W = 340, H1 = 96, H2 = 46, G = 10, H = H1 + G + H2 + 14, di = new Map(C.map((c, i) => [c[0], i])), n = C.length;
+  const ix = dt => { if (di.has(dt)) return di.get(dt); let k = C.findIndex(c => c[0] >= dt); return k < 0 ? n - 1 : k; };
+  const X = i => 4 + i / Math.max(1, n - 1) * (W - 8), ps = C.map(c => c[1]).concat(T.flatMap(t => [t[2], t[3]]));
+  const lo = Math.min(...ps), hi = Math.max(...ps), Y = p => 4 + (1 - (p - lo) / (hi - lo || 1)) * (H1 - 8);
+  const mx = Math.max(0.01, ...T.map(t => Math.abs(t[4]))), base = H1 + G + H2 / 2, Yr = r => base - r / mx * (H2 / 2 - 2);
+  const P = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`, dd = s => new Date(s + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+  const line = C.map((c, i) => `${X(i).toFixed(1)},${Y(c[1]).toFixed(1)}`).join(' ');
+  const bands = T.map(t => { const a = X(ix(t[0])), b = X(ix(t[1])), up = t[4] >= 0, w = Math.max(2, b - a);
+    return `<g class="${up ? 'w' : 'l'}"><title>${dd(t[0])} $${(+t[2]).toFixed(2)} → ${dd(t[1])} $${(+t[3]).toFixed(2)} · ${P(t[4])} · ${t[5]}</title>
+      <rect x="${a.toFixed(1)}" y="2" width="${w.toFixed(1)}" height="${H1 - 4}" class="bd"/>
+      <line x1="${a.toFixed(1)}" y1="${Y(t[2]).toFixed(1)}" x2="${(a + w).toFixed(1)}" y2="${Y(t[3]).toFixed(1)}" class="tl"/>
+      <circle cx="${a.toFixed(1)}" cy="${Y(t[2]).toFixed(1)}" r="2.6" class="in"/><rect x="${(a + w - 2.4).toFixed(1)}" y="${(Y(t[3]) - 2.4).toFixed(1)}" width="4.8" height="4.8" transform="rotate(45 ${(a + w).toFixed(1)} ${Y(t[3]).toFixed(1)})" class="out"/>
+      <rect x="${a.toFixed(1)}" y="${Math.min(base, Yr(t[4])).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1, Math.abs(Yr(t[4]) - base)).toFixed(1)}" class="hb"/></g>`; }).join('');
+  const won = T.filter(t => t[4] > 0).length, tot = T.reduce((e, t) => e * (1 + t[4]), 1) - 1, avg = T.reduce((z, t) => z + t[4], 0) / T.length;
+  return `<div class="sc-tv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.length} trades on ${esc(sym)}">
+    <polyline points="${line}" class="pl"/>${bands}<line x1="0" x2="${W}" y1="${base}" y2="${base}" class="ax"/>
+    <text x="4" y="${H - 2}" class="tx">${dd(C[0][0])}</text><text x="${W - 4}" y="${H - 2}" text-anchor="end" class="tx">${dd(C[n - 1][0])}</text></svg>
+    <p class="sc-tvs"><b>${T.length} trades</b> · ${won} won · avg <b class="${avg >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg)}</b> · total <b class="${tot >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot)}</b> <small>● entry ◆ exit · bars = return of each trade</small></p>
+    <details class="sc-tl"><summary>Every trade</summary>${T.slice().reverse().map(t => `<p><span>${dd(t[0])} <b>$${(+t[2]).toFixed(2)}</b> → ${dd(t[1])} <b>$${(+t[3]).toFixed(2)}</b></span><b class="${t[4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(t[4])}</b><small>${esc(t[5])}</small></p>`).join('')}</details></div>`;
+}
 function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and cluttered, make it more visually appealing and simple"): one verdict, details on demand
   const st = (R.stocks || []).find(x => x.symbol === sym); if (!st) return;
   document.getElementById('stx-card')?.remove();
@@ -13694,6 +13737,7 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
       ${c ? `<div class="sc-bar"><i class="${c.cum >= 0 ? 'p' : 'n'}" style="width:${w.toFixed(0)}%"></i></div><div class="sc-st"><b class="${c.cum >= 0 ? 'v2-up' : 'v2-dn'}">${P(c.cum)}</b> on ${esc(sym)} this year · ${c.trades} trade${c.trades === 1 ? '' : 's'} · ${Math.round(c.win * 100)}% won</div>` : `<div class="sc-st">No trades on ${esc(sym)} this year</div>`}
       ${buy && pl ? `<div class="sc-plan"><span>Buy <b>$${(+pl.entry).toFixed(2)}</b></span>${pl.target ? `<span>Target <b>$${(+pl.target).toFixed(2)}</b></span>` : ''}${pl.stop ? `<span>Stop <b>$${(+pl.stop).toFixed(2)}</b></span>` : ''}${pl.max_days ? `<span><b>${pl.max_days}</b> days max</span>` : ''}</div>`
         : !buy && x.missing ? `<div class="sc-plan near"><span>Needs <b>${esc(String(x.missing).slice(0, 40))}</b></span></div>` : ''}
+      <div class="sc-trades" data-sctr="${esc(x.id)}"><p class="mu">Loading this strategy's trades on ${esc(sym)}…</p></div>
       <details class="sc-more"><summary>Details</summary>
         ${(x.rules || []).map(r => `<p class="${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'} ${esc(r.rule)}${/^(ret_rank|rank_in_sector)/.test(r.rule) ? '' : ` · now ${r.value == null ? '–' : (+r.value).toFixed(2)}`}</p>`).join('')}
         ${c?.avg != null ? `<p>Avg ${P(c.avg)} a trade · held ${c.held} days · best ${P(c.best)} · worst ${P(c.worst)}</p>` : ''}
@@ -13716,6 +13760,7 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
       ${inWl ? '' : '<button type="button" class="sc-ib" data-sc="wl" title="Add to watchlist">☆</button>'}<button type="button" class="sc-ib${pinned ? ' on' : ''}" data-sc="pin" title="${pinned ? 'Unpin' : 'Pin to the pool'}">📌</button></div>
     <p class="sc-f">Past year after costs · one stock's record is mostly luck · not advice</p></div></div>`);
   const sh = document.getElementById('stx-card'), close = () => sh.remove();
+  stxTradesFill(sym, sh);   // 2026-12-11: entries / exits per strategy (loaded once per stock)
   sh.addEventListener('click', async e => {
     if (e.target === sh) return close(); const b = e.target.closest('[data-sc]'); if (!b) return; const a = b.dataset.sc;
     if (a === 'x') return close();
