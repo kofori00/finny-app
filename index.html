@@ -2190,6 +2190,15 @@
   .sc-rg>span{margin-right:2px} .sc-rg button{all:unset;cursor:pointer;padding:3px 9px;border-radius:999px;border:1px solid var(--border);font-weight:700;font-size:11px}
   .sc-rg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .sc-rg label{display:inline-flex;align-items:center;gap:4px;font-size:11px} .sc-rg input[type=date]{background:var(--surface-2);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:2px 4px;font:inherit;font-size:11px;color-scheme:light dark}
+  /* 2026-12-12: interactive distribution */
+  .sc-dp svg{touch-action:pan-y;cursor:crosshair}
+  .sc-dp .xl{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2;opacity:.8} .sc-dp .xt{fill:var(--ink);font-size:9.5px;font-weight:800;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+  .sc-dp .rg{cursor:pointer} .sc-dp .rg .hit{fill:transparent} .sc-dp .rg.sel circle{r:4;stroke-width:2} .sc-dp .rg.sel rect.rout{stroke:var(--ink);stroke-width:1.2}
+  .sc-dp .arc{fill:none;stroke-width:1.8} .sc-dp .arc.up{stroke:var(--good)} .sc-dp .arc.dn{stroke:var(--bad)}
+  .sc-tvx{font-size:11.5px;margin:4px 0 0;color:var(--ink-2);min-height:16px}
+  .sc-tvs .k{cursor:pointer;user-select:none} .sc-tvs .k.off{opacity:.35;text-decoration:line-through}
+  .sc-tvs .k.fit::before{background:none;border-top:1.5px dashed var(--ink-2);height:0;width:12px}
+  .sc-tv.h-in .din,.sc-tv.h-in .fin,.sc-tv.h-in .mi,.sc-tv.h-in .rin{display:none} .sc-tv.h-out .dout,.sc-tv.h-out .fout,.sc-tv.h-out .mo,.sc-tv.h-out .rout{display:none} .sc-tv.h-fit .fin,.sc-tv.h-fit .fout{display:none}
 </style>
 </head>
 <body>
@@ -13745,7 +13754,7 @@ function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of
   const kde = (xs, grid) => { const n = xs.length; return grid.map(g => xs.reduce((a, x) => a + Math.exp(-0.5 * ((g - x) / hB) ** 2), 0) / (n * hB * 2.5066)); };   // xs, grid in log price
   const fitN = xs => { const n = xs.length, mu = xs.reduce((a, b) => a + b, 0) / n, sd = n > 1 ? Math.sqrt(xs.reduce((a, b) => a + (b - mu) ** 2, 0) / (n - 1)) : 0; return {mu, sd}; };
   const pdfN = (f, grid) => f.sd > 0 ? grid.map(g => Math.exp(-0.5 * ((g - f.mu) / f.sd) ** 2) / (f.sd * 2.5066)) : null;
-  let TT = T;   // 2026-12-11 (owner: "I want to control the date range as well"): the trades ENTERED inside the chosen range
+  let TT = T, lastS = [];   // 2026-12-11 (owner: "I want to control the date range as well"): the trades ENTERED inside the chosen range
   function draw(th) {
     const S = TT.filter(t => t[4] >= th / 100 && t[2] > 0 && t[3] > 0), W = 340, H = 150, top = 8, bot = 118, X = p => 6 + (Math.log(p) - lo) / (hi - lo) * (W - 12), XL = l => 6 + (l - lo) / (hi - lo) * (W - 12);
     if (!S.length) return { svg: `<svg viewBox="0 0 ${W} ${H}"><text x="${W / 2}" y="70" text-anchor="middle" class="tx">no trade returned ≥ +${th}%</text></svg>`, txt: `No trade of this strategy on ${esc(sym)} returned ≥ +${th}%.` };
@@ -13755,13 +13764,13 @@ function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of
     const path = d => `M${XL(grid[0]).toFixed(1)},${bot} ` + d.map((v, k) => `L${XL(grid[k]).toFixed(1)},${(bot - v / m * (bot - top)).toFixed(1)}`).join(' ') + ` L${XL(grid[119]).toFixed(1)},${bot} Z`;
     const curve = d => d ? d.map((v, k) => `${k ? 'L' : 'M'}${XL(grid[k]).toFixed(1)},${(bot - v / m * (bot - top)).toFixed(1)}`).join(' ') : '';
     const gm = Math.sqrt(lo0 * hi0), ticks = [lo0, gm, hi0].map(v => `<text x="${X(v).toFixed(1)}" y="${H - 2}" text-anchor="middle" class="tx">${$(v)}</text>`).join('');
-    const rug = S.map(t => `<circle cx="${X(t[2]).toFixed(1)}" cy="${bot + 7}" r="2.4" class="rin"><title>entry ${dd(t[0])} ${$(t[2])} → ${P(t[4])}</title></circle><rect x="${(X(t[3]) - 2.3).toFixed(1)}" y="${bot + 11.7}" width="4.6" height="4.6" transform="rotate(45 ${X(t[3]).toFixed(1)} ${bot + 14})" class="rout"><title>exit ${dd(t[1])} ${$(t[3])} (${P(t[4])})</title></rect>`).join('');
+    const rug = S.map((t, k) => `<g class="rg" data-k="${k}"><circle cx="${X(t[2]).toFixed(1)}" cy="${bot + 7}" r="2.4" class="rin"><title>entry ${dd(t[0])} ${$(t[2])} → ${P(t[4])}</title></circle><rect x="${(X(t[3]) - 2.3).toFixed(1)}" y="${bot + 11.7}" width="4.6" height="4.6" transform="rotate(45 ${X(t[3]).toFixed(1)} ${bot + 14})" class="rout"><title>exit ${dd(t[1])} ${$(t[3])} (${P(t[4])})</title></rect><rect x="${(Math.min(X(t[2]), X(t[3])) - 4).toFixed(1)}" y="${bot + 2}" width="${(Math.abs(X(t[3]) - X(t[2])) + 8).toFixed(1)}" height="16" class="hit"/></g>`).join('');
     const nowL = now != null ? `<line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${top - 2}" y2="${bot + 18}" class="now"/><text x="${Math.min(W - 4, Math.max(4, X(now))).toFixed(1)}" y="${top + 6}" text-anchor="${X(now) > W - 50 ? 'end' : X(now) < 50 ? 'start' : 'middle'}" class="nowt">now ${$(now)}</text>` : '';
-    const mi = med(S.map(t => t[2])), mo = med(S.map(t => t[3]));
+    const mi = med(S.map(t => t[2])), mo = med(S.map(t => t[3])); lastS = S;
     const band = f => f.sd > 0 ? ` (68%: ${$(Math.exp(f.mu - f.sd))}–${$(Math.exp(f.mu + f.sd))})` : '';
     const fitTxt = `<br><small>Dashed = lognormal fit: entries median ${$(Math.exp(fI.mu))}${band(fI)} · exits median ${$(Math.exp(fO.mu))}${band(fO)} · log price axis</small>`;
     return { svg: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="price distribution of entries and exits"><path d="${path(eIn)}" class="din"/><path d="${path(eOut)}" class="dout"/>
-      <path d="${curve(nI)}" class="fin"/><path d="${curve(nO)}" class="fout"/>
+      <path d="${curve(nI)}" class="fin"/><path d="${curve(nO)}" class="fout"/><g class="xh" style="display:none"><line y1="${top - 2}" y2="${bot}" class="xl"/><text y="${bot - 4}" class="xt"/></g><path class="arc" d=""/>
       <line x1="${X(mi).toFixed(1)}" x2="${X(mi).toFixed(1)}" y1="${top}" y2="${bot}" class="mi"/><line x1="${X(mo).toFixed(1)}" x2="${X(mo).toFixed(1)}" y1="${top}" y2="${bot}" class="mo"/>${nowL}${rug}${ticks}</svg>`,
       txt: `<b>${S.length} of ${TT.length}</b> trades returned ≥ <b>+${th}%</b> · entries cluster around <b>${$(mi)}</b> · exits around <b>${$(mo)}</b>${now != null ? ` · now <b>${$(now)}</b>` : ''}${fitTxt}` };
   }
@@ -13772,9 +13781,25 @@ function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of
     return { sum: `${TT.length} trades · ${w2} won · avg <b class="${avg2 >= 0 ? 'v2-up' : 'v2-dn'}">${P(avg2)}</b> · total <b class="${tot2 >= 0 ? 'v2-up' : 'v2-dn'}">${P(tot2)}</b>`,
       best: bw2.length ? `<small>Best and worst trades</small>${bw2.map(row).join('')}` : '', all: `<summary>Every trade (${TT.length})</summary>${TT.slice().reverse().map(row).join('')}` }; };
   setTimeout(() => { const el = document.getElementById(id); if (!el) return; const r = el.querySelector('input[type=range]'), out = el.querySelector('.sc-thv'), pl = el.querySelector('.sc-dp'), tx = el.querySelector('.sc-tvi');
-    const fI = el.querySelector('input[name=from]'), tI = el.querySelector('input[name=to]');
+    const fI = el.querySelector('input[name=from]'), tI = el.querySelector('input[name=to]'), xi = el.querySelector('.sc-tvx');
+    // 2026-12-12 (owner: "I want the plot to be interactive"): crosshair (price, nearby entries / exits, share of entries below), tap a trade
+    // mark = arc entry -> exit + its details, legend toggles (entries / exits / fit)
+    const W0 = 340, lo_ = lo, hi_ = hi, Xp = p => 6 + (Math.log(p) - lo_) / (hi_ - lo_) * (W0 - 12), Px = x => Math.exp(lo_ + (x - 6) / (W0 - 12) * (hi_ - lo_));
+    function wire() { const svg = pl.querySelector('svg'); if (!svg || !lastS.length) { xi.innerHTML = ''; return; } const xh = svg.querySelector('.xh'), xl = xh.querySelector('.xl'), xt = xh.querySelector('.xt'), arc = svg.querySelector('.arc');
+      const at = e => { const r0 = svg.getBoundingClientRect(); return Math.max(6, Math.min(W0 - 6, (e.clientX - r0.left) / r0.width * W0)); };
+      const show = x => { const p = Px(x), lp = Math.log(p), near = z => Math.abs(Math.log(z) - lp) <= hB;
+        const ni = lastS.filter(t => near(t[2])).length, no = lastS.filter(t => near(t[3])).length, below = lastS.filter(t => t[2] < p).length / lastS.length;
+        xh.style.display = ''; xl.setAttribute('x1', x); xl.setAttribute('x2', x); xt.setAttribute('x', Math.min(W0 - 4, Math.max(4, x))); xt.setAttribute('text-anchor', x > W0 - 50 ? 'end' : x < 50 ? 'start' : 'middle'); xt.textContent = $(p);
+        xi.innerHTML = `at <b>${$(p)}</b>: <b>${ni}</b> entr${ni === 1 ? 'y' : 'ies'} · <b>${no}</b> exit${no === 1 ? '' : 's'} nearby (±${Math.round((Math.exp(hB) - 1) * 100)}%) · <b>${Math.round(below * 100)}%</b> of these entries were below${now != null ? ` · today ${$(now)} (${p > now ? 'above' : 'below'} by ${Math.abs((p / now - 1) * 100).toFixed(1)}%)` : ''}`; };
+      svg.onpointermove = e => { if (e.target.closest('.rg')) return; show(at(e)); }; svg.onpointerdown = e => { if (!e.target.closest('.rg')) show(at(e)); };
+      svg.onpointerleave = () => { xh.style.display = 'none'; };
+      svg.querySelectorAll('.rg').forEach(g => g.onclick = e => { e.stopPropagation(); const t = lastS[+g.dataset.k], a = Xp(t[2]), b = Xp(t[3]), y = 118 + 7, mid = (a + b) / 2, hgt = Math.min(60, 12 + Math.abs(b - a) * 0.6);
+        svg.querySelectorAll('.rg.sel').forEach(x => x.classList.remove('sel')); g.classList.add('sel'); arc.setAttribute('d', `M${a.toFixed(1)},${y} Q${mid.toFixed(1)},${(y - hgt).toFixed(1)} ${b.toFixed(1)},${(y + 7).toFixed(1)}`); arc.setAttribute('class', 'arc ' + (t[4] >= 0 ? 'up' : 'dn'));
+        xi.innerHTML = `<b>${dd(t[0])} ${$(t[2])}</b> → <b>${dd(t[1])} ${$(t[3])}</b> · <b class="${t[4] >= 0 ? 'v2-up' : 'v2-dn'}">${P(t[4])}</b> · ${esc(t[5])}`; });
+      const nl = svg.querySelector('.now'); if (nl) { nl.style.cursor = 'pointer'; nl.onclick = e => { e.stopPropagation(); show(Xp(now)); }; } }
+    el.querySelectorAll('.sc-tvs .k').forEach(k => k.onclick = () => { k.classList.toggle('off'); el.classList.toggle('h-' + k.dataset.k, k.classList.contains('off')); });
     const upd = () => { const a = fI.value || d0, b = tI.value || d1; TT = T.filter(t => t[0] >= a && t[0] <= b);
-      const v = +r.value, d = draw(v); out.textContent = `+${v}%`; pl.innerHTML = d.svg; tx.innerHTML = d.txt;
+      const v = +r.value, d = draw(v); out.textContent = `+${v}%`; pl.innerHTML = d.svg; tx.innerHTML = d.txt; wire();
       const L = lists(); el.querySelector('.sc-sum').innerHTML = L.sum; el.querySelector('.sc-tb').innerHTML = L.best; el.querySelector('.sc-tl').innerHTML = L.all; };
     const preset = m => { fI.value = m ? back(m) : d0; tI.value = d1; el.querySelectorAll('[data-rg]').forEach(x => x.classList.toggle('on', x.dataset.rg === String(m))); upd(); };
     el.querySelectorAll('[data-rg]').forEach(x => x.addEventListener('click', () => preset(+x.dataset.rg)));
@@ -13786,7 +13811,8 @@ function stxTradeViz(T, C, sym) {   // 2026-12-11 v3 (owner: "not a histogram of
     <label class="sc-th"><span>Trades that returned at least</span><b class="sc-thv">+0%</b><input type="range" min="0" max="${maxPct}" step="1" value="0" aria-label="minimum return of the trades shown"></label>
     <div class="sc-dp"></div>
     <p class="sc-tvi"></p>
-    <p class="sc-tvs"><span class="k in">entry prices</span> <span class="k out">exit prices</span> <span class="k nw">today</span> · <span class="sc-sum"></span><small>Smoothed from the trades in the range: a sketch of where this strategy's winning trades bought and sold, not a forecast.</small></p>
+    <p class="sc-tvx">Touch the chart for prices · tap a ● / ◆ mark for its trade</p>
+    <p class="sc-tvs"><span class="k in" data-k="in" role="button">entry prices</span> <span class="k out" data-k="out" role="button">exit prices</span> <span class="k fit" data-k="fit" role="button">fit</span> <span class="k nw">today</span> · <span class="sc-sum"></span><small>Smoothed from the trades in the range: a sketch of where this strategy's winning trades bought and sold, not a forecast.</small></p>
     <div class="sc-tb"></div>
     <details class="sc-tl"></details></div>`;
 }
