@@ -2210,6 +2210,15 @@
   .sc-peer .pr span{color:var(--ink-2)} .sc-peer .pr i{font-style:normal;color:var(--muted);font-size:10.5px} .sc-peer .pr em{font-style:normal;font-weight:700;font-size:11px} .sc-peer .pr em small{display:block;font-weight:400;font-size:9.5px}
   .sc-peer .pr.up em{color:var(--good)} .sc-peer .pr.dn em{color:var(--bad)} .sc-peer .pr.mid em{color:var(--ink-2)} .sc-peer .pr.na em{color:var(--muted);font-weight:400}
   .sc-peer .pp{font-size:11px;margin:6px 0 2px} .sc-peer .pp b{cursor:pointer;text-decoration:underline dotted}
+
+/* 2026-12-12: "More screens" fold under the four main screener presets */
+.stx2-more{margin-top:8px}
+.stx2-more>summary{cursor:pointer;list-style:none;font:600 12.5px var(--font-ui,inherit);color:var(--accent);padding:6px 2px}
+.stx2-more>summary::-webkit-details-marker{display:none}
+.stx2-more>summary::before{content:'▸ '}
+.stx2-more[open]>summary::before{content:'▾ '}
+.stx2-more>summary b{color:var(--ink)}
+.stx2-more .stx2-pres{margin-top:4px}
 </style>
 </head>
 <body>
@@ -13370,6 +13379,98 @@ const STX_PRESETS = {
       { left: 'Relative Volume', op: 'gte', right: '1.8' }
     ]
   },
+  // 2026-12-12 (owner: "can you expand the screener options?"): 8 more screens; 'above' / 'below' / 'within' compare with another column
+  nearlow: {
+    label: 'Near Yearly Low ($3–$80)',
+    desc: 'Liquid non-S&P stocks trading 0–15% above their 52-week low (the pullback zone the bot also looks at)',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '3, 80' },
+      { left: 'Volume*Price', op: 'gte', right: '10M' },
+      { left: 'Price', op: 'within', right: '52 Week Low, 0, 15' }
+    ]
+  },
+  oversold: {
+    label: 'Oversold in Uptrend ($5–$100)',
+    desc: 'Above the 200-day average (long-term uptrend) but RSI(14) ≤ 35 (short-term oversold)',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '5, 100' },
+      { left: 'Volume*Price', op: 'gte', right: '15M' },
+      { left: 'Price', op: 'above', right: 'Simple Moving Average (200)' },
+      { left: 'Relative Strength Index (14)', op: 'lte', right: '35' }
+    ]
+  },
+  breakout: {
+    label: 'Breakout Highs ($5–$150)',
+    desc: 'Within 3% of the 52-week high on at least 1.5× normal volume',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'relative_volume_10d_calc', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '5, 150' },
+      { left: 'Volume*Price', op: 'gte', right: '20M' },
+      { left: 'Price', op: 'within', right: '52 Week High, -3, 0' },
+      { left: 'Relative Volume', op: 'gte', right: '1.5' }
+    ]
+  },
+  momentum: {
+    label: 'Momentum Leaders ($5–$150)',
+    desc: '+30% or more over 3 months, above the 50-day average, RSI 50–75 (strong, not yet overheated)',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Perf.3M', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '5, 150' },
+      { left: 'Volume*Price', op: 'gte', right: '20M' },
+      { left: '3-Month Performance', op: 'gte', right: '30' },
+      { left: 'Price', op: 'above', right: 'Simple Moving Average (50)' },
+      { left: 'Relative Strength Index (14)', op: 'between', right: '50, 75' }
+    ]
+  },
+  gapup: {
+    label: 'Gap-Ups ($3–$60)',
+    desc: 'Opened 4%+ above yesterday’s close on 2× normal volume (today’s news-driven movers)',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'gap', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '3, 60' },
+      { left: 'Volume*Price', op: 'gte', right: '10M' },
+      { left: 'Gap %', op: 'gte', right: '4' },
+      { left: 'Relative Volume', op: 'gte', right: '2' }
+    ]
+  },
+  runners: {
+    label: 'Today’s Runners ($1–$30)',
+    desc: 'Up 10%+ today on 3× normal volume, small caps included (fast and risky: check news and dilution first)',
+    exch: ['NASDAQ', 'NYSE', 'AMEX'], exclSp500: true, sortBy: 'change', limit: 25,
+    rows: [
+      { left: 'Price', op: 'between', right: '1, 30' },
+      { left: 'Volume*Price', op: 'gte', right: '5M' },
+      { left: 'Change %', op: 'gte', right: '10' },
+      { left: 'Relative Volume', op: 'gte', right: '3' }
+    ]
+  },
+  quality: {
+    label: 'Quality Growth',
+    desc: 'Revenue +15% a year, operating margin ≥ 10%, ROE ≥ 12%, above the 200-day average',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'gte', right: '5' },
+      { left: 'Volume*Price', op: 'gte', right: '10M' },
+      { left: 'Revenue (TTM YoY Growth)', op: 'gte', right: '15' },
+      { left: 'Operating Margin (TTM)', op: 'gte', right: '10' },
+      { left: 'Return on Equity (TTM)', op: 'gte', right: '12' },
+      { left: 'Price', op: 'above', right: 'Simple Moving Average (200)' }
+    ]
+  },
+  value: {
+    label: 'Cheap & Profitable',
+    desc: 'P/E 3–15, ROE ≥ 10%, debt/equity ≤ 1 (profitable companies on a low price)',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'gte', right: '5' },
+      { left: 'Volume*Price', op: 'gte', right: '10M' },
+      { left: 'Price to Earnings Ratio (TTM)', op: 'between', right: '3, 15' },
+      { left: 'Return on Equity (TTM)', op: 'gte', right: '10' },
+      { left: 'Debt to Equity Ratio (MRQ)', op: 'lte', right: '1' }
+    ]
+  },
   manual: {
     label: 'Manual Basket Only',
     desc: 'Skip TradingView screening and run all 21 swing strategies strictly on your pinned tickers',
@@ -13424,6 +13525,34 @@ async function stxSp500Set() {
   return new Set();
 }
 
+// 2026-12-12: column-comparison rules. above / below: right = a column label; within: right = "label, lo%, hi%" (price lo..hi % from that column)
+const STX_CMP_OPS = new Set(['above', 'below', 'within']);
+function stxCmpParse(r) {
+  const raw = String(r.right ?? '').trim();
+  if (r.op !== 'within') { const col = STX_COLS[raw]; return col ? { label: raw, col } : null; }
+  const m = raw.match(/^(.*?)\s*,\s*(-?[\d.]+)\s*%?\s*,\s*(-?[\d.]+)\s*%?$/), col = m && STX_COLS[m[1]];
+  if (!col) return null;
+  const a = +m[2], b = +m[3];
+  return isFinite(a) && isFinite(b) ? { label: m[1], col, lo: Math.min(a, b), hi: Math.max(a, b) } : null;
+}
+const STX_SHORT = {'52 Week Low': 'yearly low', '52 Week High': 'yearly high', 'All Time High': 'all-time high', 'Volume Weighted Average Price': 'VWAP'};
+function stxShortCol(l) {
+  return STX_SHORT[l] || String(l).replace(/^Simple Moving Average \((\d+)\)$/, 'SMA $1').replace(/^Exponential Moving Average \((\d+)\)$/, 'EMA $1');
+}
+function stxRuleText(r) {                                            // "Price ≥ 5", "Price 0–15% above yearly low", "Price above SMA 200"
+  if (STX_CMP_OPS.has(r.op)) {
+    const c = stxCmpParse(r);
+    if (!c) return `${r.left} ${r.op} ${r.right}`;
+    if (r.op !== 'within') return `${r.left} ${r.op} ${stxShortCol(c.label)}`;
+    const f = v => stxFmtNum(Math.abs(v));
+    return `${r.left} ${c.lo >= 0 ? `${f(c.lo)}–${f(c.hi)}% above` : c.hi <= 0 ? `${f(c.hi)}–${f(c.lo)}% below` : `${c.lo}% to +${c.hi}% of`} ${stxShortCol(c.label)}`;
+  }
+  return `${r.left} ${r.op === 'between' ? String(r.right).replace(/\s*,\s*/, '–') : (r.op === 'lte' ? '≤ ' : '≥ ') + r.right}`;
+}
+function stxRelaxCmp(r) {                                           // above / below stay; within widens ~35% (0–15% -> 0–20%)
+  const c = r.op === 'within' && stxCmpParse(r);
+  return c ? {...r, right: `${c.label}, ${stxFmtNum(c.lo * 1.35)}, ${stxFmtNum(c.hi * 1.35)}`} : r;
+}
 function stxBuildTvPayload(dropCols = null) {
   const filter = [{ left: 'type', operation: 'equal', right: 'stock' }];
   if (STX.exch.length) filter.push({ left: 'exchange', operation: 'in_range', right: STX.exch });
@@ -13439,6 +13568,14 @@ function stxBuildTvPayload(dropCols = null) {
     }
     extraCols.push(col);
     const raw = String(r.right).trim();
+    if (STX_CMP_OPS.has(r.op)) {                                     // 2026-12-12: compare with another column (TradingView greater / less / in_range%)
+      const c = stxCmpParse(r);
+      if (!c) { skipped.push(r.left); continue; }
+      extraCols.push(c.col);
+      if (r.op === 'within') filter.push({ left: col, operation: 'in_range%', right: [c.col, 1 + c.lo / 100, 1 + c.hi / 100] });
+      else filter.push({ left: col, operation: r.op === 'above' ? 'greater' : 'less', right: c.col });
+      continue;
+    }
     if (r.op === 'between') {
       const parts = raw.split(/\s*(?:,|to|\.\.|\band\b)\s*/i);
       if (parts.length >= 2) {
@@ -13464,6 +13601,7 @@ function stxRelaxRules() {
   if (!STX.rows.length) return;
   STX.rows = STX.rows.map(r => {
     const raw = String(r.right || '').trim();
+    if (STX_CMP_OPS.has(r.op)) return stxRelaxCmp(r);
     if (r.op === 'between') {
       const parts = raw.split(/\s*(?:,|to|\.\.|\band\b)\s*/i);
       if (parts.length >= 2) {
@@ -13991,11 +14129,17 @@ function stxRender() {
   const tierMatch = (t, id) => STX.tier === 'all' ? true : STX.tier === 'nonsp' ? NONSP_WINNERS.has(id) : (STX.tier === 'edge' ? (t === 'edge' || t === 'proven') : t === STX.tier);
 
   // 2026-11-30 redesign (user: "more visually appealing and simple without losing any functionality"): same controls and data-* hooks, in 3 steps
-  const PI = {fast: '⚡', dip: '↘', rvol: '🔥', manual: '📌'}, PD = {fast: 'Liquid $5–$60 movers', dip: 'Uptrend, down this week', rvol: 'Low float, heavy volume', manual: 'Only your pinned stocks'};
-  const presetsHtml = Object.entries(STX_PRESETS).map(([k, p]) =>
-    `<button type="button" class="stx2-pre${STX.preset === k ? ' on' : ''}" data-stxp="${k}" title="${esc(p.desc)}"><span class="stx2-pi">${PI[k] || '•'}</span><b>${esc(String(p.label).replace(/\s*\(.*$/, ''))}</b><small>${esc(PD[k] || '')}</small></button>`
-  ).join('');
-  const ruleChips = STX.rows.map(r => `<span class="stx2-rc">${esc(r.left)} <b>${r.op === 'between' ? esc(String(r.right).replace(/\s*,\s*/, '–')) : (r.op === 'lte' ? '≤ ' : '≥ ') + esc(r.right)}</b></span>`).join('');
+  const PI = {fast: '⚡', dip: '↘', rvol: '🔥', manual: '📌', nearlow: '⤓', oversold: '🧲', breakout: '🚀', momentum: '📈', gapup: '⤴', runners: '🏃', quality: '💎', value: '🏷'},
+    PD = {fast: 'Liquid $5–$60 movers', dip: 'Uptrend, down this week', rvol: 'Low float, heavy volume', manual: 'Only your pinned stocks',
+      nearlow: '0–15% above yearly low', oversold: 'RSI ≤ 35, above 200-day', breakout: 'Near yearly high, 1.5× volume', momentum: '+30% in 3 months, not overheated',
+      gapup: 'Opened 4%+ up, 2× volume', runners: 'Up 10%+ today, 3× volume', quality: 'Growing, profitable, uptrend', value: 'P/E 3–15, low debt'};
+  const STX_MAIN = new Set(['fast', 'dip', 'rvol', 'manual']);   // 2026-12-12: the original four stay on top; the new screens fold under "More screens"
+  const preTile = ([k, p]) =>
+    `<button type="button" class="stx2-pre${STX.preset === k ? ' on' : ''}" data-stxp="${k}" title="${esc(p.desc)}"><span class="stx2-pi">${PI[k] || '•'}</span><b>${esc(String(p.label).replace(/\s*\(.*$/, ''))}</b><small>${esc(PD[k] || '')}</small></button>`;
+  const morePre = Object.entries(STX_PRESETS).filter(([k]) => !STX_MAIN.has(k));
+  const presetsHtml = Object.entries(STX_PRESETS).filter(([k]) => STX_MAIN.has(k)).map(preTile).join('')
+    + `</div><details class="stx2-more"${STX_MAIN.has(STX.preset) && !STX.moreOpen ? '' : ' open'}><summary>More screens (${morePre.length})${STX_MAIN.has(STX.preset) ? '' : ` · <b>${esc(String(STX_PRESETS[STX.preset]?.label || '').replace(/\s*\(.*$/, ''))}</b>`}</summary><div class="stx2-pres">${morePre.map(preTile).join('')}`;
+  const ruleChips = STX.rows.map(r => { const t = stxRuleText(r), k = t.indexOf(' ', String(r.left).length); return `<span class="stx2-rc">${esc(r.left)} <b>${esc(t.slice(k + 1))}</b></span>`; }).join('');
   const ruleRowsHtml = STX.rows.map((r, i) => `
     <div class="stx-rrow">
       <select data-stxl="${i}" aria-label="Screener column">${stxColOpts(r.left)}</select>
@@ -14003,8 +14147,13 @@ function stxRender() {
         <option value="gte"${r.op === 'gte' ? ' selected' : ''}>&ge; (at least)</option>
         <option value="lte"${r.op === 'lte' ? ' selected' : ''}>&le; (at most)</option>
         <option value="between"${r.op === 'between' ? ' selected' : ''}>Between (a, b)</option>
+        <option value="above"${r.op === 'above' ? ' selected' : ''}>Above column</option>
+        <option value="below"${r.op === 'below' ? ' selected' : ''}>Below column</option>
+        <option value="within"${r.op === 'within' ? ' selected' : ''}>Within % of column</option>
       </select>
-      <input type="text" data-stxr="${i}" value="${esc(r.right ?? '')}" placeholder="${r.op === 'between' ? 'e.g. 5, 60 or 5M, 120M' : 'e.g. 20M or 1.8'}" aria-label="Filter value">
+      ${STX_CMP_OPS.has(r.op) ? (() => { const c = stxCmpParse(r) || {label: r.op === 'within' ? '52 Week Low' : 'Simple Moving Average (200)', lo: 0, hi: 15};
+        return `<select data-stxrc="${i}" aria-label="Compare with column">${stxColOpts(c.label)}</select>${r.op === 'within' ? `<input type="text" data-stxrw="${i}" value="${esc(stxFmtNum(c.lo) + ', ' + stxFmtNum(c.hi))}" placeholder="% from it, e.g. 0, 15 or -3, 0" aria-label="Percent range from that column">` : ''}`; })()
+      : `<input type="text" data-stxr="${i}" value="${esc(r.right ?? '')}" placeholder="${r.op === 'between' ? 'e.g. 5, 60 or 5M, 120M' : 'e.g. 20M or 1.8'}" aria-label="Filter value">`}
       <button type="button" class="stx-rx" data-stxdel="${i}" title="Remove rule">×</button>
     </div>`).join('');
 
@@ -14155,7 +14304,7 @@ function stxRender() {
   const nNearT = R?.ok ? (R.stocks || []).filter(x => !x.error && !(x.buy_strats || []).some(b => tierMatch(b.tier, b.id)) && (x.near_strats || []).some(n => tierMatch(n.tier, n.id))).length : null;
   el.innerHTML = `
     <section class="stx2-step"><div class="stx2-sh"><span>1</span><b>Pick stocks</b><small>${STX.tvTotal != null ? `${STX.tvTotal.toLocaleString()} matches · ${STX.screened.length} kept${STX.exclSp500 ? ' (S&amp;P 500 excluded)' : ''}` : 'a preset or your own rules'}</small></div>
-      <div class="stx2-pres">${presetsHtml}</div>
+      <div class="stx2-pres">${presetsHtml}</div></details>
       ${STX.rows.length ? `<div class="stx2-rcs">${ruleChips}</div>` : ''}
       <div class="stx2-run"><button type="button" class="primary stx-apply" id="stx-run-tv">Apply &amp; Scan</button>
         <details class="stx-builder stx2-ed" ${STX.builderOpen ? 'open' : ''}><summary>Edit rules</summary></details></div>
@@ -14216,6 +14365,8 @@ function stxRender() {
     el.querySelector('[data-stxintra]')?.addEventListener('click', () => { STX.rows = STX.rows.map(r => /^Change (1m|5m|15m|1h|4h)\b|^Change from Open/.test(r.left) ? {...r, left: 'Change %'} : r); STX.intraWarn = null; stxRunScreener(true); });   // 2026-12-04
     el.querySelectorAll('[data-stxnk]').forEach(b => b.onclick = () => { STX.netKey = b.dataset.stxnk; stxRender(); }); }
   el.querySelectorAll('[data-stxfv]').forEach(b => b.onclick = () => { STX.fitView = b.dataset.stxfv; stxRender(); });
+  const moreD = el.querySelector('.stx2-more');
+  if (moreD) moreD.ontoggle = () => { STX.moreOpen = moreD.open; };
   const edS = el.querySelector('.stx2-ed'), edB = el.querySelector('.stx2-edbody');
   if (edS) edS.ontoggle = () => { STX.builderOpen = edS.open; if (edB) edB.hidden = !edS.open; };
 
@@ -14260,7 +14411,15 @@ function stxRender() {
   if (relaxBtn) relaxBtn.onclick = stxRelaxRules;
 
   el.querySelectorAll('[data-stxl]').forEach(s => s.onchange = () => { STX.rows[+s.dataset.stxl].left = s.value; stxSave(); });
-  el.querySelectorAll('[data-stxo]').forEach(s => s.onchange = () => { STX.rows[+s.dataset.stxo].op = s.value; stxSave(); stxRender(); });
+  el.querySelectorAll('[data-stxo]').forEach(s => s.onchange = () => { const r = STX.rows[+s.dataset.stxo], was = STX_CMP_OPS.has(r.op);
+    r.op = s.value;                                                   // switching between number and column rules: start from a sensible value
+    if (STX_CMP_OPS.has(r.op) && !stxCmpParse(r)) { const old = (String(r.right).match(/^(.*?)\s*,/) || [])[1] || String(r.right), col = STX_COLS[old] ? old : (r.op === 'within' ? '52 Week Low' : 'Simple Moving Average (200)'); r.right = r.op === 'within' ? `${col}, 0, 15` : col; }
+    else if (!STX_CMP_OPS.has(r.op) && was) r.right = r.op === 'between' ? '0, 100' : '0';
+    stxSave(); stxRender(); });
+  const cmpSet = i => { const r = STX.rows[i], col = el.querySelector(`[data-stxrc="${i}"]`)?.value, pr = el.querySelector(`[data-stxrw="${i}"]`)?.value || '0, 15';
+    r.right = r.op === 'within' ? `${col}, ${pr.split(/\s*(?:,|to|\.\.)\s*/).map(x => x.replace('%', '').trim()).slice(0, 2).join(', ')}` : col; stxSave(); };
+  el.querySelectorAll('[data-stxrc]').forEach(x => x.onchange = () => cmpSet(+x.dataset.stxrc));
+  el.querySelectorAll('[data-stxrw]').forEach(x => x.onchange = () => cmpSet(+x.dataset.stxrw));
   el.querySelectorAll('[data-stxr]').forEach(inp => inp.onchange = () => { STX.rows[+inp.dataset.stxr].right = inp.value; stxSave(); });
   el.querySelectorAll('[data-stxdel]').forEach(b => b.onclick = () => { STX.rows.splice(+b.dataset.stxdel, 1); stxSave(); stxRender(); });
 
@@ -14363,7 +14522,7 @@ async function stxScreenApi({rules = '', preset = '', exclude_sp500 = true, limi
   const pr = STX_PRESETS[String(preset || '').toLowerCase()];
   if (pr) rows = pr.rows.map(r => ({...r}));
   if (rules) { const p = stxParseNaturalText(rules); rows = [...rows, ...p.rows]; notes = p.notes; }
-  if (!rows.length) return {ok: false, error: 'no screener rules understood', hint: 'write rules like "Price: between 5 and 60; Relative Volume: > 1.5; Volume*Price: >= 20M; Weekly Performance: < -3", or use preset fast | dip | rvol'};
+  if (!rows.length) return {ok: false, error: 'no screener rules understood', hint: 'write rules like "Price: between 5 and 60; Relative Volume: > 1.5; Volume*Price: >= 20M; Weekly Performance: < -3", or use preset fast | dip | rvol | nearlow | oversold | breakout | momentum | gapup | runners | quality | value'};
   const run = async (rw) => {
     const bak = {rows: STX.rows, exch: STX.exch, exclSp500: STX.exclSp500, sortBy: STX.sortBy, limit: STX.limit};
     let built;
@@ -14385,11 +14544,12 @@ async function stxScreenApi({rules = '', preset = '', exclude_sp500 = true, limi
   };
   let res = await run(rows), relaxed = null;
   if (res.stocks.length < 3) { relaxed = stxRelaxPure(rows); const r2 = await run(relaxed); if (r2.stocks.length > res.stocks.length) res = {...r2, relaxed_from: rows}; else relaxed = null; }
-  return {ok: true, rules: (relaxed || rows).map(r => `${r.left} ${r.op === 'between' ? 'between ' + r.right : (r.op === 'lte' ? '<= ' : '>= ') + r.right}`), mapped: notes,
+  return {ok: true, rules: (relaxed || rows).map(stxRuleText), mapped: notes,
     relaxed: !!relaxed, exclude_sp500: !!exclude_sp500, total_matches: res.total, shown: res.stocks.length, stocks: res.stocks, sanitized: res.sanitized || !!(res.skipped || []).length};
 }
 function stxRelaxPure(rows) {                                    // the Critic rule of stxRelaxRules (~30% wider), without saving or re-running the panel
   return rows.map(r => { const raw = String(r.right || '').trim();
+    if (STX_CMP_OPS.has(r.op)) return stxRelaxCmp(r);
     if (r.op === 'between') { const p = raw.split(/\s*(?:,|to|\.\.|\band\b)\s*/i), a = stxParseNum(p[0]), b = stxParseNum(p[1]);
       if (p.length >= 2 && isFinite(a) && isFinite(b)) { const lo = Math.min(a, b), hi = Math.max(a, b); return {...r, right: `${stxFmtNum(lo >= 0 ? lo * 0.7 : lo * 1.3)}, ${stxFmtNum(hi >= 0 ? hi * 1.35 : hi * 0.7)}`}; } }
     else { const v = stxParseNum(raw); if (isFinite(v)) return {...r, right: stxFmtNum(r.op === 'gte' ? (v >= 0 ? v * 0.72 : v * 1.28) : (v >= 0 ? v * 1.32 : v * 0.72))}; }
