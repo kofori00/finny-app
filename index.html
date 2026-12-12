@@ -2203,6 +2203,13 @@
      new palette and read like a warning. Buy signals are green: a plain buy = green stripe, its BEST strategy buying = green stripe + green outline */
   .stx2-pill.best{background:color-mix(in srgb,var(--good) 20%,transparent)!important;color:var(--good)!important}
   .stx2-fit:has(.stx2-pill.best){border-color:var(--good)!important;border-left:4px solid var(--good)!important}
+  /* 2026-12-12: fundamentals vs peers */
+  .sc-peer{margin:8px 0;padding:8px 10px;border:1px solid var(--border);border-radius:6px}
+  .sc-peer .ph{font-size:12px;margin:0 0 6px;color:var(--ink-2)} .sc-peer .ph .up{color:var(--good)} .sc-peer .ph .dn{color:var(--bad)} .sc-peer .ph .mid{color:var(--accent)} .sc-peer small{color:var(--muted)}
+  .sc-peer .pr{display:grid;grid-template-columns:1.2fr .8fr 1fr 1.4fr;gap:6px;align-items:baseline;font-size:11.5px;padding:4px 0;border-top:1px solid var(--border)}
+  .sc-peer .pr span{color:var(--ink-2)} .sc-peer .pr i{font-style:normal;color:var(--muted);font-size:10.5px} .sc-peer .pr em{font-style:normal;font-weight:700;font-size:11px} .sc-peer .pr em small{display:block;font-weight:400;font-size:9.5px}
+  .sc-peer .pr.up em{color:var(--good)} .sc-peer .pr.dn em{color:var(--bad)} .sc-peer .pr.mid em{color:var(--ink-2)} .sc-peer .pr.na em{color:var(--muted);font-weight:400}
+  .sc-peer .pp{font-size:11px;margin:6px 0 2px} .sc-peer .pp b{cursor:pointer;text-decoration:underline dotted}
 </style>
 </head>
 <body>
@@ -13861,6 +13868,7 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
     <p class="sc-f">Past year after costs · one stock's record is mostly luck · not advice</p></div></div>`);
   const sh = document.getElementById('stx-card'), close = () => sh.remove();
   stxTradesFill(sym, sh);   // 2026-12-11: entries / exits per strategy (loaded once per stock)
+  stxPeerFill(sym, sh);     // 2026-12-12: fundamentals vs peers
   // 2026-12-11 (owner: "ask the chatbot about the card with all this information in one click"): the card's text + every trade per strategy
   sh.querySelector('[data-scask]')?.addEventListener('click', async () => {
     const card = sh.querySelector('.fwd-card'); try { if (!STX_DET[sym]) await stxTradesFill(sym, sh); } catch (e) {}
@@ -13914,6 +13922,49 @@ function stxFactsTile(t) {
   return `<span class="sf"><span class="sf-rng" title="52-week range $${f.lo?.toFixed(2)} – $${f.hi?.toFixed(2)}"><i style="left:${((f.pos ?? 0.5) * 100).toFixed(0)}%"></i></span><span class="sf-l">${low}</span>
     <span class="sf-c">${stxFm.news(f.news)}<span>1m ${stxFm.pc(f.m1)}</span>${f.pe ? `<span>P/E ${(+f.pe).toFixed(0)}</span>` : ''}${f.roe != null ? `<span class="${f.roe >= 15 ? 'g' : f.roe < 0 ? 'b' : ''}">ROE ${(+f.roe).toFixed(0)}%</span>` : ''}</span></span>`;
 }
+// 2026-12-12 (owner: "the fundamentals on the card should say whether they are good or bad compared to sector, peers etc"): peers = NASDAQ /
+// NYSE / AMEX stocks in the same INDUSTRY (TradingView) with a market cap within 1/10x..10x, the SECTOR when fewer than 8; per metric the stock's
+// percentile among the peers in the 'better' direction (higher ROE, margins, growth, current ratio; lower P/E, P/S, debt), the peers' median
+// and a verdict (top 30% strong, bottom 30% weak, else in line). Loaded with the scorecard, cached 30 minutes.
+const STX_PEER = {}, STX_PM = [['roe', 'return_on_equity', 'ROE', 1, '%'], ['margin', 'after_tax_margin', 'Net margin', 1, '%'], ['gm', 'gross_margin', 'Gross margin', 1, '%'],
+  ['revg', 'total_revenue_yoy_growth_ttm', 'Revenue growth', 1, '%'], ['pe', 'price_earnings_ttm', 'P/E', -1, 'x'], ['ps', 'price_revenue_ttm', 'Price / sales', -1, 'x'], ['de', 'debt_to_equity', 'Debt / equity', -1, 'r'], ['cr', 'current_ratio', 'Current ratio', 1, 'r']];
+async function stxPeerFill(sym, root) {
+  const box = root.querySelector(`[data-scpeer="${sym}"]`); if (!box) return;
+  try {
+    if (!STX_PEER[sym] || Date.now() - STX_PEER[sym].at > 30 * 60e3) {
+      const cols = ['name', 'description', 'industry', 'sector', 'market_cap_basic', ...STX_PM.map(m => m[1])];
+      const me = (await stxPoolCall({op: 'screen', payload: {columns: cols, filter: [{left: 'name', operation: 'equal', right: sym}], range: [0, 5]}}))?.data?.find(it => it.d?.[0] === sym)?.d;
+      if (!me) throw new Error('no data');
+      const o = Object.fromEntries(cols.map((c, k) => [c, me[k]])), cap = +o.market_cap_basic || 0;
+      const scan = async (left, val) => ((await stxPoolCall({op: 'screen', payload: {columns: cols, range: [0, 150], sort: {sortBy: 'market_cap_basic', sortOrder: 'desc'},
+        filter: [{left, operation: 'equal', right: val}, {left: 'exchange', operation: 'in_range', right: ['NASDAQ', 'NYSE', 'AMEX']}, {left: 'type', operation: 'equal', right: 'stock'},
+          ...(cap ? [{left: 'market_cap_basic', operation: 'in_range', right: [cap / 10, cap * 10]}] : [])]}}))?.data || []).map(it => Object.fromEntries(cols.map((c, k) => [c, it.d?.[k]]))).filter(x => x.name !== sym && /^[A-Z]{1,5}$/.test(x.name));
+      let peers = o.industry ? await scan('industry', o.industry) : [], by = o.industry;
+      if (peers.length < 8 && o.sector) { peers = await scan('sector', o.sector); by = o.sector + ' (sector)'; }
+      STX_PEER[sym] = {at: Date.now(), me: o, peers, by, cap};
+    }
+    box.innerHTML = stxPeerHtml(STX_PEER[sym]);
+  } catch (e) { box.innerHTML = '<p class="mu">Peer comparison not available right now.</p>'; }
+}
+function stxPeerHtml(P) {
+  const {me, peers, by, cap} = P; if (!peers.length) return '<p class="mu">No comparable peers found.</p>';
+  const fmt = (v, k) => v == null || !isFinite(v) ? '–' : k === '%' ? `${v > 0 && v < 1e4 ? '' : ''}${(+v).toFixed(Math.abs(v) < 10 ? 1 : 0)}%` : k === 'x' ? (+v).toFixed(1) + '×' : (+v).toFixed(2);
+  let st = 0, wk = 0, ok = 0;
+  const rows = STX_PM.map(([key, col, lab, dir, k]) => {
+    let v = me[col]; const pv = peers.map(p => p[col]).filter(x => x != null && isFinite(x) && !((col === 'price_earnings_ttm' || col === 'price_revenue_ttm') && x <= 0));
+    if (pv.length < 5) return '';
+    const sorted = pv.slice().sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)];
+    if ((col === 'price_earnings_ttm') && !(v > 0)) return `<div class="pr na"><span>${lab}</span><b>–</b><i>peers ${fmt(med, k)}</i><em>no earnings</em></div>`;
+    if (v == null || !isFinite(v)) return `<div class="pr na"><span>${lab}</span><b>–</b><i>peers ${fmt(med, k)}</i><em>no data</em></div>`;
+    const better = pv.filter(x => dir > 0 ? x < v : x > v).length / pv.length, vd = better >= 0.7 ? ['up', '▲ strong'] : better <= 0.3 ? ['dn', '▼ weak'] : ['mid', '● in line'];
+    vd[0] === 'up' ? st++ : vd[0] === 'dn' ? wk++ : ok++;
+    return `<div class="pr ${vd[0]}"><span>${lab}</span><b>${fmt(v, k)}</b><i>peers ${fmt(med, k)}</i><em>${vd[1]} <small>${dir > 0 ? 'beats' : 'cheaper / lower than'} ${Math.round(better * 100)}%</small></em></div>`; }).join('');
+  const tot = st + wk + ok, sum = tot ? (st > wk + 1 ? ['up', 'stronger than its peers'] : wk > st + 1 ? ['dn', 'weaker than its peers'] : ['mid', 'mixed versus its peers']) : null;
+  const near = peers.slice().sort((a, b) => Math.abs(Math.log((a.market_cap_basic || 1) / (cap || 1))) - Math.abs(Math.log((b.market_cap_basic || 1) / (cap || 1)))).slice(0, 6);
+  return `<div class="sc-peer"><p class="ph">Fundamentals vs <b>${peers.length} peers</b> · ${esc(by || '')}${sum ? ` · <b class="${sum[0]}">${sum[1]}</b> <small>(${st} strong · ${ok} in line · ${wk} weak)</small>` : ''}</p>
+    ${rows}<p class="pp">Closest in size: ${near.map(p => `<b data-t="${esc(p.name)}">${esc(p.name)}</b>`).join(' · ')}</p>
+    <p class="mu">Peers: same industry on NASDAQ / NYSE / AMEX, market cap 1/10× to 10×; percentile among them (latest TradingView data). TradingView's industry groups are broad (a clinical-stage biotech can sit next to supplement makers), so read the peer list. Not advice.</p></div>`;
+}
 function stxFactsCard(t) {
   const f = STX.facts?.[t]; if (!f) return '';
   const ed = f.earn ? new Date(f.earn) : null, soon = ed && ed - Date.now() < 21 * 864e5 && ed > Date.now();
@@ -13922,6 +13973,7 @@ function stxFactsCard(t) {
     <p class="sc-rl">${f.offLow == null ? '' : f.offLow < 0.03 ? 'At its yearly low' : `${Math.round(f.offLow * 100)}% above its yearly low`} · ${f.offHigh == null ? '' : `${Math.round(-f.offHigh * 100)}% below its yearly high`} · 1 month ${stxFm.pc(f.m1, 1)}</p>
     <div class="sc-fg">${cell('Market cap', stxFm.cap(f.mcap))}${cell('P/E', f.pe ? (+f.pe).toFixed(1) : '–')}${cell('ROE', f.roe != null ? `${(+f.roe).toFixed(0)}%` : '–', f.roe >= 15 ? 'v2-up' : f.roe < 0 ? 'v2-dn' : '')}${cell('Net margin', f.margin != null ? `${(+f.margin).toFixed(0)}%` : '–', f.margin > 0 ? '' : 'v2-dn')}
       ${cell('Debt / equity', f.de != null ? (+f.de).toFixed(2) : '–', f.de > 2 ? 'v2-dn' : '')}${cell('Revenue growth', stxFm.pc(f.revg), f.revg > 0 ? 'v2-up' : f.revg < 0 ? 'v2-dn' : '')}${cell('Next earnings', ed ? ed.toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '–', soon ? 'warn' : '')}${cell('Sector', esc(f.sector || '–'))}</div>
+    <div data-scpeer="${esc(t)}"><p class="mu">Comparing with sector peers…</p></div>
     ${f.news ? `<div class="sc-nw">${stxFm.news(f.news)}${f.news.head ? `<p>${esc(f.news.head)} <small>${new Date(f.news.at).toLocaleDateString(undefined, {day: 'numeric', month: 'short'})}</small></p>` : ''}</div>` : ''}</div>`;
 }
 function stxRender() {
