@@ -2199,6 +2199,10 @@
   .sc-tvs .k{cursor:pointer;user-select:none} .sc-tvs .k.off{opacity:.35;text-decoration:line-through}
   .sc-tvs .k.fit::before{background:none;border-top:1.5px dashed var(--ink-2);height:0;width:12px}
   .sc-tv.h-in .din,.sc-tv.h-in .fin,.sc-tv.h-in .mi,.sc-tv.h-in .rin{display:none} .sc-tv.h-out .dout,.sc-tv.h-out .fout,.sc-tv.h-out .mo,.sc-tv.h-out .rout{display:none} .sc-tv.h-fit .fin,.sc-tv.h-fit .fout{display:none}
+  /* 2026-12-12 (owner: "why is one green and the other orange?"): '★ best is buying' was drawn in the accent colour, which became bronze in the
+     new palette and read like a warning. Buy signals are green: a plain buy = green stripe, its BEST strategy buying = green stripe + green outline */
+  .stx2-pill.best{background:color-mix(in srgb,var(--good) 20%,transparent)!important;color:var(--good)!important}
+  .stx2-fit:has(.stx2-pill.best){border-color:var(--good)!important;border-left:4px solid var(--good)!important}
 </style>
 </head>
 <body>
@@ -13711,7 +13715,7 @@ function stxNet(box, R, tierMatch) {
   const S = (R.stocks || []).filter(s => !s.error).map(s => { const B = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)), N = (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), bb = best(s);
     const lead = B.slice().sort((a, c) => ((c.rec_1y?.cum ?? -9) - (a.rec_1y?.cum ?? -9)))[0], r = lead ? lead.rec_1y : bb ? {cum: bb.cum_ret, win: bb.win, trades: bb.trades} : null;
     const XS = stxExits(s).filter(x => tierMatch(x.tier, x.id));
-    return {s, B, N, XS, bb, lead, r, bestBuy: !!bb && B.some(b => b.id === bb.id), score: (XS.length ? 25 : 0) + (B.length ? 2 : N.length ? 1 : 0) * 10 + (r && r.trades >= 3 ? r.cum : -1)}; }).sort((a, c) => c.score - a.score);
+    return {s, B, N, XS, bb, lead, r, bestBuy: !!bb && (bb.cum_ret ?? 0) > 0 && B.some(b => b.id === bb.id), score: (XS.length ? 25 : 0) + (B.length ? 2 : N.length ? 1 : 0) * 10 + (r && r.trades >= 3 ? r.cum : -1)}; }).sort((a, c) => c.score - a.score);
   const top = S.slice(0, 16), nB = S.filter(z => z.B.length).length, nN = S.filter(z => !z.B.length && z.N.length).length;
   const nodes = top.map(z => { const P = ngPerf(z.r?.cum ?? null, z.r?.win ?? null, 0.5);
     if (z.XS.length) return {label: z.s.symbol, tag: `▼ sell · ${sh(z.XS[0].name).slice(0, 12)}`, tagCls: 'dn', size: 1, fill: 'hsl(8, 75%, 46%)', strength: 0.9, state: 'dn', inner: '▼', onTap: go(z.s.symbol)};
@@ -14033,7 +14037,7 @@ function stxRender() {
     // by 1y return first, 1-2 trade records after ("few trades"); a bar shows the return against the best in the pool
     const fitData = validStocks.map(s => {
       const tv = tvMap[s.symbol], tops = (s.top_strats_1y || []).filter(f => tierMatch(f.tier, f.id)), bs = tops.find(f => f.trades >= 3) || tops[0] || (s.best_strat_1y && tierMatch(s.best_strat_1y.tier, s.best_strat_1y.id) ? s.best_strat_1y : null);   // a record with >= 3 trades beats a 1-2 trade one
-      const bNow = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)); return {s, tv, bs, bNow, nNow: (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), ok: !!bs && bs.trades >= 3, bb: !!bs && bNow.some(b => b.id === bs.id)};
+      const bNow = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)); return {s, tv, bs, bNow, nNow: (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), ok: !!bs && bs.trades >= 3, bb: !!bs && (bs.cum_ret ?? bs.cum ?? 0) > 0 && bNow.some(b => b.id === bs.id)};
     }).map(x => ({...x, sc: stxConsist(x.bs)})).sort((a, c) => (c.ok - a.ok) || (c.sc - a.sc));
     const maxAbs = Math.max(0.01, ...fitData.filter(x => x.bs).map(x => Math.abs(x.bs.cum_ret)));
     const hasX = x => stxExits(x.s).some(e => tierMatch(e.tier, e.id));
