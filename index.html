@@ -2229,6 +2229,21 @@
 .stx2-reg{margin:8px 0 0;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.45;border:1px solid var(--glass-line);background:var(--surface)}
 .stx2-reg.on{border-color:color-mix(in srgb,var(--good,#3d8b5a) 50%,transparent)}
 .stx2-reg.off{border-color:color-mix(in srgb,var(--warn,#c2653a) 50%,transparent)}
+
+/* 2026-12-13 (owner: "why does the market safety cash control most of the upper?"): on phones the market pill shares ONE row with
+   "Jump to" (room kept for the watchlist star); the details (vol × normal, S&P vs 200-day) open on tap instead of always wrapping */
+@media (max-width:640px){
+  #ux-bar{padding-right:62px}
+  #ux-bar .ux-regime{flex:1 1 0;width:auto;min-width:0;order:1;flex-wrap:nowrap;overflow:hidden;padding:6px 9px;border-radius:999px}
+  #ux-bar .ux-regime .rg-word{overflow:hidden;text-overflow:ellipsis}
+  #ux-bar .ux-regime .rg-more{display:none}
+  #ux-bar .ux-regime::after{content:'▾';margin-left:auto;padding-left:4px;color:var(--muted);font-size:10px}
+  #ux-bar .ux-regime.open{flex-basis:100%;flex-wrap:wrap;border-radius:12px}
+  #ux-bar .ux-regime.open .rg-more{display:inline}
+  #ux-bar .ux-regime.open::after{content:'▴'}
+  #ux-bar #ux-jump{order:2;margin-left:0}
+  #ux-bar #ux-range{order:3;flex:1 1 100%}
+}
 </style>
 </head>
 <body>
