@@ -2219,6 +2219,16 @@
 .stx2-more[open]>summary::before{content:'▾ '}
 .stx2-more>summary b{color:var(--ink)}
 .stx2-more .stx2-pres{margin-top:4px}
+
+/* 2026-12-13: screens built for our tested strategies + market check */
+.stx2-fith{margin:2px 0 6px;font:700 12.5px var(--font-ui,inherit);color:var(--good,#3d8b5a)}
+.stx2-fith small{font-weight:500;color:var(--muted)}
+.stx2-pres-fit .stx2-pre{border-color:color-mix(in srgb,var(--good,#3d8b5a) 45%,var(--glass-line))}
+.stx2-pres-fit .stx2-pre.on{border-color:var(--good,#3d8b5a);background:color-mix(in srgb,var(--good,#3d8b5a) 14%,var(--surface));box-shadow:0 0 0 1px var(--good,#3d8b5a) inset}
+@media (max-width:699px){.stx2-pres-fit>.stx2-pre:first-child{grid-column:1/-1}}
+.stx2-reg{margin:8px 0 0;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.45;border:1px solid var(--glass-line);background:var(--surface)}
+.stx2-reg.on{border-color:color-mix(in srgb,var(--good,#3d8b5a) 50%,transparent)}
+.stx2-reg.off{border-color:color-mix(in srgb,var(--warn,#c2653a) 50%,transparent)}
 </style>
 </head>
 <body>
@@ -13347,6 +13357,45 @@ const STX_AUDIT = {"completed_utc":"2026-11-30T15:10:30Z","date_range":{"first_b
 const STX_NONSP = {"LE01": {"sh": -0.23, "sh20": -0.5, "cagr": -0.1385, "mdd": -0.7521, "edge": -0.00161, "p": 0.966, "trades": 4934, "win": 0.577, "v": "no", "n": "Volume-Exhaustion Leader Dip"}, "LE02": {"sh": -0.58, "sh20": -0.86, "cagr": -0.1627, "mdd": -0.7608, "edge": -0.00019, "p": 0.54, "trades": 3358, "win": 0.566, "v": "no", "n": "Coiled-Spring Squeeze Leader Dip"}, "FB017": {"sh": -0.33, "sh20": -0.58, "cagr": -0.1717, "mdd": -0.7745, "edge": -0.00214, "p": 0.986, "trades": 4698, "win": 0.58, "v": "no", "n": "Volume-exhaustion momentum dip"}, "FB125": {"sh": -0.27, "sh20": -0.52, "cagr": -0.152, "mdd": -0.7418, "edge": -0.00207, "p": 0.986, "trades": 4586, "win": 0.579, "v": "no", "n": "Volume-exhaustion high-beta dip"}, "S1L20": {"sh": 0.45, "sh20": 0.41, "cagr": 0.0791, "mdd": -0.2168, "edge": 0.02216, "p": 0, "trades": 415, "win": 0.573, "v": "edge", "n": "Bear-market rebound (S1L20)"}, "S4P23": {"sh": -0.75, "sh20": -0.98, "cagr": -0.3443, "mdd": -0.9518, "edge": -0.00286, "p": 1, "trades": 5375, "win": 0.547, "v": "no", "n": "High-Beta Leader Dip"}, "S7P21": {"sh": -0.72, "sh20": -0.92, "cagr": -0.3422, "mdd": -0.9609, "edge": -0.00349, "p": 1, "trades": 4703, "win": 0.54, "v": "no", "n": "High-beta dip in calm markets (S7P21)"}, "R18L26": {"sh": -1.26, "sh20": -1.46, "cagr": -0.533, "mdd": -0.9926, "edge": -0.0072, "p": 1, "trades": 5453, "win": 0.529, "v": "no", "n": "Leader Dip"}, "R32_15": {"sh": 0.42, "sh20": 0.26, "cagr": 0.0926, "mdd": -0.6272, "edge": 0.00454, "p": 0.014, "trades": 1924, "win": 0.581, "v": "promising", "n": "Cross-Sectional Peer Gap Reversal with Long-Memory Trend Drift"}, "R36_07": {"sh": 0.07, "sh20": -0.03, "cagr": -0.0175, "mdd": -0.5748, "edge": 0.00381, "p": 0.124, "trades": 1060, "win": 0.579, "v": "no", "n": "Chan_svol_id_dip_vix"}, "R38_17": {"sh": 0.26, "sh20": 0.14, "cagr": 0.0285, "mdd": -0.7148, "edge": 0.00444, "p": 0.042, "trades": 1227, "win": 0.58, "v": "weak", "n": "Peer-Group Relative Trend Dislocation Credit-Breadth Shield"}, "R39_15": {"sh": 0.0, "sh20": -0.12, "cagr": -0.058, "mdd": -0.6929, "edge": 0.00118, "p": 0.286, "trades": 1365, "win": 0.576, "v": "no", "n": "SP500 Fast Decoupled Elasticity"}, "R40_02": {"sh": 0.25, "sh20": 0.12, "cagr": 0.0317, "mdd": -0.5126, "edge": 0.00447, "p": 0.064, "trades": 1008, "win": 0.708, "v": "weak", "n": "Information Discreteness Tail-Convex Pullback Low Correlation"}, "R40_08": {"sh": 0.94, "sh20": 0.8, "cagr": 0.2088, "mdd": -0.2485, "edge": 0.00579, "p": 0.032, "trades": 964, "win": 0.725, "v": "promising", "n": "Volume-Accumulated Continuous Flow Rachev Dislocation Long"}, "S14A10": {"sh": -0.28, "sh20": -0.54, "cagr": -0.1834, "mdd": -0.828, "edge": -0.00092, "p": 0.844, "trades": 5548, "win": 0.552, "v": "no", "n": "High-Beta Momentum Dip (S14A10)"}, "S14L08": {"sh": -0.49, "sh20": -0.96, "cagr": -0.232, "mdd": -0.8576, "edge": -0.00048, "p": 0.83, "trades": 9301, "win": 0.526, "v": "no", "n": "High-beta dip, 2-day exit (S14L08)"}, "S14L19": {"sh": -0.71, "sh20": -0.94, "cagr": -0.3347, "mdd": -0.9466, "edge": -0.00249, "p": 0.998, "trades": 5534, "win": 0.546, "v": "no", "n": "High-beta dip, time stop (S14L19)"}, "R2A03_v06": {"sh": 0.73, "sh20": 0.3, "cagr": 0.1343, "mdd": -0.2359, "edge": -0.00018, "p": 0.566, "trades": 9084, "win": 0.721, "v": "no", "n": "Williams 3-bar channel"}, "R2D08_v08": {"sh": 0.15, "sh20": 0.14, "cagr": 0.0032, "mdd": -0.5256, "edge": -0.04749, "p": 0.904, "trades": 165, "win": 0.642, "v": "no", "n": "Volume zone oscillator (13)"}, "D30_S14_SP_P10_G100": {"sh": -0.28, "sh20": -0.54, "cagr": -0.1834, "mdd": -0.828, "edge": -0.00101, "p": 0.856, "trades": 5548, "win": 0.552, "v": "no", "n": "S14A10 S&P500 (max_pos 10, gross 1.0)"}, "D30_S14_SP_P10_G120": {"sh": -0.29, "sh20": -0.5, "cagr": -0.2326, "mdd": -0.8918, "edge": -0.00094, "p": 0.858, "trades": 5548, "win": 0.552, "v": "no", "n": "S14A10 S&P500 (max_pos 10, gross 1.2)"}};
 const STX_NONSP_META = {"run": "2026-12-01, vast.ai 63518733 + 63532061", "universe": "NASDAQ/NYSE common stocks incl. delisted, not S&P 500 that day, close >= $3, 20d ADV >= $10M, >= 126 days history", "avg_per_day": 1516, "stocks": 4550, "delisted": 493, "ew": 0.2195, "iwm": 0.4122};
 const STX_PRESETS = {
+  // 2026-12-13 (owner: "make it more acute to our validated strategies"): one screen per strategy that passed OUR non-S&P test
+  // (STX_NONSP edge / promising), on that test's universe (NASDAQ/NYSE outside the S&P 500, close >= $3, $10M+/day). TradingView has
+  // no RSI(2), 20-day drawdown on closes, z-score or peer gap, so the rules are the nearest TradingView columns (stated in desc);
+  // the strategy itself then checks its exact rule in step 2. fits = the strategy the pool is filtered to; regime = the market check shown.
+  s1l20: {
+    label: 'S1L20 Rebound', fits: 'S1L20', regime: 'spy_dd7',
+    desc: 'For S1L20 (edge in our non-S&P test): ≥15% below the 1-month high and RSI(7) ≤ 25. Exact rule: 20-day drawdown < −15%, RSI(2) < 8, only while SPY is 7%+ below its 20-day high',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'gte', right: '3' },
+      { left: 'Volume*Price', op: 'gte', right: '10M' },
+      { left: 'Price', op: 'within', right: '1-Month High, -100, -15' },
+      { left: 'Relative Strength Index (7)', op: 'lte', right: '25' }
+    ]
+  },
+  r40flow: {
+    label: 'R40_08 Flow Dip', fits: 'R40_08', regime: 'spy_up200',
+    desc: 'For R40_08 (promising in our non-S&P test): above the 200-day average, dipped below the 10-day average, RSI(7) ≤ 45. Exact rule adds 10-day z-score < −0.86, money-flow, Rachev and information-discreteness checks, only while SPY is above its 200-day average',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'gte', right: '3' },
+      { left: 'Volume*Price', op: 'gte', right: '10M' },
+      { left: 'Price', op: 'above', right: 'Simple Moving Average (200)' },
+      { left: 'Price', op: 'below', right: 'Simple Moving Average (10)' },
+      { left: 'Relative Strength Index (7)', op: 'lte', right: '45' }
+    ]
+  },
+  r32peer: {
+    label: 'R32_15 Peer-Gap Dip', fits: 'R32_15', regime: 'spy_up200',
+    desc: 'For R32_15 (promising in our non-S&P test): above the 200-day average, up 5%+ over 3 months, down 2.8%+ this week. Exact rule: lagging its closest peers by 2.8%+ over 5 days with a positive 5–60 day trend, only while SPY is above its 200-day average',
+    exch: ['NASDAQ', 'NYSE'], exclSp500: true, sortBy: 'Value.Traded', limit: 25,
+    rows: [
+      { left: 'Price', op: 'gte', right: '3' },
+      { left: 'Volume*Price', op: 'gte', right: '10M' },
+      { left: 'Price', op: 'above', right: 'Simple Moving Average (200)' },
+      { left: '3-Month Performance', op: 'gte', right: '5' },
+      { left: 'Weekly Performance', op: 'lte', right: '-2.8' }
+    ]
+  },
   fast: {
     label: 'Fast Movers ($5–$60)',
     desc: 'Affordable liquid NASDAQ/NYSE stocks ($5–$60, $20M+/day volume, ≥2.5% daily volatility) outside S&P 500',
@@ -13535,7 +13584,7 @@ function stxCmpParse(r) {
   const a = +m[2], b = +m[3];
   return isFinite(a) && isFinite(b) ? { label: m[1], col, lo: Math.min(a, b), hi: Math.max(a, b) } : null;
 }
-const STX_SHORT = {'52 Week Low': 'yearly low', '52 Week High': 'yearly high', 'All Time High': 'all-time high', 'Volume Weighted Average Price': 'VWAP'};
+const STX_SHORT = {'52 Week Low': 'yearly low', '52 Week High': 'yearly high', '1-Month High': '1-month high', '1-Month Low': '1-month low', 'All Time High': 'all-time high', 'Volume Weighted Average Price': 'VWAP'};
 function stxShortCol(l) {
   return STX_SHORT[l] || String(l).replace(/^Simple Moving Average \((\d+)\)$/, 'SMA $1').replace(/^Exponential Moving Average \((\d+)\)$/, 'EMA $1');
 }
@@ -13545,13 +13594,39 @@ function stxRuleText(r) {                                            // "Price �
     if (!c) return `${r.left} ${r.op} ${r.right}`;
     if (r.op !== 'within') return `${r.left} ${r.op} ${stxShortCol(c.label)}`;
     const f = v => stxFmtNum(Math.abs(v));
+    if (c.lo <= -99 && c.hi < 0) return `${r.left} ≥${f(c.hi)}% below ${stxShortCol(c.label)}`;
     return `${r.left} ${c.lo >= 0 ? `${f(c.lo)}–${f(c.hi)}% above` : c.hi <= 0 ? `${f(c.hi)}–${f(c.lo)}% below` : `${c.lo}% to +${c.hi}% of`} ${stxShortCol(c.label)}`;
   }
   return `${r.left} ${r.op === 'between' ? String(r.right).replace(/\s*,\s*/, '–') : (r.op === 'lte' ? '≤ ' : '≥ ') + r.right}`;
 }
-function stxRelaxCmp(r) {                                           // above / below stay; within widens ~35% (0–15% -> 0–20%)
+// 2026-12-13: market check for the strategy screens: SPY now vs its 1-month high and 200-day average (TradingView, cached 10 min).
+// Approximation: the strategies use closes (20-day high / 200-day SMA); TradingView's 1-month high includes intraday highs.
+async function stxSpy() {
+  if (STX.spy && Date.now() - STX.spy.t < 600000) return STX.spy;
+  try {
+    const r = await fetch('https://scanner.tradingview.com/america/scan', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({columns: ['name', 'close', 'High.1M', 'SMA200'], filter: [{left: 'name', operation: 'equal', right: 'SPY'}, {left: 'exchange', operation: 'equal', right: 'AMEX'}], range: [0, 2]})});
+    const d = (await r.json())?.data?.[0]?.d;
+    if (d && d[1] > 0) STX.spy = {t: Date.now(), close: d[1], hi1m: d[2], sma200: d[3]};
+  } catch (_) {}
+  return STX.spy || null;
+}
+function stxRegimeHtml() {
+  const p = STX_PRESETS[STX.preset];
+  if (!p?.regime) return '';
+  const sp = STX.spy;
+  if (!sp) { stxSpy().then(x => { if (x) stxRender(); }); return '<p class="stx2-reg">Market check: loading SPY…</p>'; }
+  const dd = sp.close / sp.hi1m - 1, up = sp.close > sp.sma200, pct = v => (Math.abs(v) * 100).toFixed(1) + '%';
+  const on = p.regime === 'spy_dd7' ? dd <= -0.07 : up;
+  const now = `SPY ${sp.close.toFixed(2)} · ${pct(dd)} below its 1-month high · ${up ? 'above' : 'below'} its 200-day average`;
+  const need = p.regime === 'spy_dd7' ? `${p.fits} only buys after a market drop (SPY 7%+ below its 20-day high)` : `${p.fits} only buys while SPY is above its 200-day average`;
+  return `<p class="stx2-reg ${on ? 'on' : 'off'}" title="TradingView, checked ${new Date(sp.t).toLocaleTimeString()}; approximate (1-month high includes intraday highs)">${on ? '✅' : '⏸'} <b>${on ? 'Market condition met' : 'Market condition not met'}</b> · ${esc(need)}. Now: ${esc(now)}.${on ? '' : ' The screen still lists candidates, but this strategy will not give buy signals until it is met.'}</p>`;
+}
+function stxRelaxCmp(r) {                                           // above / below stay; within widens ~35%
   const c = r.op === 'within' && stxCmpParse(r);
-  return c ? {...r, right: `${c.label}, ${stxFmtNum(c.lo * 1.35)}, ${stxFmtNum(c.hi * 1.35)}`} : r;
+  if (!c) return r;                                                  // widen both ends: [0,15] -> [0,20.25], [-100,-15] -> [-100,-9.75]
+  const lo = Math.max(-100, c.lo < 0 ? c.lo * 1.35 : c.lo * 0.65), hi = c.hi > 0 ? c.hi * 1.35 : c.hi * 0.65;
+  return {...r, right: `${c.label}, ${stxFmtNum(lo)}, ${stxFmtNum(hi)}`};
 }
 function stxBuildTvPayload(dropCols = null) {
   const filter = [{ left: 'type', operation: 'equal', right: 'stock' }];
@@ -14133,12 +14208,15 @@ function stxRender() {
     PD = {fast: 'Liquid $5–$60 movers', dip: 'Uptrend, down this week', rvol: 'Low float, heavy volume', manual: 'Only your pinned stocks',
       nearlow: '0–15% above yearly low', oversold: 'RSI ≤ 35, above 200-day', breakout: 'Near yearly high, 1.5× volume', momentum: '+30% in 3 months, not overheated',
       gapup: 'Opened 4%+ up, 2× volume', runners: 'Up 10%+ today, 3× volume', quality: 'Growing, profitable, uptrend', value: 'P/E 3–15, low debt'};
-  const STX_MAIN = new Set(['fast', 'dip', 'rvol', 'manual']);   // 2026-12-12: the original four stay on top; the new screens fold under "More screens"
+  // 2026-12-13: the screens built for our tested strategies come first; every other screen folds under "Other screens"
+  const STX_MAIN = new Set(Object.keys(STX_PRESETS).filter(k => STX_PRESETS[k].fits));
+  Object.assign(PI, {s1l20: '🛟', r40flow: '🌊', r32peer: '🧭'});
+  Object.assign(PD, {s1l20: 'Edge ✓ · deep drop, oversold', r40flow: 'Promising · uptrend, short dip', r32peer: 'Promising · trend, weak week'});
   const preTile = ([k, p]) =>
     `<button type="button" class="stx2-pre${STX.preset === k ? ' on' : ''}" data-stxp="${k}" title="${esc(p.desc)}"><span class="stx2-pi">${PI[k] || '•'}</span><b>${esc(String(p.label).replace(/\s*\(.*$/, ''))}</b><small>${esc(PD[k] || '')}</small></button>`;
   const morePre = Object.entries(STX_PRESETS).filter(([k]) => !STX_MAIN.has(k));
   const presetsHtml = Object.entries(STX_PRESETS).filter(([k]) => STX_MAIN.has(k)).map(preTile).join('')
-    + `</div><details class="stx2-more"${STX_MAIN.has(STX.preset) && !STX.moreOpen ? '' : ' open'}><summary>More screens (${morePre.length})${STX_MAIN.has(STX.preset) ? '' : ` · <b>${esc(String(STX_PRESETS[STX.preset]?.label || '').replace(/\s*\(.*$/, ''))}</b>`}</summary><div class="stx2-pres">${morePre.map(preTile).join('')}`;
+    + `</div><details class="stx2-more"${STX_MAIN.has(STX.preset) && !STX.moreOpen ? '' : ' open'}><summary>Other screens (${morePre.length}, not tied to a tested strategy)${STX_MAIN.has(STX.preset) ? '' : ` · <b>${esc(String(STX_PRESETS[STX.preset]?.label || '').replace(/\s*\(.*$/, ''))}</b>`}</summary><div class="stx2-pres">${morePre.map(preTile).join('')}`;
   const ruleChips = STX.rows.map(r => { const t = stxRuleText(r), k = t.indexOf(' ', String(r.left).length); return `<span class="stx2-rc">${esc(r.left)} <b>${esc(t.slice(k + 1))}</b></span>`; }).join('');
   const ruleRowsHtml = STX.rows.map((r, i) => `
     <div class="stx-rrow">
@@ -14304,7 +14382,9 @@ function stxRender() {
   const nNearT = R?.ok ? (R.stocks || []).filter(x => !x.error && !(x.buy_strats || []).some(b => tierMatch(b.tier, b.id)) && (x.near_strats || []).some(n => tierMatch(n.tier, n.id))).length : null;
   el.innerHTML = `
     <section class="stx2-step"><div class="stx2-sh"><span>1</span><b>Pick stocks</b><small>${STX.tvTotal != null ? `${STX.tvTotal.toLocaleString()} matches · ${STX.screened.length} kept${STX.exclSp500 ? ' (S&amp;P 500 excluded)' : ''}` : 'a preset or your own rules'}</small></div>
-      <div class="stx2-pres">${presetsHtml}</div></details>
+      <p class="stx2-fith">✓ Built for our tested strategies <small>(non-S&amp;P test, 2021+)</small></p>
+      <div class="stx2-pres stx2-pres-fit">${presetsHtml}</div></details>
+      ${stxRegimeHtml()}
       ${STX.rows.length ? `<div class="stx2-rcs">${ruleChips}</div>` : ''}
       <div class="stx2-run"><button type="button" class="primary stx-apply" id="stx-run-tv">Apply &amp; Scan</button>
         <details class="stx-builder stx2-ed" ${STX.builderOpen ? 'open' : ''}><summary>Edit rules</summary></details></div>
@@ -14374,6 +14454,7 @@ function stxRender() {
     const k = b.dataset.stxp, p = STX_PRESETS[k];
     if (!p) return;
     STX.preset = k;
+    if (p.fits) STX.tier = 'nonsp';                                   // 2026-12-13: show only the strategies that passed our non-S&P test
     STX.rows = p.rows.map(r => ({...r}));
     STX.exch = [...p.exch];
     STX.exclSp500 = p.exclSp500;
@@ -14522,7 +14603,7 @@ async function stxScreenApi({rules = '', preset = '', exclude_sp500 = true, limi
   const pr = STX_PRESETS[String(preset || '').toLowerCase()];
   if (pr) rows = pr.rows.map(r => ({...r}));
   if (rules) { const p = stxParseNaturalText(rules); rows = [...rows, ...p.rows]; notes = p.notes; }
-  if (!rows.length) return {ok: false, error: 'no screener rules understood', hint: 'write rules like "Price: between 5 and 60; Relative Volume: > 1.5; Volume*Price: >= 20M; Weekly Performance: < -3", or use preset fast | dip | rvol | nearlow | oversold | breakout | momentum | gapup | runners | quality | value'};
+  if (!rows.length) return {ok: false, error: 'no screener rules understood', hint: 'write rules like "Price: between 5 and 60; Relative Volume: > 1.5; Volume*Price: >= 20M; Weekly Performance: < -3", or use preset s1l20 | r40flow | r32peer | fast | dip | rvol | nearlow | oversold | breakout | momentum | gapup | runners | quality | value'};
   const run = async (rw) => {
     const bak = {rows: STX.rows, exch: STX.exch, exclSp500: STX.exclSp500, sortBy: STX.sortBy, limit: STX.limit};
     let built;
