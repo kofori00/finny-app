@@ -2244,6 +2244,14 @@
   #ux-bar #ux-jump{order:2;margin-left:0}
   #ux-bar #ux-range{order:3;flex:1 1 100%}
 }
+
+/* 2026-12-13: card honesty notes (target below price, signal age, non-S&P test verdict) */
+.stx-pwarn{margin:6px 0 0;padding:6px 9px;border-radius:9px;font-size:11.5px;line-height:1.4;color:var(--ink);background:color-mix(in srgb,var(--warn,#c2653a) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--warn,#c2653a) 45%,transparent)}
+.stx-age{margin:4px 0 0;font-size:11px}
+.stx-nsv{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;border:1px solid var(--glass-line);color:var(--muted)}
+.stx-nsv.edge{color:var(--good,#3d8b5a);border-color:color-mix(in srgb,var(--good,#3d8b5a) 50%,transparent)}
+.stx-nsv.promising{color:var(--accent)}
+.stx-nsv.no{color:var(--bad,#b5483b);border-color:color-mix(in srgb,var(--bad,#b5483b) 40%,transparent)}
 </style>
 </head>
 <body>
@@ -13879,7 +13887,7 @@ function stxWhy(sym, st, R, tierMatch) {
   const one = x => { const c = x.combo, pl = x.plan, ps = pool[x.id], au = aud[x.id];
     return `<div class="stx2-w1"><div class="stx2-wn">${stxBadge(x.tier)}<b>${esc(x.name)}</b></div>
       <div class="stx2-wl"><span>Why${B.length ? ' it fired' : ' not yet'}</span>${(x.rules || []).map(r => `<i class="${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'} ${esc(r.rule)} · ${/^(ret_rank|rank_in_sector)/.test(r.rule) ? (r.ok ? 'passes' : 'fails') : `now <b>${n(r.value)}</b>`}</i>`).join('') || '–'}</div>
-      ${pl ? `<div class="stx2-wl"><span>Plan at today's close</span><i>buy ~$${n(pl.entry)}${pl.target ? ` · target $${n(pl.target)}` : ''}${pl.stop ? ` · stop $${n(pl.stop)}` : ''}${pl.max_days ? ` · max ${pl.max_days} days` : ''}</i><i class="mu">sell rule: ${esc(x.sell_rule || '')}</i></div>` : ''}
+      ${pl ? `<div class="stx2-wl"><span>Plan at today's close</span><i>buy ~$${n(pl.entry)}${pl.target ? ` · target $${n(pl.target)}` : ''}${pl.stop ? ` · stop $${n(pl.stop)}` : ''}${pl.max_days ? ` · max ${pl.max_days} days` : ''}</i><i class="mu">sell rule: ${esc(x.sell_rule || '')}</i>${stxAgeTxt(x) ? `<i class="mu">${esc(stxAgeTxt(x))}</i>` : ''}${stxPlanWarn(pl)}</div>` : ''}
       <div class="stx2-wl"><span>This strategy on ${esc(sym)}, past year</span>${c ? `<i><b class="${c.cum >= 0 ? 'v2-up' : 'v2-dn'}">${p(c.cum)}</b> total · ${c.trades} trade${c.trades === 1 ? '' : 's'} · ${Math.round(c.win * 100)}% won</i><i>avg ${p(c.avg)} a trade · held ${c.held} days · best ${p(c.best)} · worst ${p(c.worst)}</i>` : '<i>no trades in the past year</i>'}
         ${x.last ? `<i class="mu">last trade ${dd(x.last.entry)} → ${dd(x.last.exit)}: <b class="${x.last.net >= 0 ? 'v2-up' : 'v2-dn'}">${p(x.last.net)}</b> (${esc(x.last.why || '')})</i>` : ''}</div>
       ${ps || au ? `<div class="stx2-wl"><span>The strategy overall</span>${ps && ps.trades_1y ? `<i>on this pool, past year: ${ps.trades_1y} trades · ${Math.round((ps.win_1y || 0) * 100)}% won · avg ${p(ps.avg_net_1y)}</i>` : ''}${au ? `<i>outside-S&amp;P test 2021–26: Sharpe ${au.sharpe_2021.toFixed(2)} · ${p(au.cagr_2021)}/yr</i>` : ''}</div>` : ''}
@@ -13892,6 +13900,20 @@ function stxWhy(sym, st, R, tierMatch) {
 // strategy on that stock over the past year (return, win rate; ngPerf); ★ = the stock's best strategy is buying. Tap a node = the stock check.
 // consistency x return of a strategy's record on one stock: log(1 + total return) x the 95% Wilson lower bound of its win rate (few trades or
 // a low win rate = low score, so one lucky trade cannot top the list)
+// 2026-12-13 (owner's YSXT trade: the card said "Buy" while R2A03_v06's own sell level (average of the last 3 highs, $2.25) was far below the
+// price, so its rule would have sold at the next open; the strategy is "validated" on the S&P 500 but showed no edge outside it):
+// three honesty notes on the cards. stxPlanWarn: target at or below the buy price; stxAgeTxt: how long the signal has been on;
+// stxNonspTxt: the strategy's verdict in OUR non-S&P test (experiments/nonsp_test.py, 2021+) for a stock outside the S&P 500.
+function stxPlanWarn(pl) {
+  return pl && pl.target != null && pl.entry != null && +pl.target <= +pl.entry
+    ? `<p class="stx-pwarn">⚠ Target $${(+pl.target).toFixed(2)} is already below the price ($${(+pl.entry).toFixed(2)}): this strategy's own sell rule would sell at the next open, so this "buy" has no room to run.</p>` : '';
+}
+function stxAgeTxt(b) { return !b?.since ? '' : b.run_days > 1 ? `signal on for ${b.run_days} trading days (since ${b.since})` : 'new signal today'; }
+function stxNonspTxt(id, member) {
+  const v = !member && STX_NONSP[id]; if (!v) return '';
+  const w = {edge: 'edge ✓', promising: 'promising', weak: 'weak', no: 'no edge'}[v.v] || v.v;
+  return `<span class="stx-nsv ${v.v}" title="Our test of this strategy on NASDAQ/NYSE stocks outside the S&P 500, 2021+, vs 500 random entries">outside-S&amp;P test: ${w}${v.v === 'no' ? ` (p ${v.p.toFixed(2)})` : ''}</span>`;
+}
 function stxConsist(b) {
   if (!b || !b.trades) return -9; const n = b.trades, p = b.win ?? 0, z = 1.96, lb = (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n);
   const r = Math.log1p(Math.max(-0.99, b.cum_ret ?? b.cum ?? 0)); return r >= 0 ? r * lb : r * (1 - lb);
@@ -14067,9 +14089,9 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
   const verdict = bestBuy ? {cls: 'best', h: '★ Its best strategy is buying', x: bb} : B.length ? {cls: 'buy', h: `● ${B.length === 1 ? 'A strategy is' : B.length + ' strategies are'} buying`, x: B[0]} : N.length ? {cls: 'near', h: '◐ One rule away', x: N[0]} : {cls: '', h: 'No signal right now', x: bb};
   const vr = verdict.x === bb && bb ? {cum: bb.cum_ret, win: bb.win, trades: bb.trades} : (verdict.x?.combo || verdict.x?.rec_1y || null);
   const card = x => { const c = x.combo || x.rec_1y, pl = x.plan, au = aud[x.id], w = c ? Math.min(100, Math.abs(c.cum) / maxC * 100) : 0, buy = B.includes(x);
-    return `<div class="sc-s"><div class="sc-sh"><b>${nm(x)}</b>${stxBadge(x.tier)}</div>
+    return `<div class="sc-s"><div class="sc-sh"><b>${nm(x)}</b>${stxBadge(x.tier)}${stxNonspTxt(x.id, st.member)}</div>
       ${c ? `<div class="sc-bar"><i class="${c.cum >= 0 ? 'p' : 'n'}" style="width:${w.toFixed(0)}%"></i></div><div class="sc-st"><b class="${c.cum >= 0 ? 'v2-up' : 'v2-dn'}">${P(c.cum)}</b> on ${esc(sym)} this year · ${c.trades} trade${c.trades === 1 ? '' : 's'} · ${Math.round(c.win * 100)}% won</div>` : `<div class="sc-st">No trades on ${esc(sym)} this year</div>`}
-      ${buy && pl ? `<div class="sc-plan"><span>Buy <b>$${(+pl.entry).toFixed(2)}</b></span>${pl.target ? `<span>Target <b>$${(+pl.target).toFixed(2)}</b></span>` : ''}${pl.stop ? `<span>Stop <b>$${(+pl.stop).toFixed(2)}</b></span>` : ''}${pl.max_days ? `<span><b>${pl.max_days}</b> days max</span>` : ''}</div>`
+      ${buy && pl ? `<div class="sc-plan"><span>Buy <b>$${(+pl.entry).toFixed(2)}</b></span>${pl.target ? `<span>Target <b>$${(+pl.target).toFixed(2)}</b></span>` : ''}${pl.stop ? `<span>Stop <b>$${(+pl.stop).toFixed(2)}</b></span>` : ''}${pl.max_days ? `<span><b>${pl.max_days}</b> days max</span>` : ''}</div>${stxAgeTxt(x) ? `<p class="mu stx-age">${esc(stxAgeTxt(x))}</p>` : ''}${stxPlanWarn(pl)}`
         : !buy && x.missing ? `<div class="sc-plan near"><span>Needs <b>${esc(String(x.missing).slice(0, 40))}</b></span></div>` : ''}
       <div class="sc-trades" data-sctr="${esc(x.id)}"><p class="mu">Loading this strategy's trades on ${esc(sym)}…</p></div>
       <details class="sc-more"><summary>Details</summary>
