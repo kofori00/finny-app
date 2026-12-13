@@ -13901,12 +13901,13 @@ function stxWhy(sym, st, R, tierMatch) {
 // consistency x return of a strategy's record on one stock: log(1 + total return) x the 95% Wilson lower bound of its win rate (few trades or
 // a low win rate = low score, so one lucky trade cannot top the list)
 // 2026-12-13 (owner's YSXT trade: the card said "Buy" while R2A03_v06's own sell level (average of the last 3 highs, $2.25) was far below the
-// price, so its rule would have sold at the next open; the strategy is "validated" on the S&P 500 but showed no edge outside it):
+// price; correction 2026-12-13: both engines DROP a target on the wrong side at entry and re-set it at each close, selling at the next open
+// only if the re-set level is still below it; the strategy is "validated" on the S&P 500 but showed no edge outside it):
 // three honesty notes on the cards. stxPlanWarn: target at or below the buy price; stxAgeTxt: how long the signal has been on;
 // stxNonspTxt: the strategy's verdict in OUR non-S&P test (experiments/nonsp_test.py, 2021+) for a stock outside the S&P 500.
 function stxPlanWarn(pl) {
   return pl && pl.target != null && pl.entry != null && +pl.target <= +pl.entry
-    ? `<p class="stx-pwarn">⚠ Target $${(+pl.target).toFixed(2)} is already below the price ($${(+pl.entry).toFixed(2)}): this strategy's own sell rule would sell at the next open, so this "buy" has no room to run.</p>` : '';
+    ? `<p class="stx-pwarn">⚠ Target $${(+pl.target).toFixed(2)} is already below the price ($${(+pl.entry).toFixed(2)}): the strategy drops it, so the trade has no profit target until the next close re-sets it (for "average of recent highs" targets: still below the price after a spike, and the strategy then sells at the following open). Check the sell rule before buying.</p>` : '';
 }
 function stxAgeTxt(b) { return !b?.since ? '' : b.run_days > 1 ? `signal on for ${b.run_days} trading days (since ${b.since})` : 'new signal today'; }
 function stxNonspTxt(id, member) {
