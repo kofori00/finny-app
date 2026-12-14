@@ -2252,6 +2252,14 @@
 .stx-nsv.edge{color:var(--good,#3d8b5a);border-color:color-mix(in srgb,var(--good,#3d8b5a) 50%,transparent)}
 .stx-nsv.promising{color:var(--accent)}
 .stx-nsv.no{color:var(--bad,#b5483b);border-color:color-mix(in srgb,var(--bad,#b5483b) 40%,transparent)}
+
+/* 2026-12-14: runner / crash-day warnings (experiments/exit_runners_5m.py) */
+.stx-evw{margin:8px 0;padding:8px 10px;border-radius:11px;font-size:12px;line-height:1.45;color:var(--ink);border:1px solid var(--glass-line);background:var(--surface)}
+.stx-evw.runner{border-color:color-mix(in srgb,var(--warn,#c2653a) 55%,transparent);background:color-mix(in srgb,var(--warn,#c2653a) 10%,var(--surface))}
+.stx-evw.crash{border-color:color-mix(in srgb,var(--bad,#b5483b) 60%,transparent);background:color-mix(in srgb,var(--bad,#b5483b) 10%,var(--surface))}
+.stx2-pill.runner{color:var(--warn,#c2653a);border-color:color-mix(in srgb,var(--warn,#c2653a) 50%,transparent)}
+.stx2-pill.crash,.stx2-fsig.crash{color:var(--bad,#b5483b);border-color:color-mix(in srgb,var(--bad,#b5483b) 50%,transparent)}
+.stx2-rib.crash{background:color-mix(in srgb,var(--bad,#b5483b) 85%,#000);color:#fff}
 </style>
 </head>
 <body>
@@ -13628,9 +13636,9 @@ async function stxSpy() {
   if (STX.spy && Date.now() - STX.spy.t < 600000) return STX.spy;
   try {
     const r = await fetch('https://scanner.tradingview.com/america/scan', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({columns: ['name', 'close', 'High.1M', 'SMA200'], filter: [{left: 'name', operation: 'equal', right: 'SPY'}, {left: 'exchange', operation: 'equal', right: 'AMEX'}], range: [0, 2]})});
+      body: JSON.stringify({columns: ['name', 'close', 'High.1M', 'SMA200', 'change'], filter: [{left: 'name', operation: 'equal', right: 'SPY'}, {left: 'exchange', operation: 'equal', right: 'AMEX'}], range: [0, 2]})});
     const d = (await r.json())?.data?.[0]?.d;
-    if (d && d[1] > 0) STX.spy = {t: Date.now(), close: d[1], hi1m: d[2], sma200: d[3]};
+    if (d && d[1] > 0) STX.spy = {t: Date.now(), close: d[1], hi1m: d[2], sma200: d[3], chg: d[4]};
   } catch (_) {}
   return STX.spy || null;
 }
@@ -13905,6 +13913,21 @@ function stxWhy(sym, st, R, tierMatch) {
 // only if the re-set level is still below it; the strategy is "validated" on the S&P 500 but showed no edge outside it):
 // three honesty notes on the cards. stxPlanWarn: target at or below the buy price; stxAgeTxt: how long the signal has been on;
 // stxNonspTxt: the strategy's verdict in OUR non-S&P test (experiments/nonsp_test.py, 2021+) for a stock outside the S&P 500.
+// 2026-12-14 (owner "Yea" to warnings, from experiments/exit_runners_5m.py run 99338414: 2 years, 5-minute bars incl. premarket, stocks
+// from $0.50; 1,161 runner days (+20% on 3x volume) and 751 crash days (-20%) bought the next morning). The event is the last COMPLETED
+// session's move: while today's session is live that is prev_move (stoxy-pool), else move. (The test also required 3x volume: not checked here.)
+function stxEvent(st) {
+  if (!st) return null;
+  const m = st.live ? st.prev_move : st.move, d = st.live ? st.prev_day : st.bar_day;
+  return m == null ? null : m >= 0.2 ? {kind: 'runner', move: m, day: d} : m <= -0.2 ? {kind: 'crash', move: m, day: d} : null;
+}
+function stxEventHtml(st) {
+  const e = stxEvent(st); if (!e) return '';
+  const pc = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(0)}%`, mk = STX.spy?.chg;
+  const mkt = mk != null && mk <= -2 ? ` <b>The market is down ${Math.abs(mk).toFixed(1)}% today:</b> runner days on falling-market days did worst in the test (−8%, small sample).` : '';
+  if (e.kind === 'crash') return `<div class="stx-evw crash"><b>⛔ Crash day (${pc(e.move)} on ${esc(e.day || '')}).</b> In our test of 751 such days (last 2 years), buying the next morning lost <b>−6.2%</b> on average over 3 days, and still <b>−2.5%</b> with the best fast exit (sell after a 10% drop from the high). Buy signals on this stock are moved out of the buy lists.</div>`;
+  return `<div class="stx-evw runner"><b>⚠ Runner day (${pc(e.move)} on ${esc(e.day || '')}).</b> In our test of 1,161 such days (last 2 years), buying the next morning <b>lost on average</b>: −2.5% held 3 days (37% won), −0.8% sold the same day. Worse with a share-sale filing (−8%) or a strategy buy signal on (−3.5%). If you trade it: small size, sell the same day or use a loose ~30% give-back stop.${mkt}<span data-stxdil></span></div>`;
+}
 function stxPlanWarn(pl) {
   return pl && pl.target != null && pl.entry != null && +pl.target <= +pl.entry
     ? `<p class="stx-pwarn">⚠ Target $${(+pl.target).toFixed(2)} is already below the price ($${(+pl.entry).toFixed(2)}): the strategy drops it, so the trade has no profit target until the next close re-sets it (for "average of recent highs" targets: still below the price after a spike, and the strategy then sells at the following open). Check the sell rule before buying.</p>` : '';
@@ -14107,6 +14130,7 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
     ${typeof akAskAbout === 'function' ? `<button type="button" class="sc-ask" data-scask="1">✦ Ask Finny about this card</button>` : ''}
     <div class="sc-px"><b>$${st.price != null ? (+st.price).toFixed(2) : '–'}</b><span class="${(st.move ?? 0) >= 0 ? 'v2-up' : 'v2-dn'}">${st.move == null ? '' : `${st.move >= 0 ? '+' : ''}${(st.move * 100).toFixed(1)}%`}</span>
       <i>${esc(st.sector || '')}</i><i>${st.member ? 'S&amp;P 500' : 'outside S&amp;P'}</i></div>
+    ${stxEventHtml(st)}
     ${stxFactsCard(sym)}
     ${stxReentry(st).filter(x => tierMatch(x.tier, x.id)).map(x => `<div class="sc-v buy"><span>↻ ${esc(String(x.name || x.id).replace(/\s*\(.*$/, ''))} took profit on its last trade today (${x.net >= 0 ? '+' : ''}${(x.net * 100).toFixed(1)}%) and buys again: net, a buy</span></div>`).join('')}
     ${stxExits(st).filter(x => tierMatch(x.tier, x.id)).map(x => `<div class="sc-v sell"><span>▼ Sell signal · ${x.when === 'next_open' ? 'sells at the next open' : esc(x.why) + ' today'}</span><b>${nm(x)}</b><div class="sc-vn"><em class="${x.net >= 0 ? 'v2-up' : 'v2-dn'}">${P(x.net)}</em><small>this trade · bought ${dd(x.entry)} · held ${x.held} days</small></div></div>`).join('')}
@@ -14120,6 +14144,15 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
   const sh = document.getElementById('stx-card'), close = () => sh.remove();
   stxTradesFill(sym, sh);   // 2026-12-11: entries / exits per strategy (loaded once per stock)
   stxPeerFill(sym, sh);     // 2026-12-12: fundamentals vs peers
+  // 2026-12-14: on a runner day, the share-sale (dilution) check from the Trading 212 monitor (owner only; runner days with a share-sale
+  // filing lost -8% on average in the test). Fills the placeholder in the runner warning.
+  if (stxEvent(st)?.kind === 'runner' && typeof t2Api === 'function' && typeof akOwn === 'function' && akOwn()) {
+    const slot = sh.querySelector('[data-stxdil]');
+    if (slot) { slot.innerHTML = ' <i class="mu">Checking share-sale filings…</i>';
+      t2Api({op: 'dilution', ticker: sym}).then(d => { if (!slot.isConnected) return;
+        slot.innerHTML = d?.ok ? (d.level === 'high' || d.level === 'medium' ? ` <b class="v2-dn">Share-sale risk ${esc(d.level)}:</b> ${esc((d.reasons || []).slice(0, 2).join('; '))}.` : ` Share-sale risk: ${esc(d.level || 'low')}.`) : '';
+      }).catch(() => { if (slot.isConnected) slot.innerHTML = ''; }); }
+  }
   // 2026-12-11 (owner: "ask the chatbot about the card with all this information in one click"): the card's text + every trade per strategy
   sh.querySelector('[data-scask]')?.addEventListener('click', async () => {
     const card = sh.querySelector('.fwd-card'); try { if (!STX_DET[sym]) await stxTradesFill(sym, sh); } catch (e) {}
@@ -14360,16 +14393,19 @@ function stxRender() {
     const hasX = x => stxExits(x.s).some(e => tierMatch(e.tier, e.id));
     // 2026-12-04 (owner: BNAI was number 1 with +483.6% from 3 trades, 33% won, and a sell signal: "is this good? why is it number 1?"): groups
     // best strategy buying > other buys > sell signals > one rule away, each ranked by the consistency score (stxConsist), not raw return
-    const grp = x => x.bb ? 0 : x.bNow.length ? 1 : hasX(x) ? 2 : 3;
+    const grp = x => stxEvent(x.s)?.kind === 'crash' ? 3 : x.bb ? 0 : x.bNow.length ? 1 : hasX(x) ? 2 : 3;   // 2026-12-14: crash-day stocks leave the buy groups
     const fitShow = (STX.fitView || 'sig') === 'sig' ? fitData.filter(x => x.bNow.length || x.nNow.length || hasX(x)).sort((a, c) => (grp(a) - grp(c)) || (c.sc - a.sc)) : fitData;
     const fitRows = fitShow.map((x, k) => { const {s, tv, bs, bNow, nNow, ok} = x;
       // 2026-12-01 (user: "what about this section?" after the best-combo question): is the buy / near signal from this stock's best strategy?
       const bestBuy = !!bs && bNow.some(b => b.id === bs.id), bestNear = !!bs && !bestBuy && nNow.find(n => n.id === bs.id), nm = x => esc(String(x.name || x.id).replace(/\s*\(.*$/, ''));
-      const pill = bestBuy ? `<span class="stx2-pill best">★ best is buying</span>` : bNow.length ? `<span class="stx2-pill buy">● ${bNow.length} buy</span>` : nNow.length ? `<span class="stx2-pill near">◐ near</span>` : '<span class="stx2-pill">waiting</span>';
+      const ev = stxEvent(s), evChip = ev ? `<span class="stx2-pill ${ev.kind === 'crash' ? 'crash' : 'runner'}">${ev.kind === 'crash' ? '⛔ crash day' : '⚠ runner day'} ${(ev.move * 100).toFixed(0)}%</span>` : '';
+      const pill = ev?.kind === 'crash' ? evChip : bestBuy ? `<span class="stx2-pill best">★ best is buying</span>` : bNow.length ? `<span class="stx2-pill buy">● ${bNow.length} buy</span>` : nNow.length ? `<span class="stx2-pill near">◐ near</span>` : '<span class="stx2-pill">waiting</span>';
       const sig = bestBuy ? `<span class="stx2-fsig best">★ Its best strategy signals a buy now${bNow.length > 1 ? ` (+ ${bNow.filter(b => b.id !== bs.id).map(nm).join(', ')})` : ''}</span>`
         : bNow.length ? `<span class="stx2-fsig">Buying now: ${bNow.map(nm).join(', ')} · <em>not its best strategy</em></span>`
         : bestNear ? `<span class="stx2-fsig near">Its best strategy is one rule away: needs ${esc(String(bestNear.missing || '').slice(0, 50))}</span>`
         : nNow.length ? `<span class="stx2-fsig near">One rule away: ${nNow.slice(0, 2).map(nm).join(', ')} · not its best</span>` : '';
+      const sigEv = ev?.kind === 'crash' ? `<span class="stx2-fsig crash">⛔ Crash day: buying the morning after lost −6.2% on average in our test${bNow.length ? ` (signal from ${bNow.map(nm).join(', ')} not counted as a buy)` : ''}</span>`
+        : ev ? `${evChip} ${sig}` : sig;
       const w = bs ? Math.min(100, Math.abs(bs.cum_ret) / maxAbs * 100) : 0;
       // 2026-12-01 (user: "still not clear in the cards which stocks have live signals"): a banner + stripe for live buy / one rule away
       const dd = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '';
@@ -14380,9 +14416,9 @@ function stxRender() {
       const rerib = RE.length ? `<span class="stx2-rib buy">↻ BUY NOW · ${nm(RE[0])} took profit on its last trade today (${RE[0].net >= 0 ? '+' : ''}${(RE[0].net * 100).toFixed(1)}%) and buys again · net: buy</span>` : '';
       const bNew = bNow.filter(b => !RE.some(x => x.id === b.id)), firstNew = bNew.slice().sort((a, c) => (c.id === bs?.id) - (a.id === bs?.id))[0];
       const xrib = X.length ? `<span class="stx2-rib sell">▼ SELL SIGNAL · ${nm(X[0])}${X.length > 1 ? ` +${X.length - 1}` : ''} · ${X[0].when === 'next_open' ? 'sells at the next open' : esc(X[0].why) + ' today'} · trade ${X[0].net >= 0 ? '+' : ''}${(X[0].net * 100).toFixed(1)}%</span>` : '';
-      const rib = rerib + xrib + (bNew.length ? `<span class="stx2-rib buy">● BUY SIGNAL NOW · ${nm(firstNew)}${bNew.length > 1 ? ` +${bNew.length - 1}` : ''}${firstNew.since ? ` · since ${dd(firstNew.since)}` : ''} · ${when}</span>` : bNow.length ? ''
+      const rib = ev?.kind === 'crash' ? `<span class="stx2-rib crash">⛔ CRASH DAY ${(ev.move * 100).toFixed(0)}% · buying the morning after lost −6.2% in our test · not a buy</span>` + xrib : rerib + xrib + (bNew.length ? `<span class="stx2-rib buy">● BUY SIGNAL NOW · ${nm(firstNew)}${bNew.length > 1 ? ` +${bNew.length - 1}` : ''}${firstNew.since ? ` · since ${dd(firstNew.since)}` : ''} · ${when}</span>` : bNow.length ? ''
         : nNow.length ? `<span class="stx2-rib near">◐ ONE RULE AWAY · ${nm(nNow[0])} needs ${esc(String(nNow[0].missing || '').slice(0, 28))}</span>` : '');
-      return `<button type="button" class="stx2-fit${ok ? '' : ' few'}${X.length && !bNow.length ? ' sig-sell' : bNow.length ? ' sig-buy' : nNow.length ? ' sig-near' : ' sig-none'}" data-stxgo="${esc(s.symbol)}">${rib}
+      return `<button type="button" class="stx2-fit${ok ? '' : ' few'}${X.length && !bNow.length ? ' sig-sell' : ev?.kind === 'crash' ? ' sig-none' : bNow.length ? ' sig-buy' : nNow.length ? ' sig-near' : ' sig-none'}" data-stxgo="${esc(s.symbol)}">${rib}
         <span class="stx2-rk">${k + 1}</span>
         <span class="stx2-fh"><b>${esc(s.symbol)}</b><small>$${s.price?.toFixed(2) ?? '–'} <i class="${cls(s.move)}">${pc(s.move)}</i>${tv?.rvol ? ` · RVol ${(+tv.rvol).toFixed(1)}×` : ''}${tv?.floatSh ? ` · float ${fmtSh(tv.floatSh)}` : ''}</small></span>
         ${pill}
@@ -14392,7 +14428,7 @@ function stxRender() {
             const m3 = (s.top_strats_3m || []).find(f => f.id === bs.id), P = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
             const a = m3 ? `last 3 months: <b class="${cls(m3.cum_ret)}">${P(m3.cum_ret)}</b> · ${Math.round(m3.win * 100)}% won · ${m3.trades} tr` : '', b = bs.rw_avg != null ? `recency-weighted: <b class="${cls(bs.rw_avg)}">${P(bs.rw_avg)}</b>/trade · ${Math.round(bs.rw_win * 100)}% won` : '';
             return a || b ? `<span class="stx2-fn stx2-late" title="Not yet validated: a test of which look-back predicts the next trades is prepared (combo_window_test)">${[a, b].filter(Boolean).join(' · ')} <em>untested</em></span>` : ''; })()}
-          <small class="stx2-fsell">sell: ${esc(bs.sell_rule)}</small>${sig}` : '<span class="stx2-fn muted">no trades in the past year</span>' + sig}
+          <small class="stx2-fsell">sell: ${esc(bs.sell_rule)}</small>${sigEv}` : '<span class="stx2-fn muted">no trades in the past year</span>' + sigEv}
       </button>`;
     }).join('');
 
