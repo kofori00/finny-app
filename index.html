@@ -13958,12 +13958,12 @@ function stxWinHtml(st, hasBuy) {
     row('Price', `$${(+st.price).toFixed(2)}`, stxWinBand('crash', 'price', st.price));
     row('Daily volatility (ATR)', P(st.atr_pct), stxWinBand('crash', 'atr_pct', st.atr_pct));
   }
-  if (hasBuy && STX.spy?.w5 != null) row('Market: SPY past 5 days (strategy signals)', P(STX.spy.w5), stxWinBand('signal', 'spy_ret5', STX.spy.w5));
+  // 2026-12-15: market-dip row removed: the pre-registered re-test on 2016-2024 (run dc191e7a) did not confirm it (same average return, t 0.01)
   if (!rows.length) return '';
   const what = e ? (e.kind === 'runner' ? 'runner days (+20% on 3× volume) bought the next open' : 'crash days (−20%) bought the next open') : 'strategy buy signals on app screens';
   return `<details class="stx-win" open><summary>How similar trades did <small>(${what}; median return after 5 trading days)</small></summary>
     <div class="tw"><table><thead><tr><th>Trait</th><th>Now</th><th>Year 2 (test)</th><th>Year 1</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
-    <p class="mu">Our winners analysis of 148,227 trades (14 Dec): patterns found in year 1 (Dec 2024–Nov 2025) and checked on year 2. They helped tell bad trades from very bad ones; they did not find a reliable edge.</p></details>`;
+    <p class="mu">Our winners analysis of 148,227 trades (14 Dec), checked on year 2 and re-confirmed on 2016–2024 for runner days. These traits tell bad trades from very bad ones; they did not find a reliable edge.</p></details>`;
 }
 function stxEvent(st) {
   if (!st) return null;
@@ -14514,11 +14514,12 @@ function stxRender() {
         <ul>
           <li><b>Runner days</b> (+20% on 3× volume, bought next open): median <b>−6.8%</b> after 5 days, 35% won. Smaller jumps, higher prices and lower volatility lost less, in both test years, but stayed negative.</li>
           <li><b>Crash days</b> (−20%): median −3.2%. Only stocks above about $48 came out positive in year 2 (59% won, small sample).</li>
-          <li><b>Strategy signals</b>: after SPY fell 2.5% or more over 5 days, <b>65–67% won</b> (median +2.6% to +3% after 5 days) in both years; after rising weeks about 45%.</li>
+          <li><b>Strategy signals after a market dip</b> (SPY −2.5% over 5 days) won more often in 2024–26, but the re-test on 2016–2024 found the <b>same average return</b> as other days: not a usable edge.</li>
+          <li><b>Re-test 2016–2024 confirmed the runner traits</b> (7,232 runner days): the calmest, higher-priced, smaller-jump third broke even (median −0.3% after 5 days); the worst third lost −11.9% (−20% after 20 days). Calm, higher-priced stocks also gave slightly more consistent strategy signals.</li>
           <li><b>Big winners are rare</b>: the best 5% of trades made 41–58% of all gains. The biggest (SMX, AZIO, DWTX, AIIO) came from strategies whose typical trade on those screens loses.</li>
           <li>No prediction from the "best strategy" record or the card's entry-price zone.</li>
         </ul>
-        <p class="mu">Patterns were found in year 1 (Dec 2024–Nov 2025) and checked on year 2; they are being re-tested on 2016–2024. <a href="https://claude.ai/artifact/HqLvxw7YbGiYVhD51SSSS3" target="_blank" rel="noopener">All trades, stock by stock ↗</a></p>
+        <p class="mu">Patterns were found in year 1 (Dec 2024–Nov 2025), checked on year 2, and re-tested on 2016–2024 (pre-registered, 15 Dec). <a href="https://claude.ai/artifact/HqLvxw7YbGiYVhD51SSSS3" target="_blank" rel="noopener">All trades, stock by stock ↗</a></p>
       </details>
       ${STX.rows.length ? `<div class="stx2-rcs">${ruleChips}</div>` : ''}
       <div class="stx2-run"><button type="button" class="primary stx-apply" id="stx-run-tv">Apply &amp; Scan</button>
