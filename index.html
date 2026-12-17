@@ -11141,7 +11141,7 @@ function ngDraw(box, center, nodes, opts = {}) {
   box.querySelectorAll('.ng-n').forEach(g => { const d = nodes[+g.dataset.i]; if (!d.onTap) return; g.onclick = () => d.onTap(); g.onkeydown = e => { if (e.key === 'Enter') d.onTap(); }; });
   box._ng = {centre: [center.label, center.edge, center.sub].filter(Boolean).join(' · '), nodes: nodes.map(d => ({label: d.label, info: d.tag || '', state: (d.state || '').trim() || null, inner: d.inner || null})), legend: String(opts.legend || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')};
   if (typeof akAskAbout === 'function' && opts.ask !== false) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ng-ask'; b.innerHTML = '✦ Ask Finny about this graph';
-    b.onclick = () => akAskAbout(box, `graph: ${center.label}${center.edge ? ' (' + center.edge + ')' : ''}`); box.appendChild(b); }   // 2026-12-03
+    b.onclick = () => akAskAbout(box, `graph: ${center.label}${center.edge ? ' (' + center.edge + ')' : ''}`, opts.askQ, opts.askExtra); box.appendChild(b); }   // 2026-12-03; 2026-12-17 tailored askQ/askExtra
   if (opts.onCenter) { const c = box.querySelector('.ng-ctr'); if (c) { c.style.cursor = 'pointer'; c.setAttribute('role', 'button'); c.setAttribute('tabindex', '0'); c.onclick = opts.onCenter; c.onkeydown = e => { if (e.key === 'Enter') opts.onCenter(); }; } }   // 2026-12-03 drill back up
 }
 // clean sector names for display in network graphs
@@ -14036,6 +14036,34 @@ function stxNet(box, R, tierMatch) {
     if (ST.length) {
       // 2026-12-03 (owner: "the strategy-stock strengths incorporated smoothly"): each strategy's strongest stock combination (its own past year
       // on that stock, 3+ trades first) is named on the node and sets the edge width
+      const own = typeof akOwn === 'function' && akOwn();
+      const mkAsk = (stratId, stratName) => {
+        const buys = [], sells = [], nears = [];
+        for (const st of (R.stocks || [])) {
+          if (st.error) continue;
+          for (const b of (st.buy_strats || [])) {
+            if (!tierMatch(b.tier, b.id) || (stratId && b.id !== stratId)) continue;
+            const net = own && b.network ? {score: b.network.score, verdict: b.network.verdict, similar_buys_reached_plus20_pct: b.network.p_gain, similar_buys_fell_20_pct: b.network.p_fall, nodes: b.network.nodes} : undefined;
+            buys.push({symbol: st.symbol, price: st.price, strategy: b.name, tier: b.tier, rec_1y: b.rec_1y || null, ...(net ? {network: net} : {})});
+          }
+          for (const x of stxExits(st)) {
+            if (!tierMatch(x.tier, x.id) || (stratId && x.id !== stratId)) continue;
+            sells.push({symbol: st.symbol, strategy: x.name, why: x.why || '', net: x.net});
+          }
+          for (const n of (st.near_strats || [])) {
+            if (!tierMatch(n.tier, n.id) || (stratId && n.id !== stratId)) continue;
+            if (nears.length < 10) nears.push({symbol: st.symbol, strategy: n.name, missing: n.missing || ''});
+          }
+        }
+        buys.sort((a, c) => ((c.network?.score ?? -1) - (a.network?.score ?? -1)) || ((c.rec_1y?.cum ?? -9) - (a.rec_1y?.cum ?? -9)));
+        const scope = stratName ? `${stratName} in my pool graph` : 'my pool graph';
+        const askQ = buys.length
+          ? (own
+              ? `Rank the ${buys.length} active buy signal${buys.length === 1 ? '' : 's'} for ${scope} using the V3 belief network (strong first, skip last): show each stock's strategy, score, similar buys +20% vs -20%, highlight calm/low-move vs hot/high-crash-risk setups, and flag any active sell signals.`
+              : `Summarise the ${buys.length} active buy signal${buys.length === 1 ? '' : 's'} for ${scope}, which stocks fit the strategy profiles best, and flag any active sell signals or thin-sample records.`)
+          : `No strategies are buying in ${scope} right now. Which stocks are closest to triggering (one rule away), what single rule is blocking them, and are there any active sell signals?`;
+        return {askQ, askExtra: {as_of: R.as_of || null, buy_signals: buys.slice(0, 20), sell_signals: sells.slice(0, 12), near_signals: nears.slice(0, 8)}};
+      };
       const ND = stxNetData(R, tierMatch), comboOf = id => { const x = ND.find(z => z.id === id); if (!x) return null;
         return x.buy.map(([st, b]) => ({sym: st.symbol, r: b.rec_1y})).filter(c => c.r).sort((a, c) => stxConsist(c.r) - stxConsist(a.r))[0] || null; };
       const nodes = ST.map(z => { const P = ngPerf(z.t ? z.x.avg_net_1y : null, z.t ? z.x.win_1y : null, 0.03), conf = Math.min(1.5, 0.55 + z.t / 30), cb = comboOf(z.x.id);
@@ -14045,10 +14073,38 @@ function stxNet(box, R, tierMatch) {
           state: (z.nb ? 'on' : z.nn ? 'wait' : '') + (z === ST[0] && z.t >= 5 && z.x.avg_net_1y > 0 ? ' top-winner' : ''), inner: z.nb ? String(z.nb) : '', onTap: () => { STX.netKey = z.x.id; STX.netAnim = 'in'; stxRender(); }}; });
       const nS = (R.stocks || []).filter(x => !x.error).length, nBuy = ST.filter(z => z.nb).length;
       ngDraw(box, {label: 'Your pool', edge: `${nBuy} strateg${nBuy === 1 ? 'y' : 'ies'} buying`, sub: `${nS} stocks`, state: nBuy ? 'up' : ''}, nodes,
-        {h: 360, pad: 52, cls: STX.netAnim === 'out' ? 'ng-zoomout' : '', legend: `one node per strategy · bigger &amp; greener = better past year on these stocks (avg return per trade, win rate; more trades = bigger) · orange-red = lost · number = stocks it buys now · "best" = its strongest stock combination (its own past year on that stock) · thicker line = stronger combination · <b>tap a strategy to see its stocks</b>`}); STX.netAnim = '';
+        {h: 360, pad: 52, cls: STX.netAnim === 'out' ? 'ng-zoomout' : '', ...mkAsk(null, null), legend: `one node per strategy · bigger &amp; greener = better past year on these stocks (avg return per trade, win rate; more trades = bigger) · orange-red = lost · number = stocks it buys now · "best" = its strongest stock combination (its own past year on that stock) · thicker line = stronger combination · <b>tap a strategy to see its stocks</b>`}); STX.netAnim = '';
       return;
     }
   }
+  const own = typeof akOwn === 'function' && akOwn();
+  const mkAsk2 = (stratId, stratName) => {
+    const buys = [], sells = [], nears = [];
+    for (const st of (R.stocks || [])) {
+      if (st.error) continue;
+      for (const b of (st.buy_strats || [])) {
+        if (!tierMatch(b.tier, b.id) || (stratId && b.id !== stratId)) continue;
+        const net = own && b.network ? {score: b.network.score, verdict: b.network.verdict, similar_buys_reached_plus20_pct: b.network.p_gain, similar_buys_fell_20_pct: b.network.p_fall, nodes: b.network.nodes} : undefined;
+        buys.push({symbol: st.symbol, price: st.price, strategy: b.name, tier: b.tier, rec_1y: b.rec_1y || null, ...(net ? {network: net} : {})});
+      }
+      for (const x of stxExits(st)) {
+        if (!tierMatch(x.tier, x.id) || (stratId && x.id !== stratId)) continue;
+        sells.push({symbol: st.symbol, strategy: x.name, why: x.why || '', net: x.net});
+      }
+      for (const n of (st.near_strats || [])) {
+        if (!tierMatch(n.tier, n.id) || (stratId && n.id !== stratId)) continue;
+        if (nears.length < 10) nears.push({symbol: st.symbol, strategy: n.name, missing: n.missing || ''});
+      }
+    }
+    buys.sort((a, c) => ((c.network?.score ?? -1) - (a.network?.score ?? -1)) || ((c.rec_1y?.cum ?? -9) - (a.rec_1y?.cum ?? -9)));
+    const scope = stratName ? `${stratName} in my pool graph` : 'my pool graph';
+    const askQ = buys.length
+      ? (own
+          ? `Rank the ${buys.length} active buy signal${buys.length === 1 ? '' : 's'} for ${scope} using the V3 belief network (strong first, skip last): show each stock's strategy, score, similar buys +20% vs -20%, highlight calm/low-move vs hot/high-crash-risk setups, and flag any active sell signals.`
+          : `Summarise the ${buys.length} active buy signal${buys.length === 1 ? '' : 's'} for ${scope}, which stocks fit the strategy profiles best, and flag any active sell signals or thin-sample records.`)
+      : `No strategies are buying in ${scope} right now. Which stocks are closest to triggering (one rule away), what single rule is blocking them, and are there any active sell signals?`;
+    return {askQ, askExtra: {as_of: R.as_of || null, buy_signals: buys.slice(0, 20), sell_signals: sells.slice(0, 12), near_signals: nears.slice(0, 8)}};
+  };
   if (k !== 'all' && k !== 'stocks') {
     const x = stxNetData(R, tierMatch).find(z => z.id === k); if (!x) { STX.netKey = 'all'; return stxNet(box, R, tierMatch); }
     const cs = z => z?.rec_1y ? stxConsist(z.rec_1y) : -9;   // combo strength = consistency x return (2026-12-04)
@@ -14057,7 +14113,7 @@ function stxNet(box, R, tierMatch) {
       return {label: s.symbol, tag: buy ? (r ? `${pct(r.cum)} · ${Math.round((r.win || 0) * 100)}% won · ${r.trades} tr` : 'buy · no 1y trades') : `needs ${String(z.missing || '').slice(0, 18)}`, tagCls: buy ? (r && r.cum < 0 ? 'dn' : 'up') : '',
         size: (P.size || 0.3) * (r ? Math.min(1.4, 0.6 + r.trades / 25) : 0.7), fill: P.fill, strength: buy ? (r ? Math.max(0.25, Math.min(1, 0.3 + 1.4 * stxConsist(r))) : 0.5) : 0.25, state: (buy ? 'on' : 'wait') + (isBest ? ' top-winner' : ''), inner: isBest ? '★' : '', onTap: go(s.symbol)}; });
     ngDraw(box, {label: sh(x.name).slice(0, 13), edge: stxTierLbl(x.tier), sub: `${x.buy.length} buy · ${x.near.length} near · ‹ back`, state: x.buy.length ? 'up' : ''}, nodes,
-      {h: 330, pad: 40, cls: STX.netAnim === 'in' ? 'ng-zoomin' : '', onCenter: () => { STX.netKey = 'all'; STX.netAnim = 'out'; stxRender(); }, legend: `strongest combination first (clockwise from the top) · thicker line = stronger · tap the centre to go back to all strategies · solid = buying now · dashed = one rule away · size &amp; colour = this strategy's past year on the stock · ★ = it is the stock's best${items.length < x.buy.length + x.near.length ? ` · top ${items.length} shown` : ''}`});
+      {h: 330, pad: 40, cls: STX.netAnim === 'in' ? 'ng-zoomin' : '', ...mkAsk2(x.id, x.name), onCenter: () => { STX.netKey = 'all'; STX.netAnim = 'out'; stxRender(); }, legend: `strongest combination first (clockwise from the top) · thicker line = stronger · tap the centre to go back to all strategies · solid = buying now · dashed = one rule away · size &amp; colour = this strategy's past year on the stock · ★ = it is the stock's best${items.length < x.buy.length + x.near.length ? ` · top ${items.length} shown` : ''}`});
     return;
   }
   const S = (R.stocks || []).filter(s => !s.error).map(s => { const B = (s.buy_strats || []).filter(b => tierMatch(b.tier, b.id)), N = (s.near_strats || []).filter(n => tierMatch(n.tier, n.id)), bb = best(s);
@@ -14071,7 +14127,7 @@ function stxNet(box, R, tierMatch) {
       tagCls: z.B.length ? (z.r && z.r.cum < 0 ? 'dn' : 'up') : '', size: (P.size || 0.3) * (z.r ? Math.min(1.4, 0.6 + (z.r.trades || 0) / 25) : 0.6) * (z.B.length ? 1.15 : 0.85), fill: z.B.length || z.N.length ? P.fill : null,
       strength: z.B.length ? 0.9 : z.N.length ? 0.4 : 0.15, state: (z.B.length ? 'on' : z.N.length ? 'wait' : '') + (z.bestBuy ? ' top-winner' : ''), inner: z.bestBuy ? '★' : '', onTap: go(z.s.symbol)}; });
   ngDraw(box, {label: 'Your pool', edge: `${nB} buy now`, sub: `${nN} near · ${S.length} stocks`, state: nB ? 'up' : ''}, nodes,
-    {h: 340, pad: 44, legend: `solid green = a strategy buys now · dashed = one rule away · size &amp; colour = the record on that stock (past year: return, win rate, trades) · ★ = its best strategy is buying${S.length > 16 ? ` · top 16 of ${S.length}; all in the tiles below` : ''} · tap a strategy above to centre it`});
+    {h: 340, pad: 44, ...mkAsk2(null, null), legend: `solid green = a strategy buys now · dashed = one rule away · size &amp; colour = the record on that stock (past year: return, win rate, trades) · ★ = its best strategy is buying${S.length > 16 ? ` · top 16 of ${S.length}; all in the tiles below` : ''} · tap a strategy above to centre it`});
 }
 // scorecard sheet for one stock of the pool: header facts, status + best strategy, every buying / near strategy in full (stxWhy), its top
 // strategies over the past year, and actions (full stock check, forward test / TradingView menu, watchlist, pin)
