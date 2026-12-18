@@ -7216,6 +7216,40 @@ const AK_LOOK = {
       stocks: r.stocks.map(x => ({symbol: x.symbol, name: x.name, price: x.price, change_pct: x.change_pct == null ? null : +(+x.change_pct).toFixed(1), week_pct: x.week_pct == null ? null : +(+x.week_pct).toFixed(1), rel_volume: x.rel_volume == null ? null : +(+x.rel_volume).toFixed(2), dollar_volume_m: m(x.dollar_volume), sector: x.sector})),
       card: 'A screener card with these stocks is shown under your answer. Name the top few with one fact each; next step: scan_screened for live signals (or backtest_screened).'};
   },
+  async network_top_picks({top = 10, min_dollar_volume_m = 20, exclude_sp500 = false} = {}) {   // 2026-12-17 (owner: "can it do the same analysis you did"): every screener
+    // preset -> all 21 strategies on the union (stoxy-pool, 40 per call, 3 at a time) -> the belief network v3 score of each buy signal -> ranked, with the same
+    // checks as the manual run of 17 Dec (liquidity, big jump today = fade risk, calm vs hot). Owner only (network). Cached 20 minutes.
+    if (!akOwn()) return {error: 'owner only'};
+    if (typeof STX_PRESETS === 'undefined' || typeof stxScreenApi !== 'function') return {error: 'screener not loaded'};
+    const ck = JSON.stringify({top, min_dollar_volume_m, exclude_sp500}); if (AK.ntp && AK.ntp.k === ck && Date.now() - AK.ntp.at < 12e5) return AK.ntp.v;
+    const pre = Object.keys(STX_PRESETS).filter(k => k !== 'manual'), hits = {};
+    const scr = await Promise.all(pre.map(k => stxScreenApi({preset: k, exclude_sp500, limit: 40}).catch(e => ({ok: false, error: String(e)}))));
+    pre.forEach((k, i) => { for (const x of (scr[i].stocks || [])) (hits[x.symbol] ||= []).push(STX_PRESETS[k].label); });
+    const syms = Object.keys(hits), batches = []; for (let i = 0; i < syms.length; i += 40) batches.push(syms.slice(i, i + 40));
+    const res = []; let as_of = null, session = null;
+    for (let i = 0; i < batches.length; i += 3) {
+      const R = await Promise.all(batches.slice(i, i + 3).map(b => stxPoolCall({symbols: b, cost_bps: 10}).catch(() => null)));
+      for (const r of R) { if (!r?.ok) continue; as_of = r.as_of; session = r.session; res.push(...(r.stocks || [])); }
+    }
+    const best = {}, verdicts = {strong: 0, ok: 0, skip: 0}, strats = {}; let market = null;
+    for (const st of res) for (const b of (st.buy_strats || [])) {
+      strats[b.id] = (strats[b.id] || 0) + 1; const n = b.network; if (!n) continue; verdicts[n.verdict] = (verdicts[n.verdict] || 0) + 1; market = market || n.nodes?.MARKET;
+      if (!best[st.symbol] || n.score > best[st.symbol].score) best[st.symbol] = {symbol: st.symbol, in_sp500: !!st.member, price: st.price, today_pct: st.move == null ? null : Math.round(st.move * 1000) / 10,
+        dollar_volume_m: st.dvol20 ? Math.round(st.dvol20 / 1e6) : null, strategy: b.name, tier: b.tier, verdict: n.verdict, score: n.score, similar_buys_reached_plus20_pct: n.p_gain, similar_buys_fell_20_pct: n.p_fall,
+        volatility: n.nodes?.VOLSTATE, sector_state: n.nodes?.SECTOR, setup: n.nodes?.SETUP, record_on_this_stock_1y: b.rec_1y ? {trades: b.rec_1y.trades, won_pct: Math.round(b.rec_1y.win * 100), total_pct: Math.round(b.rec_1y.cum * 100)} : null,
+        screens: hits[st.symbol]};
+    }
+    const all = Object.values(best).sort((a, b) => b.score - a.score || (b.similar_buys_reached_plus20_pct - b.similar_buys_fell_20_pct) - (a.similar_buys_reached_plus20_pct - a.similar_buys_fell_20_pct));
+    const jump = x => (x.today_pct ?? 0) > 20, liquid = x => (x.dollar_volume_m ?? 0) >= min_dollar_volume_m;
+    const picks = all.filter(x => x.verdict === 'strong' && liquid(x) && !jump(x)).sort((a, b) => (b.similar_buys_reached_plus20_pct - b.similar_buys_fell_20_pct) - (a.similar_buys_reached_plus20_pct - a.similar_buys_fell_20_pct)).slice(0, top);
+    const calm = all.filter(x => x.verdict === 'strong' && liquid(x) && !jump(x) && x.volatility === 'normal' && !picks.includes(x)).slice(0, 6);
+    const v = {ok: true, as_of, session, screens_run: pre.length, stocks_screened: syms.length, stocks_scanned: res.length, buy_signals_by_strategy: strats, network_verdicts: verdicts, market_state: market,
+      picks, calmer_strong: calm, jumped_today_avoid: all.filter(x => x.verdict === 'strong' && jump(x)).slice(0, 8).map(x => ({symbol: x.symbol, today_pct: x.today_pct, dollar_volume_m: x.dollar_volume_m})),
+      skip_examples: all.filter(x => x.verdict === 'skip').slice(-6).map(x => ({symbol: x.symbol, strategy: x.strategy, similar_buys_reached_plus20_pct: x.similar_buys_reached_plus20_pct, similar_buys_fell_20_pct: x.similar_buys_fell_20_pct})),
+      method: `All ${pre.length} screener presets -> the 21 strategies on every stock found -> the Bayesian belief network v3 scores each buy signal (skip / ok / strong). picks = strong, $${min_dollar_volume_m}M+/day, not up more than 20% today, ranked by +20% minus -20% share.`,
+      caveats: 'Network numbers = how similar strategy buys in the same situation did over 20 trading days (2016-26), not a forecast for the stock; direction is hard (out-of-sample AUC about 0.55), the network mainly flags likely fallers; stocks in the same situation get identical numbers; a jump of 20%+ today often fades (our research); research, not advice; no order is placed (forward_test_add can start a virtual test).'};
+    AK.ntp = {k: ck, at: Date.now(), v}; return v;
+  },
   async scan_screened({symbols = [], cost_bps = 10} = {}) {
     if (typeof stxScanApi !== 'function') return {error: 'screener not loaded'};
     const S = (Array.isArray(symbols) && symbols.length) ? symbols : (AK.lastScreen || []);
