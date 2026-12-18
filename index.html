@@ -8228,6 +8228,17 @@ Object.assign(AK_LOOK, {
     return {prices: FWD.at ? 'live trades at ' + FWD.at : 'last close', open_tests: open, ended_tests: FWD.books.filter(b => b.closed_at).length,
       note: 'Virtual money at real prices, no orders. Automatic tests trade once a day at the close. Weeks say little; 12 months is the minimum.'};
   },
+  async forward_test_add({tickers = [], book = ''} = {}) {      // 2026-12-17 (owner: "order the chatbot to do it"): start a forward test from the chat, in the user's own session
+    if (typeof fwdApi !== 'function') return {error: 'forward tests are not in this version of the app'};
+    const T = [...new Set((Array.isArray(tickers) ? tickers : String(tickers).split(/[\s,]+/)).map(x => String(x).toUpperCase().trim()).filter(x => /^[A-Z][A-Z.\-]{0,5}$/.test(x)))].slice(0, 30);
+    if (!T.length) return {error: 'name the tickers to add'};
+    await akFwd().catch(() => {}); const nm = String(book || '').trim(), open = (FWD.books || []).filter(b => !b.closed_at && b.kind === 'manual');
+    const ex = nm ? open.find(b => b.name.toLowerCase() === nm.toLowerCase()) : null;
+    const j = await fwdApi(ex ? {action: 'add', book_id: ex.id, tickers: T} : {action: 'add', new_book: {name: (nm || `Chat picks ${new Date().toISOString().slice(0, 10)}`).slice(0, 80), kind: 'manual'}, tickers: T});
+    if (typeof fwdLoad === 'function') await fwdLoad(true).catch(() => {});
+    return {ok: true, book: j.book, added: j.added, skipped: j.skipped,
+      note: 'Virtual money only ($1,000 per ticker), nothing was ordered anywhere. Each entry is the latest trade price at this moment (after hours or pre-market if the market is closed), with SPY at the same moment as its benchmark. Valued every evening; see it under Forward tests.'};
+  },
   async forward_test_details({test} = {}) {
     await akFwd(); const t = String(test || '').toLowerCase().trim(), B = FWD.books;
     const b = B.find(x => x.name.toLowerCase() === t) || B.find(x => !x.closed_at && (x.name.toLowerCase().includes(t) || String(x.strategy_key || '').toLowerCase().includes(t)))
