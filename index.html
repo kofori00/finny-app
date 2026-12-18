@@ -1318,7 +1318,7 @@
   .sc-v>b{font-size:15px;display:block} .sc-vn{display:flex;align-items:baseline;gap:10px;margin-top:4px} .sc-vn em{font-style:normal;font-size:28px;font-weight:800;letter-spacing:-.02em} .sc-vn small{font-size:12px;color:var(--muted)}
   .sc-ss{display:flex;flex-direction:column;gap:8px} .sc-s{padding:12px;border-radius:14px;border:1px solid var(--glass-line)} .sc-sh{display:flex;align-items:center;justify-content:space-between;gap:8px} .sc-sh b{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sc-bar{height:6px;border-radius:3px;background:var(--glass-line);margin:8px 0 5px;overflow:hidden} .sc-bar i{display:block;height:100%;border-radius:3px} .sc-bar i.p{background:var(--good)} .sc-bar i.n{background:var(--bad,#e5655a)}
-  .sc-st{font-size:12px;color:var(--muted)} .sc-st b{font-size:14px} .sc-plan{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .sc-bn{margin-top:8px;padding:6px 9px;border-radius:8px;font-size:12px;color:var(--muted);background:var(--card2,rgba(127,127,127,.08))} .sc-bn b{margin-right:4px} .sc-bn-strong b{color:var(--up,#2e9e6b)} .sc-bn-skip b{color:var(--dn,#d05050)} .sc-bn-ok b{color:var(--text)} .sc-plan span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:var(--surface);color:var(--muted)} .sc-plan span b{color:var(--ink)} .sc-plan.near span{color:#e0a64a}
+  .sc-st{font-size:12px;color:var(--muted)} .sc-st b{font-size:14px} .sc-plan{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .np-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:7px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.15))} .np-row b{min-width:54px} .np-row .mu{font-size:12px} .np-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0} .np-tot div{padding:8px;border-radius:10px;background:var(--card2,rgba(127,127,127,.08));text-align:center} .np-tot b{display:block;font-size:18px} .np-v{font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(46,158,107,.15)} .sc-bn{margin-top:8px;padding:6px 9px;border-radius:8px;font-size:12px;color:var(--muted);background:var(--card2,rgba(127,127,127,.08))} .sc-bn b{margin-right:4px} .sc-bn-strong b{color:var(--up,#2e9e6b)} .sc-bn-skip b{color:var(--dn,#d05050)} .sc-bn-ok b{color:var(--text)} .sc-plan span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:var(--surface);color:var(--muted)} .sc-plan span b{color:var(--ink)} .sc-plan.near span{color:#e0a64a}
   .sc-more{margin-top:8px} .sc-more summary{cursor:pointer;font-size:11.5px;font-weight:700;color:var(--accent);list-style:none} .sc-more summary::-webkit-details-marker{display:none} .sc-more summary::after{content:' ▾'} .sc-more[open] summary::after{content:' ▴'}
   .sc-more p{font-size:11.5px;margin:4px 0;line-height:1.4} .sc-more p.ok{color:var(--good)} .sc-more p.no{color:#e0a64a} .sc-more p.mu{color:var(--muted)} .sc-tops{margin:12px 2px 0}
   .sc-a{display:flex;gap:8px;margin-top:14px} .sc-a .primary{flex:1;padding:11px;border-radius:14px;font-weight:700} .sc-ib{width:44px;border-radius:14px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer} .sc-ib.on{border-color:var(--accent)}
@@ -2352,6 +2352,14 @@
     <h2 class="ak-h">This month's <em>picks.</em></h2>
     <p class="ak-sub">Each month we list the S&amp;P 500 stocks that several of our best strategies own. The list is frozen on day one and checked against the market every evening, so you can see exactly how it is doing.</p>
     <div id="v2-body"><p class="note">Loading this month's picks…</p></div>
+  </section>
+
+  <section class="panel v2-panel np-panel" id="np-panel" data-view="analyze">
+    <div class="kente" aria-hidden="true"></div><svg class="adk-wm v2-wm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.8"/></svg>
+    <span class="hero-kick"><i></i>21 screener strategies · Bayesian network · tracked live</span>
+    <h2 class="ak-h">Network <em>picks.</em></h2>
+    <p class="ak-sub">Each month we run all 14 screens on NASDAQ and NYSE, check every stock with our 21 swing strategies and score each buy with our Bayesian network. The ten best-rated liquid buys are frozen on day one and checked every evening against SPY and against taking every buy signal. It runs next to "This month's picks" so both can be compared.</p>
+    <div id="np-body"><p class="note">Loading the network picks…</p></div>
   </section>
 
   <section class="panel v2-panel stx-panel" id="stx-panel" data-view="analyze">
@@ -8604,7 +8612,7 @@ function akChips() {                                          // suggestions fol
 // ---- sections Finny can send you to (2026-10-27, Bible 6.104): the answer ends with "GO: id[:TICKER], ..." and becomes buttons; lookups add
 // their natural section too. Ids match the list in ask-finny's SYSTEM prompt. Sections the user cannot see (owner-only, v1) are left out.
 const AK_SEC = {
-  top: ['Home and stock search', '#an-hero'], picks: ["This month's picks", '#v2-panel'], forward_tests: ['Your forward tests', '#fwd-panel'],
+  top: ['Home and stock search', '#an-hero'], picks: ["This month's picks", '#v2-panel'], network_picks: ['Network picks', '#np-panel'], forward_tests: ['Your forward tests', '#fwd-panel'],
   strongest: ['What our strongest strategies hold', '#hs-panel'], swing: ['Swing strategies', '#hs-panel'], odds: ['Odds checker', '#od-panel'],
   strategy_fit: ['Strategy fit', '#tl-panel'], news: ['Latest news', '#nw-panel'], movers: ['Top movers', '#mv-fold'], ask: ['Ask Finny', '#ask-panel'],
   scoreboard: ['Scoreboard: is it working live?', '#v2-board-p'], accounts: ['Paper accounts', '#lh-panel'], paper_trading: ['Paper trading', '#live-panel'],
@@ -9284,7 +9292,36 @@ const v1akChips = akChips; akChips = function () {
   b.innerHTML = `<span class="pt-ic pt-fit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>${esc(q)}`;
   b.onclick = () => { document.getElementById('ak-q').value = q; akAsk(); }; el.prepend(b);
 };
-const v1viewSet = viewSet; viewSet = function (v, push) { v1viewSet(v, push); if (VIEW.cur === 'analyze') { if (!V2.P && !V2.busy) v2Load(); } else if (VIEW.cur === 'accounts') v2Board(); };
+// ---- Network picks (2026-12-18): net_picks / net_pick_marks (owner + customers), net_pick_network (owner only: verdicts and percentages) ----
+const NP = {P: null, M: null, N: null, busy: false, err: null};
+async function npLoad() {
+  if (NP.busy) return; NP.busy = true;
+  try {
+    NP.P = await sb('net_picks?select=id,as_of,picks,universe,method,counts&order=as_of.desc&limit=12');
+    const ids = (NP.P || []).map(p => p.id).join(',');
+    NP.M = ids ? await sb(`net_pick_marks?select=pick_id,date,picks_ret,uni_ret,spy_ret,n_picks,n_uni,final&pick_id=in.(${ids})&order=date`) : [];
+    NP.N = ids && typeof akOwn === 'function' && akOwn() ? await sb(`net_pick_network?select=pick_id,details&pick_id=in.(${ids})`).catch(() => null) : null;
+    NP.err = null;
+  } catch (e) { NP.err = e.message || String(e); }
+  NP.busy = false; npRender();
+}
+function npRender() {
+  const el = document.getElementById('np-body'); if (!el) return;
+  if (NP.err) { el.innerHTML = `<p class="note">${esc(NP.err)}</p>`; return; }
+  const P = NP.P || []; if (!P.length) { el.innerHTML = '<p class="note">The first period has not been frozen yet.</p>'; return; }
+  const cur = P[0], M = (NP.M || []).filter(m => m.pick_id === cur.id), last = M[M.length - 1], own = typeof akOwn === 'function' && akOwn();
+  const det = Object.fromEntries(((NP.N || []).find(n => n.pick_id === cur.id)?.details || []).map(d => [d.t, d]));
+  const tile = (lab, v) => `<div><span class="mu">${lab}</span><b class="${v == null ? '' : v >= 0 ? 'v2-up' : 'v2-dn'}">${v == null ? '–' : v2Pc(v)}</b></div>`;
+  const rows = (cur.picks || []).map(p => { const d = det[p.t];
+    return `<div class="np-row" data-t="${esc(p.t)}"><b>${esc(p.t)}</b><span>${esc(String(p.strategy || p.strategy_id || '').replace(/\s*\(.*$/, ''))}</span><span class="mu">from $${(+p.price).toFixed(2)}${p.in_sp500 ? ' · S&amp;P 500' : ''}</span>${own && d ? `<span class="np-v" title="Belief network (you only): share of similar buys that reached +20% / fell 20% within 20 trading days">${esc(d.verdict)} · +20%: ${(+d.p_gain).toFixed(0)}% · −20%: ${(+d.p_fall).toFixed(0)}%</span>` : ''}</div>`; }).join('');
+  const prev = P.slice(1).map(p => { const m = (NP.M || []).filter(x => x.pick_id === p.id).pop(); return m ? `<li>${v2Day(p.as_of)}: picks ${v2Pc(m.picks_ret)} · all buy signals ${v2Pc(m.uni_ret)} · SPY ${v2Pc(m.spy_ret)}</li>` : ''; }).join('');
+  el.innerHTML = `<p class="mu">Period from the close of ${v2Day(cur.as_of)}${last ? ` · ${M.length} trading day${M.length === 1 ? '' : 's'} so far, last ${v2Day(last.date)}` : ' · first evening check after the next close'}</p>
+    <div class="np-tot">${tile('Network picks', last?.picks_ret)}${tile('All buy signals', last?.uni_ret)}${tile('SPY', last?.spy_ret)}</div>
+    ${rows}
+    <p class="note">${cur.counts ? `${cur.counts.screened} stocks screened, ${cur.counts.buy_signals} buy signals${own && cur.counts.verdicts ? ` (network: ${cur.counts.verdicts.strong || 0} strong, ${cur.counts.verdicts.ok || 0} OK, ${cur.counts.verdicts.skip || 0} skip)` : ''}. ` : ''}Equal weight, held to the next monthly snapshot, never edited. A first month says little: judge it after 12 months. Not advice; nothing is ordered.</p>
+    ${prev ? `<details><summary>Earlier periods</summary><ul>${prev}</ul></details>` : ''}`;
+}
+const v1viewSet = viewSet; viewSet = function (v, push) { v1viewSet(v, push); if (VIEW.cur === 'analyze') { if (!V2.P && !V2.busy) v2Load(); if (!NP.P && !NP.busy) npLoad(); } else if (VIEW.cur === 'accounts') v2Board(); };
 // ---- Accounts: scoreboard (owner only: the Accounts view is hidden from customers) ----
 async function v2Board() {
   const el = document.getElementById('v2-board'); if (!el) return;
@@ -10075,11 +10112,11 @@ const v2viewSetHS = viewSet; viewSet = function (v, push) { v2viewSetHS(v, push)
 // Every other Analyze section is folded into a slim row (tap to open, "Hide" to fold again). Ask Finny's "Go to" buttons, "Jump to",
 // research links and any code that scrolls to a section open it first (anOpen; scrollIntoView is wrapped). Folded again on every app load.
 const AN_KEEP = new Set(['an-hero', 'ask-panel']);
-const AN_SUB = {'v2-panel': 'The stocks our best strategies agree on this month', 'stx-panel': 'Screen NASDAQ & NYSE outside S&P 500 + run all 21 swing strategies',
+const AN_SUB = {'v2-panel': 'The stocks our best strategies agree on this month', 'np-panel': 'Top 10 by our 21 swing strategies + Bayesian network, tracked live', 'stx-panel': 'Screen NASDAQ & NYSE outside S&P 500 + run all 21 swing strategies',
   'fwd-panel': 'Try a stock or strategy with pretend money',
   'hs-panel': 'What our strongest strategies own right now', 'od-panel': 'What a stock is, how it moved, which strategy profiles it fits (no odds)',
   'tl-panel': 'Which of our strategies would buy a stock today', 'nw-panel': "Today's headlines with their usual effect", 'mv-fold': "Today's biggest risers and fallers"};
-const AN_IC = {'v2-panel': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+const AN_IC = {'v2-panel': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', 'np-panel': '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l8 1M7.5 8l3.5 8M16.5 10l-3.5 6"/>',
   'stx-panel': '<path d="M3 6h18M6 12h12M10 18h4"/>',
   'fwd-panel': '<path d="M3 12h13"/><path d="M12 7l5 5-5 5"/><path d="M20 5v14"/>',
   'hs-panel': '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>', 'od-panel': '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4.5-5"/>',
