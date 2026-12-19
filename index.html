@@ -1703,6 +1703,18 @@
   .v2-lead{margin:4px 0;font-size:13.5px;color:var(--ink-2)} .v2-honest{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)} .v2-honest b{color:var(--ink)}
   .v2-lh{display:flex;flex-direction:column;gap:2px;margin:16px 2px 8px} .v2-lh b{font:700 14px var(--font-ui);color:var(--ink)} .v2-lh span{font-size:12px;color:var(--muted)}
   .v2-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+  .np-list{display:flex;flex-direction:column;gap:8px;margin:10px 0} .np-pk{width:100%} .np-pk.open{border-color:var(--accent)}
+  .np-vp{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:96px} .np-vp b{font:800 11px var(--font-ui);text-transform:uppercase;letter-spacing:.05em}
+  .np-vp i{display:block;width:72px;height:5px;border-radius:3px;background:var(--glass-line);position:relative;overflow:hidden} .np-vp i::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--s)*100%);background:currentColor;border-radius:3px}
+  .np-vp small{font-size:10.5px;color:var(--muted);white-space:nowrap} .np-vp.good{color:var(--good)} .np-vp.mid{color:var(--accent)} .np-vp.bad{color:var(--bad,#e5655a)}
+  .np-gw{padding:8px 6px 4px;border-radius:14px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface));margin-top:-2px}
+  .npg{width:100%;height:auto;display:block} .npg-e{fill:none;stroke:var(--glass-line);stroke-width:1.2;opacity:.8} .npg-e.dash{stroke-dasharray:3 3}
+  .npg-e.hot{stroke:var(--accent);stroke-width:2.2;opacity:1} .npg-n rect{fill:var(--surface);stroke:var(--glass-line);stroke-width:1}
+  .npg-n.on rect{fill:color-mix(in srgb,var(--accent) 22%,var(--surface));stroke:var(--accent);stroke-width:1.6} .npg-n.hid rect{stroke-dasharray:3 3;opacity:.75}
+  .npg-n.out rect{stroke-width:2} .npg-n.out.good rect{stroke:var(--good);fill:color-mix(in srgb,var(--good) 18%,var(--surface))} .npg-n.out.mid rect{stroke:var(--accent)} .npg-n.out.bad rect{stroke:var(--bad,#e5655a);fill:color-mix(in srgb,var(--bad,#e5655a) 16%,var(--surface))}
+  .npg-l{font:700 9.5px var(--font-ui);fill:var(--ink);text-anchor:middle} .npg-s{font:600 8.5px var(--font-ui);fill:var(--muted);text-anchor:middle} .npg-n.on .npg-s,.npg-n.out .npg-s{fill:var(--ink)}
+  .np-gn{font-size:10.5px;color:var(--muted);margin:4px 4px 2px;line-height:1.5} .npg-key{display:inline-block;width:14px;height:8px;border-radius:3px;margin:0 3px 0 6px;vertical-align:middle;border:1px solid var(--glass-line)}
+  .npg-key.on{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)} .npg-key.hot{height:0;border:0;border-top:2.5px solid var(--accent)} .npg-key.hid{border-style:dashed}
   .v2-pk{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-line);cursor:pointer;text-align:left;color:inherit;font:inherit}
   .v2-pk .nw-av{width:38px;height:38px;flex:none;font-size:10.5px} .v2-pn{flex:1;min-width:0;display:flex;flex-direction:column} .v2-pn b{font:600 13.5px var(--font-ui);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .v2-pn small{font-size:11px;color:var(--muted)}
   .v2-v{flex:none;font:800 15px var(--font-display);color:var(--accent);opacity:calc(.55 + var(--v)*.45)} .v2-v i{font:600 10.5px var(--font-ui);font-style:normal;color:var(--muted)}
@@ -9320,22 +9332,65 @@ async function npLoad() {
   } catch (e) { NP.err = e.message || String(e); }
   NP.busy = false; npRender();
 }
+// 2026-12-19 (owner: "more visually appealing, the network design as the other cards, and the actual Bayesian network graph with the path of
+// the network for this ticker highlighted"): rows like This month's picks; tap a row (owner) -> the v3 network (research-kg op network) drawn
+// as a layered DAG with this buy's evidence nodes lit and the edges that carry it to OUTCOME highlighted.
+NP.open = null; NP.G = null;
+async function npNet() {
+  if (NP.G || NP.gBusy) return NP.G; NP.gBusy = true;
+  try { const token = typeof getToken === 'function' ? await getToken() : null;
+    const r = await fetch(`${SB_URL}/functions/v1/research-kg`, {method: 'POST', headers: {...(token ? {Authorization: 'Bearer ' + token} : {}), apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({op: 'network'})});
+    const j = await r.json(); NP.G = j?.nodes ? j : null; } catch (e) { NP.G = null; }
+  NP.gBusy = false; return NP.G;
+}
+const NP_LAB = {MARKET: 'Market', SECTOR: 'Sector', QUALITY: 'Quality', STRATEGY: 'Strategy', TYPE: 'Type', VOLSTATE: 'Volatility', RANGE: '52-wk range', LINK: 'Sector link',
+  RESID: 'vs sector', SETUP: 'Setup', TIDE: 'Tide', OUTCOME: 'Outcome', EARLY: 'Day 1'};
+function npGraph(G, d, strat) {
+  const N = G.nodes, names = Object.keys(N), par = n => (N[n].parents || []).filter(x => N[x]);
+  const depth = {}; const dep = n => depth[n] ?? (depth[n] = par(n).length ? 1 + Math.max(...par(n).map(dep)) : 0); names.forEach(dep);
+  const L = []; names.forEach(n => (L[depth[n]] = L[depth[n]] || []).push(n));
+  const anc = new Set(['OUTCOME']), up = n => par(n).forEach(x => { if (!anc.has(x)) { anc.add(x); up(x); } }); up('OUTCOME');
+  const ev = {...(d.nodes || {})}; if (strat) ev.STRATEGY = strat;
+  const lit = n => n in ev, W = 360, rowH = 58, pos = {}, R = [];
+  L.forEach(layer => { const rest = layer.filter(n => n !== 'OUTCOME' && n !== 'EARLY');   // max 3 boxes per row (phone width); OUTCOME and EARLY get rows of their own
+    for (let i = 0; i < rest.length; i += 3) R.push(rest.slice(i, i + 3)); if (layer.includes('OUTCOME')) R.push(['OUTCOME']); if (layer.includes('EARLY')) R.push(['EARLY']); });
+  const bc = n => { const xs = par(n).map(q => pos[q]?.x).filter(x => x != null); return xs.length ? xs.reduce((a, v) => a + v, 0) / xs.length : W / 2; };
+  R.forEach((row, i) => { row.sort((x, y) => bc(x) - bc(y)); row.forEach((n, k) => pos[n] = {x: (k + 0.5) * W / row.length, y: 24 + i * rowH}); });
+  const H = R.length * rowH + 8;
+  const hot = (u, v) => lit(u) && (v === 'OUTCOME' || anc.has(v)) || (u === 'TIDE' && v === 'OUTCOME');
+  const edges = names.flatMap(v => par(v).map(u => { const A = pos[u], B = pos[v], h = hot(u, v), dash = u === 'TIDE' || v === 'EARLY';
+    return `<path d="M${A.x},${A.y + 13} C${A.x},${(A.y + B.y) / 2} ${B.x},${(A.y + B.y) / 2} ${B.x},${B.y - 13}" class="npg-e${h ? ' hot' : ''}${dash ? ' dash' : ''}"/>`; })).join('');
+  const vcls = d.verdict === 'strong' ? 'good' : d.verdict === 'skip' ? 'bad' : 'mid';
+  const node = n => { const P = pos[n], on = lit(n), out = n === 'OUTCOME', hid = n === 'TIDE' || n === 'EARLY', st = out ? `+20% ${Math.round(d.p_gain)}% · −20% ${Math.round(d.p_fall)}%` : on ? String(ev[n]).replace(/_/g, ' ').slice(0, 18) : hid ? 'not known at buy' : '';
+    const w = out ? 150 : Math.max(72, Math.min(104, Math.max((NP_LAB[n] || n).length, st.length) * 5.6 + 18));
+    return `<g class="npg-n${on ? ' on' : ''}${out ? ' out ' + vcls : ''}${hid ? ' hid' : ''}"><title>${esc(N[n].meaning || n)}</title><rect x="${P.x - w / 2}" y="${P.y - 13}" width="${w}" height="${st ? 30 : 22}" rx="9"/>
+      <text x="${P.x}" y="${P.y + (st ? 0 : 3)}" class="npg-l">${esc(NP_LAB[n] || n)}</text>${st ? `<text x="${P.x}" y="${P.y + 11}" class="npg-s">${esc(st)}</text>` : ''}</g>`; };
+  return `<svg class="npg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bayesian network with this buy's path highlighted">${edges}${names.map(node).join('')}</svg>`;
+}
 function npRender() {
   const el = document.getElementById('np-body'); if (!el) return;
   if (NP.err) { el.innerHTML = `<p class="note">${esc(NP.err)}</p>`; return; }
   const P = NP.P || []; if (!P.length) { el.innerHTML = '<p class="note">The first period has not been frozen yet.</p>'; return; }
   const cur = P[0], M = (NP.M || []).filter(m => m.pick_id === cur.id), last = M[M.length - 1], own = typeof akOwn === 'function' && akOwn();
   const det = Object.fromEntries(((NP.N || []).find(n => n.pick_id === cur.id)?.details || []).map(d => [d.t, d]));
-  const tile = (lab, v) => `<div><span class="mu">${lab}</span><b class="${v == null ? '' : v >= 0 ? 'v2-up' : 'v2-dn'}">${v == null ? '–' : v2Pc(v)}</b></div>`;
-  const rows = (cur.picks || []).map(p => { const d = det[p.t];
-    return `<div class="np-row" data-t="${esc(p.t)}"><b>${esc(p.t)}</b><span>${esc(String(p.strategy || p.strategy_id || '').replace(/\s*\(.*$/, ''))}</span><span class="mu">from $${(+p.price).toFixed(2)}${p.in_sp500 ? ' · S&amp;P 500' : ''}</span>${own && d ? `<span class="np-v" title="Belief network (you only): share of similar buys that reached +20% / fell 20% within 20 trading days">${esc(d.verdict)} · +20%: ${(+d.p_gain).toFixed(0)}% · −20%: ${(+d.p_fall).toFixed(0)}%</span>` : ''}</div>`; }).join('');
-  const prev = P.slice(1).map(p => { const m = (NP.M || []).filter(x => x.pick_id === p.id).pop(); return m ? `<li>${v2Day(p.as_of)}: picks ${v2Pc(m.picks_ret)} · all buy signals ${v2Pc(m.uni_ret)} · SPY ${v2Pc(m.spy_ret)}</li>` : ''; }).join('');
-  el.innerHTML = `<p class="mu">Period from the close of ${v2Day(cur.as_of)}${last ? ` · ${M.length} trading day${M.length === 1 ? '' : 's'} so far, last ${v2Day(last.date)}` : ' · first evening check after the next close'}</p>
-    <div class="np-tot">${tile('Network picks', last?.picks_ret)}${tile('All buy signals', last?.uni_ret)}${tile('SPY', last?.spy_ret)}</div>
-    ${rows}
-    <p class="note">${cur.counts ? `${cur.counts.screened} stocks screened, ${cur.counts.buy_signals} buy signals${own && cur.counts.verdicts ? ` (network: ${cur.counts.verdicts.strong || 0} strong, ${cur.counts.verdicts.ok || 0} OK, ${cur.counts.verdicts.skip || 0} skip)` : ''}. ` : ''}Equal weight, held to the next monthly snapshot, never edited. A first month says little: judge it after 12 months. Not advice; nothing is ordered.</p>
-    ${prev ? `<details><summary>Earlier periods</summary><ul>${prev}</ul></details>` : ''}`;
+  const live = M.length, stat = (v, l, cls = '') => `<div class="v2-st ${cls}"><b class="${v == null ? '' : v >= 0 ? 'v2-up' : 'v2-dn'}">${v == null ? '–' : v2Pc(v)}</b><span>${l}</span></div>`;
+  const sname = p => String(p.strategy || p.strategy_id || '').replace(/\s*\(.*$/, '');
+  const row = p => { const d = det[p.t], op = NP.open === p.t, vc = d ? (d.verdict === 'strong' ? 'good' : d.verdict === 'skip' ? 'bad' : 'mid') : '';
+    return `<button type="button" class="v2-pk np-pk${op ? ' open' : ''}" data-npt="${esc(p.t)}" aria-expanded="${op}"><span class="nw-av spx" style="--h:${nwHue(p.t)}">${esc(p.t.slice(0, 4))}</span>
+      <span class="v2-pn"><b>${esc(sname(p))}</b><small>from $${(+p.price).toFixed(2)}${p.in_sp500 ? ' · S&amp;P 500' : ''}</small></span>
+      ${own && d ? `<span class="np-vp ${vc}"><b>${esc(d.verdict === 'ok' ? 'not flagged' : d.verdict)}</b><i style="--s:${Math.max(0, Math.min(1, d.score))}"></i><small>+20% ${Math.round(d.p_gain)}% · −20% ${Math.round(d.p_fall)}%</small></span>` : ''}</button>
+      ${op ? `<div class="np-gw">${NP.G ? npGraph(NP.G, d || {}, sname(p) || p.strategy_id) + `<p class="np-gn"><span class="npg-key on"></span>this buy's evidence <span class="npg-key hot"></span>its path to the outcome <span class="npg-key hid"></span>not known at the buy · tap a box for its meaning. Probabilities are for 20 trading days; the network's direction signal is weak (AUC about 0.55).</p>` : '<p class="note">Loading the network…</p>'}</div>` : ''}`; };
+  el.innerHTML = `<div class="v2-rec">
+      <div class="v2-rh"><span>Period from the close of ${v2Day(cur.as_of)}</span><em>${live ? `${live} trading day${live > 1 ? 's' : ''}, last ${v2Day(last.date)}` : 'first check after the next close'}</em></div>
+      <div class="v2-sts">${stat(last?.picks_ret, 'network picks', 'v2-main')}${stat(last?.uni_ret, 'all buy signals')}${stat(last?.spy_ret, 'S&amp;P 500 (SPY)')}</div></div>
+    <div class="np-list">${(cur.picks || []).map(row).join('')}</div>
+    ${own ? '<p class="note">Tap a stock to see the Bayesian network with its path highlighted.</p>' : ''}
+    <p class="note">${cur.counts ? `${cur.counts.screened} stocks screened, ${cur.counts.buy_signals} buy signals${own && cur.counts.verdicts ? ` (network: ${cur.counts.verdicts.strong || 0} strong, ${cur.counts.verdicts.ok || 0} not flagged, ${cur.counts.verdicts.skip || 0} skip)` : ''}. ` : ''}Equal weight, held to the next monthly snapshot, never edited. A first month says little: judge it after 12 months. Not advice; nothing is ordered.</p>
+    ${P.slice(1).length ? `<details><summary>Earlier periods</summary><ul>${P.slice(1).map(p => { const m = (NP.M || []).filter(x => x.pick_id === p.id).pop(); return m ? `<li>${v2Day(p.as_of)}: picks ${v2Pc(m.picks_ret)} · all buy signals ${v2Pc(m.uni_ret)} · SPY ${v2Pc(m.spy_ret)}</li>` : ''; }).join('')}</ul></details>` : ''}`;
 }
+document.addEventListener('click', async e => { const b = e.target.closest?.('[data-npt]'); if (!b) return;
+  if (!(typeof akOwn === 'function' && akOwn())) return;
+  NP.open = NP.open === b.dataset.npt ? null : b.dataset.npt; npRender(); if (NP.open && !NP.G) { await npNet(); npRender(); } });
 const v1viewSet = viewSet; viewSet = function (v, push) { v1viewSet(v, push); if (VIEW.cur === 'analyze') { if (!V2.P && !V2.busy) v2Load(); if (!NP.P && !NP.busy) npLoad(); } else if (VIEW.cur === 'accounts') v2Board(); };
 // ---- Accounts: scoreboard (owner only: the Accounts view is hidden from customers) ----
 async function v2Board() {
