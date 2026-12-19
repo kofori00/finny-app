@@ -1345,6 +1345,11 @@
   .t2-sw{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700} .t2-sw input{width:18px;height:18px;accent-color:var(--accent)} .t2-s{font-size:11.5px;color:var(--muted);margin:5px 0}
   .t2-of{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 11px;border-radius:12px;border:1px solid var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface));color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
   .t2-l{display:flex;flex-direction:column;gap:5px;margin-top:6px} .t2-p{display:grid;grid-template-columns:auto 1fr;column-gap:8px;font-size:12px} .t2-p b{grid-row:1/3} .t2-p small{color:var(--muted)} .t2-d summary{cursor:pointer;font-size:11.5px;color:var(--accent);margin-top:6px} .t2-d p{font-size:11px;margin:3px 0}
+  .t2-pc{margin-top:8px;padding-top:8px;border-top:1px dashed var(--glass-line)} .t2-pc>b{font-size:12.5px} .t2-pc form{display:flex;gap:6px;margin:6px 0}
+  .t2-pc input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;text-transform:uppercase}
+  .t2-pc button{padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .t2-pcr{padding:9px 11px;border-radius:12px;border:1px solid var(--glass-line);background:var(--surface)} .t2-pcr p{font-size:12px;margin:4px 0;line-height:1.35} .t2-pcr small{font-size:10.5px;color:var(--muted)}
+  .t2-pc-bad{border-color:var(--bad,#e5655a)} .t2-pc-mid{border-color:var(--warn,#e0a23a)} .t2-pc-ok{border-color:var(--good)}
   .t2-w{margin-top:8px;padding-top:8px;border-top:1px dashed var(--glass-line)} .t2-w>b{font-size:12px} .t2-w p{font-size:11.5px;margin:4px 0;line-height:1.35} .t2-w p span{font-weight:800}
   .t2-n{margin-top:6px;padding-top:5px;border-top:1px dashed var(--glass-line)} .t2-n small{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)} .t2-n p{font-size:11px;margin:3px 0;line-height:1.35} .t2-n time{color:var(--muted);font-size:10px;margin-right:4px} .t2-n em{font-style:normal;font-weight:700;color:#e0a64a} .t2-n p.move,.t2-n p.trend{font-weight:700} .t2-n a{color:inherit}
   .hx-list{display:flex;flex-direction:column;gap:7px;margin-top:7px}
@@ -13263,6 +13268,22 @@ async function t2Api(body) {
   return await r.json().catch(() => ({ok: false, error: 'HTTP ' + r.status}));
 }
 const T2 = {st: null};
+// 2026-12-19 (owner, after the Trading 212 analysis: "yes"): "Check before you buy" - a READ-ONLY checklist for a manual buy (t212-auto precheck):
+// price under $5, strategy signal + network, dilution, negative news, buys today, your own past trades in the stock, a -5% stop. Places nothing.
+T2.pc = null; T2.pcBusy = false;
+function t2PcHtml() {
+  const r = T2.pc, ic = {red: '🔴', amber: '🟠', green: '🟢', rule: '📏'};
+  const res = T2.pcBusy ? '<p class="t2-s">Checking…</p>' : !r ? '' : !r.ok ? `<p class="t2-s">Could not check: ${esc(r.error || '')}</p>` :
+    `<div class="t2-pcr t2-pc-${r.summary === 'caution' ? 'bad' : r.summary === 'think twice' ? 'mid' : 'ok'}"><b>${esc(r.ticker)} · ${esc(r.summary)}</b>${(r.checks || []).map(c => `<p>${ic[c.level] || '•'} ${esc(c.text)}</p>`).join('')}<small>${esc(r.note || '')}</small></div>`;
+  return `<div class="t2-pc"><b>Check before you buy</b><form id="t2-pcf"><input id="t2-pci" placeholder="Ticker, e.g. SOFI" autocomplete="off" autocapitalize="characters" maxlength="10" value="${esc(r?.ticker || '')}"><button type="submit">Check</button></form>${res}</div>`;
+}
+document.addEventListener('submit', async e => {
+  if (e.target?.id !== 't2-pcf') return; e.preventDefault();
+  const t = (document.getElementById('t2-pci')?.value || '').trim().toUpperCase(); if (!t) return;
+  T2.pcBusy = true; T2.pc = {ok: true, ticker: t, checks: []}; if (typeof wlRender === 'function') wlRender();
+  try { T2.pc = await t2Api({op: 'precheck', ticker: t}); } catch (x) { T2.pc = {ok: false, error: x.message}; }
+  T2.pcBusy = false; if (typeof wlRender === 'function') wlRender();
+});
 async function t2Load() { if (!(typeof akOwn === 'function' && akOwn())) return null; try { T2.st = await t2Api({op: 'status'}); } catch (e) { T2.st = null; } return T2.st; }
 function t2Card() {
   const s = T2.st; if (!s?.ok) return '';
@@ -13271,6 +13292,7 @@ function t2Card() {
   return `<div class="t2"><div class="t2-h"><b>🤖 Auto-trading · Trading 212</b><label class="t2-sw"><input type="checkbox" id="t2-on"${s.cfg?.enabled ? ' checked' : ''}><span>${s.cfg?.enabled ? 'On' : 'Off'}</span></label></div>
     ${s.cfg?.enabled && PUSH.checked && !PUSH.sub ? `<div class="t2-nopush"><b>⚠ Push is off on this phone: buy offers and sell alerts cannot reach you.</b><button type="button" data-t2push="1">Turn on push</button></div>` : ''}
     <p class="t2-s">€${s.cfg?.eur_per_trade} per buy, only when you tap · sells automatically when the strategy exits · ${s.counts?.today || 0}/${s.cfg?.max_buys_day} buys today · ${s.counts?.open || 0}/${s.cfg?.max_open} open</p>
+    ${t2PcHtml()}
     ${offers.map(o => `<button type="button" class="t2-of" data-t2o="${esc(o.id)}">● Buy €${s.cfg?.eur_per_trade} of <b>${esc(o.ticker)}</b>? ${esc(o.name || '')} · review ›</button>`).join('')}
     ${open.length ? `<div class="t2-l">${open.map(p => `<div class="t2-p"><b>${esc(p.ticker)}</b><span>${esc(p.name || p.strategy)}</span><small>${(+p.quantity).toFixed(3)} sh · €${(+p.est_eur).toFixed(2)} · since ${esc(dd(p.bought_at))}</small></div>`).join('')}</div>` : '<p class="t2-s">No open positions.</p>'}
     ${(() => {   // 2026-12-03 (owner: "so much info but no clear communication of signal sequence"): ONE block per holding still held,
