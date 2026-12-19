@@ -1707,6 +1707,7 @@
   .np-vp{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:96px} .np-vp b{font:800 11px var(--font-ui);text-transform:uppercase;letter-spacing:.05em}
   .np-vp i{display:block;width:72px;height:5px;border-radius:3px;background:var(--glass-line);position:relative;overflow:hidden} .np-vp i::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--s)*100%);background:currentColor;border-radius:3px}
   .np-vp small{font-size:10.5px;color:var(--muted);white-space:nowrap} .np-vp.good{color:var(--good)} .np-vp.mid{color:var(--accent)} .np-vp.bad{color:var(--bad,#e5655a)}
+  .np-open{display:block;margin:0 0 4px auto;padding:5px 11px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 11.5px var(--font-ui);cursor:pointer}
   .np-gw{padding:8px 6px 4px;border-radius:14px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface));margin-top:-2px}
   .npg{width:100%;height:auto;display:block} .npg-e{fill:none;stroke:var(--glass-line);stroke-width:1.2;opacity:.8} .npg-e.dash{stroke-dasharray:3 3}
   .npg-e.hot{stroke:var(--accent);stroke-width:2.2;opacity:1} .npg-n rect{fill:var(--surface);stroke:var(--glass-line);stroke-width:1}
@@ -9376,10 +9377,10 @@ function npRender() {
   const live = M.length, stat = (v, l, cls = '') => `<div class="v2-st ${cls}"><b class="${v == null ? '' : v >= 0 ? 'v2-up' : 'v2-dn'}">${v == null ? '–' : v2Pc(v)}</b><span>${l}</span></div>`;
   const sname = p => String(p.strategy || p.strategy_id || '').replace(/\s*\(.*$/, '');
   const row = p => { const d = det[p.t], op = NP.open === p.t, vc = d ? (d.verdict === 'strong' ? 'good' : d.verdict === 'skip' ? 'bad' : 'mid') : '';
-    return `<button type="button" class="v2-pk np-pk${op ? ' open' : ''}" data-npt="${esc(p.t)}" aria-expanded="${op}"><span class="nw-av spx" style="--h:${nwHue(p.t)}">${esc(p.t.slice(0, 4))}</span>
+    return `<button type="button" class="v2-pk np-pk${op ? ' open' : ''}" data-t="${esc(p.t)}" data-npt="${esc(p.t)}" aria-expanded="${op}" title="Tap the ticker to open the stock · long-press for actions${own ? ' · tap the row for its network path' : ''}"><span class="nw-av spx" style="--h:${nwHue(p.t)}">${esc(p.t.slice(0, 4))}</span>
       <span class="v2-pn"><b>${esc(sname(p))}</b><small>from $${(+p.price).toFixed(2)}${p.in_sp500 ? ' · S&amp;P 500' : ''}</small></span>
       ${own && d ? `<span class="np-vp ${vc}"><b>${esc(d.verdict === 'ok' ? 'not flagged' : d.verdict)}</b><i style="--s:${Math.max(0, Math.min(1, d.score))}"></i><small>+20% ${Math.round(d.p_gain)}% · −20% ${Math.round(d.p_fall)}%</small></span>` : ''}</button>
-      ${op ? `<div class="np-gw">${NP.G ? npGraph(NP.G, d || {}, sname(p) || p.strategy_id) + `<p class="np-gn"><span class="npg-key on"></span>this buy's evidence <span class="npg-key hot"></span>its path to the outcome <span class="npg-key hid"></span>not known at the buy · tap a box for its meaning. Probabilities are for 20 trading days; the network's direction signal is weak (AUC about 0.55).</p>` : '<p class="note">Loading the network…</p>'}</div>` : ''}`; };
+      ${op ? `<div class="np-gw"><button type="button" class="np-open" data-t="${esc(p.t)}" data-npgo="${esc(p.t)}">Open ${esc(p.t)} ›</button>${NP.G ? npGraph(NP.G, d || {}, sname(p) || p.strategy_id) + `<p class="np-gn"><span class="npg-key on"></span>this buy's evidence <span class="npg-key hot"></span>its path to the outcome <span class="npg-key hid"></span>not known at the buy · tap a box for its meaning. Probabilities are for 20 trading days; the network's direction signal is weak (AUC about 0.55).</p>` : '<p class="note">Loading the network…</p>'}</div>` : ''}`; };
   el.innerHTML = `<div class="v2-rec">
       <div class="v2-rh"><span>Period from the close of ${v2Day(cur.as_of)}</span><em>${live ? `${live} trading day${live > 1 ? 's' : ''}, last ${v2Day(last.date)}` : 'first check after the next close'}</em></div>
       <div class="v2-sts">${stat(last?.picks_ret, 'network picks', 'v2-main')}${stat(last?.uni_ret, 'all buy signals')}${stat(last?.spy_ret, 'S&amp;P 500 (SPY)')}</div></div>
@@ -9388,8 +9389,12 @@ function npRender() {
     <p class="note">${cur.counts ? `${cur.counts.screened} stocks screened, ${cur.counts.buy_signals} buy signals${own && cur.counts.verdicts ? ` (network: ${cur.counts.verdicts.strong || 0} strong, ${cur.counts.verdicts.ok || 0} not flagged, ${cur.counts.verdicts.skip || 0} skip)` : ''}. ` : ''}Equal weight, held to the next monthly snapshot, never edited. A first month says little: judge it after 12 months. Not advice; nothing is ordered.</p>
     ${P.slice(1).length ? `<details><summary>Earlier periods</summary><ul>${P.slice(1).map(p => { const m = (NP.M || []).filter(x => x.pick_id === p.id).pop(); return m ? `<li>${v2Day(p.as_of)}: picks ${v2Pc(m.picks_ret)} · all buy signals ${v2Pc(m.uni_ret)} · SPY ${v2Pc(m.spy_ret)}</li>` : ''; }).join('')}</ul></details>` : ''}`;
 }
-document.addEventListener('click', async e => { const b = e.target.closest?.('[data-npt]'); if (!b) return;
-  if (!(typeof akOwn === 'function' && akOwn())) return;
+document.addEventListener('click', async e => {
+  // 2026-12-19 (owner: "why doesn't pressing the ticker or holding it trigger the actions?"): rows carry data-t again, so long-press opens the
+  // ticker menu (fwd.js) like everywhere else; tapping the ticker avatar (or "Open") opens the stock; tapping the rest of the row (owner) toggles the graph.
+  const go = e.target.closest?.('[data-npgo]'); if (go) { e.preventDefault(); return odGo(go.dataset.npgo); }
+  const b = e.target.closest?.('[data-npt]'); if (!b) return;
+  if (e.target.closest('.nw-av') || !(typeof akOwn === 'function' && akOwn())) return odGo(b.dataset.npt);
   NP.open = NP.open === b.dataset.npt ? null : b.dataset.npt; npRender(); if (NP.open && !NP.G) { await npNet(); npRender(); } });
 const v1viewSet = viewSet; viewSet = function (v, push) { v1viewSet(v, push); if (VIEW.cur === 'analyze') { if (!V2.P && !V2.busy) v2Load(); if (!NP.P && !NP.busy) npLoad(); } else if (VIEW.cur === 'accounts') v2Board(); };
 // ---- Accounts: scoreboard (owner only: the Accounts view is hidden from customers) ----
