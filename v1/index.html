@@ -1349,6 +1349,7 @@
   .t2-pc input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;text-transform:uppercase}
   .t2-pc button{padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .t2-pcr{padding:9px 11px;border-radius:12px;border:1px solid var(--glass-line);background:var(--surface)} .t2-pcr p{font-size:12px;margin:4px 0;line-height:1.35} .t2-pcr small{font-size:10.5px;color:var(--muted)}
+  .t2-anyway{background:var(--bad,#e5655a)!important;border-color:var(--bad,#e5655a)!important;color:#fff!important} .ak-o-chk{margin:6px 0} .ak-o-chk .t2-pcr p{font-size:12px;margin:3px 0}
   .t2-pc-bad{border-color:var(--bad,#e5655a)} .t2-pc-mid{border-color:var(--warn,#e0a23a)} .t2-pc-ok{border-color:var(--good)}
   .t2-w{margin-top:8px;padding-top:8px;border-top:1px dashed var(--glass-line)} .t2-w>b{font-size:12px} .t2-w p{font-size:11.5px;margin:4px 0;line-height:1.35} .t2-w p span{font-weight:800}
   .t2-n{margin-top:6px;padding-top:5px;border-top:1px dashed var(--glass-line)} .t2-n small{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)} .t2-n p{font-size:11px;margin:3px 0;line-height:1.35} .t2-n time{color:var(--muted);font-size:10px;margin-right:4px} .t2-n em{font-style:normal;font-weight:700;color:#e0a64a} .t2-n p.move,.t2-n p.trend{font-weight:700} .t2-n a{color:inherit}
@@ -8070,13 +8071,22 @@ function akCard() {
     <div class="ak-o-b"><button type="button" class="ak-o-ok">Confirm order</button><button type="button" class="ak-o-no">Cancel</button><span class="ak-o-t"></span></div>`;
   (card.querySelector('.ak-a') || card).after(el);
   const ok = el.querySelector('.ak-o-ok'), no = el.querySelector('.ak-o-no'), t = el.querySelector('.ak-o-t');
+  // 2026-12-19 (owner: "automatically does this when I press buy"): a BUY card shows the pre-trade check first (t212-auto precheck); red flags
+  // turn Confirm into "Buy anyway" (sent with override), the daily lock disables it; after the fill the server places a -5% stop-loss.
+  const chk = el.querySelector('.ak-o-n'), showCheck = c => { el.querySelector('.ak-o-chk')?.remove(); if (!c || typeof t2ChecksHtml !== 'function') return;
+    chk.insertAdjacentHTML('afterend', `<div class="ak-o-chk">${t2ChecksHtml(c)}${c.stop_5pct ? `<p class="ak-o-n">🛡 After the fill Finny places a -5% stop-loss (about $${c.stop_5pct}) at Trading 212.</p>` : ''}</div>`);
+    if (c.locked) { ok.disabled = true; ok.textContent = 'Locked today'; } else if (c.summary === 'caution') { ok.textContent = 'Buy anyway'; ok.classList.add('t2-anyway'); } };
+  if (d.side === 'buy' && !d.done) { if (d.check) showCheck(d.check); else if (typeof t2Api === 'function') { ok.disabled = true; t.textContent = 'Checking your rules…';
+    t2Api({op: 'precheck', ticker: d.symbol}).then(c => { if (c?.ok) { d.check = c; } ok.disabled = false; showCheck(d.check); }).catch(() => { ok.disabled = false; }); } }
   const end = (msg, cls) => { clearInterval(d.timer); ok.remove(); no.remove(); t.textContent = msg; el.classList.add(cls); };
   if (d.done) return end(d.done, d.doneCls);
   const tick = () => { const left = Math.round(120 - (Date.now() - d.at) / 1000); if (left <= 0) { d.done = 'Expired: nothing was sent. Ask again for a new card.'; d.doneCls = 'off'; end(d.done, 'off'); } else t.textContent = `${left} s left`; };
   clearInterval(d.timer); d.timer = setInterval(tick, 1000); tick();
   ok.onclick = async () => { ok.disabled = no.disabled = true; clearInterval(d.timer); t.textContent = 'Sending…';
-    const r = await akT212({op: 'execute', draft: d.draft, confirm: true});
-    d.done = r.ok ? `Sent to Trading 212: ${r.side} ${r.quantity} ${r.symbol} (about €${Number(r.est_eur).toFixed(2)}), status ${r.status || 'new'}.` : `Not sent: ${r.error || 'unknown error'}`;
+    const r = await akT212({op: 'execute', draft: d.draft, confirm: true, ...(d.check?.summary === 'caution' ? {override: true} : {})});
+    if (r.needs_override && !r.ok) { d.check = r.check || d.check; showCheck(d.check); ok.disabled = no.disabled = false; t.textContent = 'Red flags: tap Buy anyway to buy regardless'; d.timer = setInterval(tick, 1000); return; }
+    if (r.locked) { d.check = r.check || d.check; showCheck(d.check); }
+    d.done = r.ok ? `Sent to Trading 212: ${r.side} ${r.quantity} ${r.symbol} (about €${Number(r.est_eur).toFixed(2)}), status ${r.status || 'new'}.${r.stop_note ? ' ' + r.stop_note.replace(/^./, c => c.toUpperCase()) + '.' : ''}` : `Not sent: ${r.error || 'unknown error'}`;
     d.doneCls = r.ok ? 'done' : 'off'; end(d.done, d.doneCls); };
   no.onclick = async () => { ok.disabled = no.disabled = true; clearInterval(d.timer); await akT212({op: 'cancel', draft: d.draft}); d.done = 'Cancelled: nothing was sent.'; d.doneCls = 'off'; end(d.done, 'off'); };
 }
