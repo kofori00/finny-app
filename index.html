@@ -1712,6 +1712,11 @@
   .np-nm{font-size:11.5px;margin:5px 0;color:var(--ink)} .np-news ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
   .np-news li{font-size:12px;line-height:1.35;padding-left:8px;border-left:3px solid var(--glass-line)} .np-news li.neg{border-left-color:var(--bad,#e5655a)} .np-news li.pos{border-left-color:var(--good)}
   .np-news li a{color:var(--ink);text-decoration:none} .np-news li small{display:block;font-size:10.5px;color:var(--muted)} .np-nt{font:800 9.5px var(--font-ui);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin-right:6px}
+  .np-live{margin:10px 0;padding:10px 12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--good) 45%,var(--glass-line));background:color-mix(in srgb,var(--good) 6%,var(--glass))}
+  .np-lh{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .np-lh b{font-size:13px} .np-lh small{font-size:10.5px;color:var(--muted)} .np-dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 25%,transparent)}
+  .np-lt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .np-chip{display:flex;flex-direction:column;align-items:flex-start;padding:5px 9px;border-radius:10px;border:1px solid var(--glass-line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+  .np-chip b{font:800 12px var(--font-ui)} .np-chip small{font-size:9.5px;color:var(--muted)} .np-chip.good{border-color:var(--good)} .np-chip.bad{border-color:var(--bad,#e5655a)}
+  .np-gsrc{font-size:11px;color:var(--muted);margin:2px 6px 6px;line-height:1.4}
   .np-gw{padding:8px 6px 4px;border-radius:14px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface));margin-top:-2px}
   .npg{width:100%;height:auto;display:block} .npg-e{fill:none;stroke:var(--glass-line);stroke-width:1.2;opacity:.8} .npg-e.dash{stroke-dasharray:3 3}
   .npg-e.hot{stroke:var(--accent);stroke-width:2.2;opacity:1} .npg-n rect{fill:var(--surface);stroke:var(--glass-line);stroke-width:1}
@@ -9333,6 +9338,7 @@ async function npLoad() {
     const ids = (NP.P || []).map(p => p.id).join(',');
     NP.M = ids ? await sb(`net_pick_marks?select=pick_id,date,picks_ret,uni_ret,spy_ret,n_picks,n_uni,final&pick_id=in.(${ids})&order=date`) : [];
     NP.N = ids && typeof akOwn === 'function' && akOwn() ? await sb(`net_pick_network?select=pick_id,details&pick_id=in.(${ids})`).catch(() => null) : null;
+    NP.L = typeof akOwn === 'function' && akOwn() ? ((await sb('net_pick_live?select=at,session,as_of,top,rows,scanned&order=at.desc&limit=1').catch(() => null)) || [])[0] || null : null;   // 2026-12-20 live network (owner)
     NP.err = null;
   } catch (e) { NP.err = e.message || String(e); }
   NP.busy = false; npRender();
@@ -9396,19 +9402,26 @@ function npRender() {
   const det = Object.fromEntries(((NP.N || []).find(n => n.pick_id === cur.id)?.details || []).map(d => [d.t, d]));
   const live = M.length, stat = (v, l, cls = '') => `<div class="v2-st ${cls}"><b class="${v == null ? '' : v >= 0 ? 'v2-up' : 'v2-dn'}">${v == null ? '–' : v2Pc(v)}</b><span>${l}</span></div>`;
   const sname = p => String(p.strategy || p.strategy_id || '').replace(/\s*\(.*$/, '');
-  const row = p => { const d = det[p.t], op = NP.open === p.t, vc = d ? (d.verdict === 'strong' ? 'good' : d.verdict === 'skip' ? 'bad' : 'mid') : '';
+  const LV = Object.fromEntries((NP.L?.rows || []).map(r => [r.t, r])), lvAt = NP.L ? new Date(NP.L.at) : null;
+  const lvT = lvAt ? lvAt.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '', ses = NP.L?.session === 'regular' ? 'market hours' : NP.L?.session || '';
+  const vcl = v => v === 'strong' ? 'good' : v === 'skip' ? 'bad' : 'mid', vtx = v => v === 'ok' ? 'not flagged' : v;
+  const row = p => { const d0 = det[p.t], lv = LV[p.t], d = lv || d0, op = NP.open === p.t, vc = d ? vcl(d.verdict) : '';
     return `<button type="button" class="v2-pk np-pk${op ? ' open' : ''}" data-t="${esc(p.t)}" data-npt="${esc(p.t)}" aria-expanded="${op}" title="Tap the ticker to open the stock · long-press for actions${own ? ' · tap the row for its network path' : ''}"><span class="nw-av spx" style="--h:${nwHue(p.t)}">${esc(p.t.slice(0, 4))}</span>
       <span class="v2-pn"><b>${esc(sname(p))}</b><small>${p.entry_close != null ? `${v2Day(cur.as_of).replace(/,? \d{4}$/, '')} close $${(+p.entry_close).toFixed(2)}${Math.abs(p.entry_close / (p.price_snapshot ?? p.price) - 1) > 0.02 ? ` · picked at $${(+(p.price_snapshot ?? p.price)).toFixed(2)} pre-market` : ''}` : `snapshot $${(+p.price).toFixed(2)} · the record starts at the ${v2Day(cur.as_of)} close`}${p.in_sp500 ? ' · S&amp;P 500' : ''}</small></span>
-      ${own && d ? `<span class="np-vp ${vc}"><b>${esc(d.verdict === 'ok' ? 'not flagged' : d.verdict)}</b><i style="--s:${Math.max(0, Math.min(1, d.score))}"></i><small>+20% ${Math.round(d.p_gain)}% · −20% ${Math.round(d.p_fall)}%</small></span>` : ''}</button>
-      ${op ? `<div class="np-gw"><button type="button" class="np-open" data-t="${esc(p.t)}" data-npgo="${esc(p.t)}">Open ${esc(p.t)} ›</button>${npNewsHtml(p.t)}${NP.G ? npGraph(NP.G, d || {}, sname(p) || p.strategy_id) + `<p class="np-gn"><span class="npg-key on"></span>this buy's evidence <span class="npg-key hot"></span>its path to the outcome <span class="npg-key hid"></span>not known at the buy · tap a box for its meaning. Probabilities are for 20 trading days; the network's direction signal is weak (AUC about 0.55).</p>` : '<p class="note">Loading the network…</p>'}</div>` : ''}`; };
+      ${own && d ? `<span class="np-vp ${vc}"><b>${lv ? 'now ' : ''}${esc(vtx(d.verdict))}</b><i style="--s:${Math.max(0, Math.min(1, d.score))}"></i><small>+20% ${Math.round(d.p_gain)}% · −20% ${Math.round(d.p_fall)}%</small></span>` : ''}</button>
+      ${op ? `<div class="np-gw"><button type="button" class="np-open" data-t="${esc(p.t)}" data-npgo="${esc(p.t)}">Open ${esc(p.t)} ›</button>${npNewsHtml(p.t)}${own ? `<p class="np-gsrc">${lv ? `Network nodes from the live run of <b>${lvT}</b> (${esc(ses)}${lv.live ? `, price $${(+lv.price).toFixed(2)}` : ', last close'})${d0 && d0.verdict !== lv.verdict ? ` · was <b>${esc(vtx(d0.verdict))}</b> when picked` : ''}` : NP.L ? `<b>No buy signal in the live run of ${lvT}</b>: the graph shows the nodes from when it was picked (${v2Day(cur.as_of)} close).` : `Nodes from when it was picked (${v2Day(cur.as_of)} close).`}</p>` : ''}${NP.G ? npGraph(NP.G, d || {}, (lv?.strategy || sname(p) || '').replace(/\s*\(.*$/, '') || p.strategy_id) + `<p class="np-gn"><span class="npg-key on"></span>this buy's evidence <span class="npg-key hot"></span>its path to the outcome <span class="npg-key hid"></span>not known at the buy · tap a box for its meaning. Probabilities are for 20 trading days; the network's direction signal is weak (AUC about 0.55).</p>` : '<p class="note">Loading the network…</p>'}</div>` : ''}`; };
   el.innerHTML = `<div class="v2-rec">
       <div class="v2-rh"><span>Period from the close of ${v2Day(cur.as_of)}</span><em>${live ? `${live} trading day${live > 1 ? 's' : ''}, last ${v2Day(last.date)}` : 'first check after the next close'}</em></div>
       <div class="v2-sts">${stat(last?.picks_ret, 'network picks', 'v2-main')}${stat(last?.uni_ret, 'all buy signals')}${stat(last?.spy_ret, 'S&amp;P 500 (SPY)')}</div></div>
+    ${own && NP.L ? `<div class="np-live"><div class="np-lh"><span class="np-dot"></span><b>Live network</b><small>updated ${lvT} · ${esc(ses)} · refreshes every 15 min (04:00-20:00 New York)</small></div>
+      <div class="np-lt">${(NP.L.top || []).slice(0, 10).map(t => { const r = LV[t]; return `<button type="button" class="np-chip ${r ? vcl(r.verdict) : ''}" data-t="${esc(t)}" data-npgo="${esc(t)}"><b>${esc(t)}</b>${r ? `<small>+20% ${Math.round(r.p_gain)}% · −20% ${Math.round(r.p_fall)}%</small>` : ''}</button>`; }).join('') || '<small class="mu">No strong, liquid buy signals right now.</small>'}</div></div>` : ''}
     <div class="np-list">${(cur.picks || []).map(row).join('')}</div>
     ${own ? '<p class="note">Tap a stock to see the Bayesian network with its path highlighted.</p>' : ''}
     <p class="note">${cur.counts ? `${cur.counts.screened} stocks screened, ${cur.counts.buy_signals} buy signals${own && cur.counts.verdicts ? ` (network: ${cur.counts.verdicts.strong || 0} strong, ${cur.counts.verdicts.ok || 0} not flagged, ${cur.counts.verdicts.skip || 0} skip)` : ''}. ` : ''}Equal weight, held to the next monthly snapshot, never edited. A first month says little: judge it after 12 months. Not advice; nothing is ordered.</p>
     ${P.slice(1).length ? `<details><summary>Earlier periods</summary><ul>${P.slice(1).map(p => { const m = (NP.M || []).filter(x => x.pick_id === p.id).pop(); return m ? `<li>${v2Day(p.as_of)}: picks ${v2Pc(m.picks_ret)} · all buy signals ${v2Pc(m.uni_ret)} · SPY ${v2Pc(m.spy_ret)}</li>` : ''; }).join('')}</ul></details>` : ''}`;
 }
+setInterval(async () => { if (!(typeof akOwn === 'function' && akOwn()) || !document.getElementById('np-body')?.offsetParent) return;
+  try { const L = ((await sb('net_pick_live?select=at,session,as_of,top,rows,scanned&order=at.desc&limit=1')) || [])[0]; if (L && L.at !== NP.L?.at) { NP.L = L; npRender(); } } catch (e) {} }, 300000);
 document.addEventListener('click', async e => {
   // 2026-12-19 (owner: "why doesn't pressing the ticker or holding it trigger the actions?"): rows carry data-t again, so long-press opens the
   // ticker menu (fwd.js) like everywhere else; tapping the ticker avatar (or "Open") opens the stock; tapping the rest of the row (owner) toggles the graph.
