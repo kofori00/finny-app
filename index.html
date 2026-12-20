@@ -9329,7 +9329,7 @@ const NP = {P: null, M: null, N: null, busy: false, err: null};
 async function npLoad() {
   if (NP.busy) return; NP.busy = true;
   try {
-    NP.P = await sb('net_picks?select=id,as_of,picks,universe,method,counts&order=as_of.desc&limit=12');
+    NP.P = await sb('net_picks?select=id,as_of,picks,universe,method,counts&void=is.null&order=as_of.desc&limit=12');   // 2026-12-20: void periods (pre-market snapshot) are skipped
     const ids = (NP.P || []).map(p => p.id).join(',');
     NP.M = ids ? await sb(`net_pick_marks?select=pick_id,date,picks_ret,uni_ret,spy_ret,n_picks,n_uni,final&pick_id=in.(${ids})&order=date`) : [];
     NP.N = ids && typeof akOwn === 'function' && akOwn() ? await sb(`net_pick_network?select=pick_id,details&pick_id=in.(${ids})`).catch(() => null) : null;
