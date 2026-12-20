@@ -1708,6 +1708,10 @@
   .np-vp i{display:block;width:72px;height:5px;border-radius:3px;background:var(--glass-line);position:relative;overflow:hidden} .np-vp i::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--s)*100%);background:currentColor;border-radius:3px}
   .np-vp small{font-size:10.5px;color:var(--muted);white-space:nowrap} .np-vp.good{color:var(--good)} .np-vp.mid{color:var(--accent)} .np-vp.bad{color:var(--bad,#e5655a)}
   .np-open{display:block;margin:0 0 4px auto;padding:5px 11px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:700 11.5px var(--font-ui);cursor:pointer}
+  .np-news{margin:2px 4px 10px;padding:9px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--glass-line)} .np-news>b{font-size:12.5px} .np-news>small{font-size:10.5px;color:var(--muted)}
+  .np-nm{font-size:11.5px;margin:5px 0;color:var(--ink)} .np-news ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .np-news li{font-size:12px;line-height:1.35;padding-left:8px;border-left:3px solid var(--glass-line)} .np-news li.neg{border-left-color:var(--bad,#e5655a)} .np-news li.pos{border-left-color:var(--good)}
+  .np-news li a{color:var(--ink);text-decoration:none} .np-news li small{display:block;font-size:10.5px;color:var(--muted)} .np-nt{font:800 9.5px var(--font-ui);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin-right:6px}
   .np-gw{padding:8px 6px 4px;border-radius:14px;border:1px solid var(--glass-line);background:var(--glass-2,var(--surface));margin-top:-2px}
   .npg{width:100%;height:auto;display:block} .npg-e{fill:none;stroke:var(--glass-line);stroke-width:1.2;opacity:.8} .npg-e.dash{stroke-dasharray:3 3}
   .npg-e.hot{stroke:var(--accent);stroke-width:2.2;opacity:1} .npg-n rect{fill:var(--surface);stroke:var(--glass-line);stroke-width:1}
@@ -9336,7 +9340,23 @@ async function npLoad() {
 // 2026-12-19 (owner: "more visually appealing, the network design as the other cards, and the actual Bayesian network graph with the path of
 // the network for this ticker highlighted"): rows like This month's picks; tap a row (owner) -> the v3 network (research-kg op network) drawn
 // as a layered DAG with this buy's evidence nodes lit and the edges that carry it to OUTCOME highlighted.
-NP.open = null; NP.G = null;
+NP.open = null; NP.G = null; NP.news = {};
+// 2026-12-20 (owner: "I don't see news etc"): the live v3 network has no news node (v6 with NEWS added nothing; the round-11 model where FinBERT
+// news helped is not frozen / live yet), so news is shown NEXT to the graph, labelled as not part of the score: t212-auto op causes (news, SEC
+// filings, price moves with the likely cause, dilution risk).
+function npNewsHtml(t) {
+  const n = NP.news[t]; if (!n) return '<div class="np-news"><b>News &amp; context</b><p class="note">Loading news…</p></div>';
+  if (!n.ok) return `<div class="np-news"><b>News &amp; context</b><p class="note">${esc(n.error || 'not available')}</p></div>`;
+  const ago = a => { const h = (Date.now() - Date.parse(a)) / 36e5; return h < 1 ? 'just now' : h < 48 ? `${Math.round(h)} h ago` : `${Math.round(h / 24)} d ago`; };
+  const tone = x => x.tone === 'negative' || /drop|down|offering|dilut|lawsuit/i.test(x.tag || '') ? 'neg' : x.tone === 'positive' || /jump|up|upgrade/i.test(x.tag || '') ? 'pos' : '';
+  const it = (n.items || []).slice(0, 5).map(x => `<li class="${tone(x)}"><span class="np-nt">${esc(x.tag || x.kind || '')}</span>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}<small>${esc(x.source || '')} · ${ago(x.at)}</small></li>`).join('');
+  const dr = n.dilution_risk, mv = n.move_since_close;
+  return `<div class="np-news"><b>News &amp; context</b> <small>not part of the network score</small>
+    <p class="np-nm">${n.price != null ? `$${(+n.price).toFixed(2)}` : ''}${mv != null ? ` · <span class="${mv >= 0 ? 'v2-up' : 'v2-dn'}">${mv >= 0 ? '+' : ''}${(mv * 100).toFixed(1)}%</span> since the last close` : ''}${n.likely_cause ? ` · likely cause: <b>${esc(n.likely_cause.tag || '')}</b>` : ''}</p>
+    ${dr ? `<p class="np-nm">⚠ Dilution risk <b>${esc(dr.level || dr)}</b>${dr.reasons ? `: ${esc(String(dr.reasons).slice(0, 110))}` : ''}</p>` : ''}
+    ${it ? `<ul>${it}</ul>` : '<p class="note">No news in the last days.</p>'}
+    ${(n.sec_filings || []).length ? `<p class="np-nm">SEC filings: ${(n.sec_filings || []).slice(0, 3).map(f => esc(f.form || f.type || '')).join(', ')}</p>` : ''}</div>`;
+}
 async function npNet() {
   if (NP.G || NP.gBusy) return NP.G; NP.gBusy = true;
   try { const token = typeof getToken === 'function' ? await getToken() : null;
@@ -9380,7 +9400,7 @@ function npRender() {
     return `<button type="button" class="v2-pk np-pk${op ? ' open' : ''}" data-t="${esc(p.t)}" data-npt="${esc(p.t)}" aria-expanded="${op}" title="Tap the ticker to open the stock · long-press for actions${own ? ' · tap the row for its network path' : ''}"><span class="nw-av spx" style="--h:${nwHue(p.t)}">${esc(p.t.slice(0, 4))}</span>
       <span class="v2-pn"><b>${esc(sname(p))}</b><small>from $${(+p.price).toFixed(2)}${p.in_sp500 ? ' · S&amp;P 500' : ''}</small></span>
       ${own && d ? `<span class="np-vp ${vc}"><b>${esc(d.verdict === 'ok' ? 'not flagged' : d.verdict)}</b><i style="--s:${Math.max(0, Math.min(1, d.score))}"></i><small>+20% ${Math.round(d.p_gain)}% · −20% ${Math.round(d.p_fall)}%</small></span>` : ''}</button>
-      ${op ? `<div class="np-gw"><button type="button" class="np-open" data-t="${esc(p.t)}" data-npgo="${esc(p.t)}">Open ${esc(p.t)} ›</button>${NP.G ? npGraph(NP.G, d || {}, sname(p) || p.strategy_id) + `<p class="np-gn"><span class="npg-key on"></span>this buy's evidence <span class="npg-key hot"></span>its path to the outcome <span class="npg-key hid"></span>not known at the buy · tap a box for its meaning. Probabilities are for 20 trading days; the network's direction signal is weak (AUC about 0.55).</p>` : '<p class="note">Loading the network…</p>'}</div>` : ''}`; };
+      ${op ? `<div class="np-gw"><button type="button" class="np-open" data-t="${esc(p.t)}" data-npgo="${esc(p.t)}">Open ${esc(p.t)} ›</button>${npNewsHtml(p.t)}${NP.G ? npGraph(NP.G, d || {}, sname(p) || p.strategy_id) + `<p class="np-gn"><span class="npg-key on"></span>this buy's evidence <span class="npg-key hot"></span>its path to the outcome <span class="npg-key hid"></span>not known at the buy · tap a box for its meaning. Probabilities are for 20 trading days; the network's direction signal is weak (AUC about 0.55).</p>` : '<p class="note">Loading the network…</p>'}</div>` : ''}`; };
   el.innerHTML = `<div class="v2-rec">
       <div class="v2-rh"><span>Period from the close of ${v2Day(cur.as_of)}</span><em>${live ? `${live} trading day${live > 1 ? 's' : ''}, last ${v2Day(last.date)}` : 'first check after the next close'}</em></div>
       <div class="v2-sts">${stat(last?.picks_ret, 'network picks', 'v2-main')}${stat(last?.uni_ret, 'all buy signals')}${stat(last?.spy_ret, 'S&amp;P 500 (SPY)')}</div></div>
@@ -9395,7 +9415,10 @@ document.addEventListener('click', async e => {
   const go = e.target.closest?.('[data-npgo]'); if (go) { e.preventDefault(); return odGo(go.dataset.npgo); }
   const b = e.target.closest?.('[data-npt]'); if (!b) return;
   if (e.target.closest('.nw-av') || !(typeof akOwn === 'function' && akOwn())) return odGo(b.dataset.npt);
-  NP.open = NP.open === b.dataset.npt ? null : b.dataset.npt; npRender(); if (NP.open && !NP.G) { await npNet(); npRender(); } });
+  NP.open = NP.open === b.dataset.npt ? null : b.dataset.npt; npRender(); const t = NP.open; if (!t) return;
+  const jobs = []; if (!NP.G) jobs.push(npNet());
+  if (!NP.news[t] && typeof t2Api === 'function') jobs.push(t2Api({op: 'causes', ticker: t}).then(r => { NP.news[t] = r; }).catch(x => { NP.news[t] = {ok: false, error: x.message}; }));
+  for (const j of jobs) j.then(() => { if (NP.open === t) npRender(); }); });
 const v1viewSet = viewSet; viewSet = function (v, push) { v1viewSet(v, push); if (VIEW.cur === 'analyze') { if (!V2.P && !V2.busy) v2Load(); if (!NP.P && !NP.busy) npLoad(); } else if (VIEW.cur === 'accounts') v2Board(); };
 // ---- Accounts: scoreboard (owner only: the Accounts view is hidden from customers) ----
 async function v2Board() {
