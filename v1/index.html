@@ -8067,7 +8067,7 @@ function akCard() {
   const el = document.createElement('div'); el.className = 'ak-order' + (d.side === 'sell' ? ' sell' : '');
   el.innerHTML = `<div class="ak-o-h"><span class="ak-o-k">Trading 212 · real money</span><b>${d.side === 'buy' ? 'Buy' : 'Sell'} ${esc(d.symbol)}</b><small>${esc(d.name || '')}</small></div>
     <div class="ak-o-g"><div><span>Shares</span><b>${d.quantity}</b></div><div><span>About</span><b>€${Number(d.est_eur).toFixed(2)}</b></div><div><span>Last price</span><b>$${Number(d.price_usd).toFixed(2)}</b></div></div>
-    <p class="ak-o-n">Market order: if the US market is closed, it fills at the next open at the opening price.${(d.notes || []).length ? ' ' + esc(d.notes.join(' · ').replace(/^./, c => c.toUpperCase())) + '.' : ''}</p>
+    <p class="ak-o-n">Limit order valid today: ${d.side === 'buy' ? 'at most 0.3% above' : 'at least 0.5% below'} the live price (it fills at that price or better; limit orders cost you about 5 bp in slippage vs about 29 bp for market orders). If it does not fill today it lapses.${(d.notes || []).length ? ' ' + esc(d.notes.join(' · ').replace(/^./, c => c.toUpperCase())) + '.' : ''}</p>
     <div class="ak-o-b"><button type="button" class="ak-o-ok">Confirm order</button><button type="button" class="ak-o-no">Cancel</button><span class="ak-o-t"></span></div>`;
   (card.querySelector('.ak-a') || card).after(el);
   const ok = el.querySelector('.ak-o-ok'), no = el.querySelector('.ak-o-no'), t = el.querySelector('.ak-o-t');
