@@ -9410,10 +9410,11 @@ function npRender() {
   const LV = Object.fromEntries((NP.L?.rows || []).map(r => [r.t, r])), lvAt = NP.L ? new Date(NP.L.at) : null;
   // 2026-12-21: round 11 now comes from the live network run itself (Supabase function stack11, every 15 min); rows[].s11
   const S11 = Object.fromEntries((NP.L?.rows || []).filter(r => r.s11 && r.s11.rank).map(r => [r.t, r.s11])), S11n = Object.keys(S11).length;
-  const s11top = Object.entries(S11).map(([t, v]) => ({t, ...v})).filter(r => !NP.L?.rows?.find(x => x.t === r.t) || NP.L.rows.find(x => x.t === r.t).live || NP.L.session === 'closed').sort((a, b) => a.rank - b.rank).slice(0, 5), s11At = lvT;
+  const s11top = Object.entries(S11).map(([t, v]) => ({t, ...v})).filter(r => !NP.L?.rows?.find(x => x.t === r.t) || NP.L.rows.find(x => x.t === r.t).live || NP.L.session === 'closed').sort((a, b) => a.rank - b.rank).slice(0, 5);
   const BINL = ['big loss', 'loss', 'flat', 'gain', 'big gain'], pc1 = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
   const distHtml = r => r?.dist ? `<div class="np-dist" title="Chance of each result of the strategy trade (after costs), from similar past trades">${r.dist.map((v, k) => `<span class="b${k}" style="--h:${Math.max(4, Math.round(v * 100))}%"><i></i><small>${Math.round(v * 100)}%</small><em>${BINL[k]}</em></span>`).join('')}</div>` : '';
   const lvT = lvAt ? lvAt.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '', ses = NP.L?.session === 'regular' ? 'market hours' : NP.L?.session || '';
+  const s11At = lvT;   // 2026-12-21 fix: was read before lvT existed (temporal dead zone -> the card stayed on 'Loading')
   const vcl = v => v === 'strong' ? 'good' : v === 'skip' ? 'bad' : 'mid', vtx = v => v === 'ok' ? 'not flagged' : v;
   const row = p => { const d0 = det[p.t], lvAny = LV[p.t], lv = lvAny && lvAny.live ? lvAny : null, d = lv || d0, op = NP.open === p.t, vc = d ? vcl(d.verdict) : '';   // 2026-12-21 (owner: "I want only live"): a score from the last close is not shown as 'now'
     return `<button type="button" class="v2-pk np-pk${op ? ' open' : ''}" data-t="${esc(p.t)}" data-npt="${esc(p.t)}" aria-expanded="${op}" title="Tap the ticker to open the stock · long-press for actions${own ? ' · tap the row for its network path' : ''}"><span class="nw-av spx" style="--h:${nwHue(p.t)}">${esc(p.t.slice(0, 4))}</span>
