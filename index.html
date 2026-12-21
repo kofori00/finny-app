@@ -13408,6 +13408,11 @@ function t2Card() {
     ${(() => {   // 2026-12-03 (owner: "so much info but no clear communication of signal sequence"): ONE block per holding still held,
       // a summary line (what the active signals add up to, with each buy's own record on that stock) and the signals in time order
       const W = (s.watch || []), d0 = W[0]?.day, today = W.filter(x => x.day === d0); if (!today.length) return '<p class="t2-s">Your Trading 212 holdings: no buy or sell signal today (checked every scan).</p>';
+      // 2026-12-20 (owner: "is this up to date?" - it showed Wed Dec 16 holdings signals while nothing was held): the watcher only writes rows while
+      // US stocks are held, so an older day means nothing is held now (or no signal today) - say so instead of showing stale signals
+      const nyNow = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})), lastTd = (() => { const d = new Date(nyNow); if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+        while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1); return d.toLocaleDateString('en-CA'); })();
+      if (d0 < lastTd) return `<p class="t2-s">Your Trading 212 holdings: no current signals (you hold no US stocks right now, or none has a signal today). Last update ${esc(new Date(d0 + 'T12:00:00Z').toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'}))}.</p>`;
       const hm = t => t ? new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '', dm = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
       const seen = Math.max(...today.map(x => Date.parse(x.last_seen || x.at) || 0)), held = new Set(today.filter(x => (Date.parse(x.last_seen || x.at) || 0) >= seen - 20 * 60e3).map(x => x.ticker));
       const T = [...new Set(today.map(x => x.ticker))].filter(t => held.has(t));
