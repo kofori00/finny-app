@@ -12068,7 +12068,19 @@ function fwdRender() {
   if (!FWD.books) { el.innerHTML = '<p class="note">Loading…</p>'; return; }
   const howto = '<b>Long-press</b> any stock in the app (odds, movers, news, picks) to start one, or long-press a strategy in Strategy fit to test all its stocks. It starts at the live price that moment and is followed against the same money in SPY.';
   if (!FWD.books.length) { el.innerHTML = `<p class="fwd-empty">${howto}</p>`; return; }
+  // paper books valued by the nightly fwd-mix run (2026-12-23: M1, S21L09, their mix, VLUE): value and positions come from the book's own state
+  const mixCard = b => {
+    const S = b.state || {}, ret = S.cost ? S.value / S.cost - 1 : 0, spy = S.cost ? S.spy_value / S.cost - 1 : 0, lead = ret - spy, L = S.positions || [];
+    const row = p => { const r = p.now / p.px - 1; return `<tr class="${p.exit ? 'fwd-cl' : ''}"><td><button class="fwd-tk" data-t="${esc(p.t)}">${esc(p.t)}</button></td><td>$${(+p.px).toFixed(2)}<small>${esc(v2Day(p.day))}</small></td>
+        <td>$${(+p.now).toFixed(2)}${p.exit ? `<small>sold ${esc(v2Day(p.exit))}</small>` : ''}</td><td class="${r >= 0 ? 'pos' : 'neg'}">${fwdPc(r)}<small>before costs</small></td><td>${esc(p.s)}</td></tr>`; };
+    return `<div class="fwd-b${b.closed_at ? ' fwd-done' : ''}" data-book="${b.id}">
+      <div class="fwd-bh"><div><b>${esc(b.name)}</b><small>${esc(b.note || '')} · ${S.day ? `value at the close of ${esc(v2Day(S.day))} · ${S.open} open, ${S.closed} sold` : `starts at the close of ${esc(v2Day(b.created_at.slice(0, 10)))}`}</small></div>${fwdSpark(b.id)}</div>
+      <div class="fwd-st"><div class="${ret >= 0 ? 'pos' : 'neg'}"><b>${fwdPc(ret)}</b><span>this test</span></div><div><b>${fwdPc(spy)}</b><span>same money in SPY</span></div>
+        <div class="${lead >= 0 ? 'pos' : 'neg'}"><b>${fwdPc(lead)}</b><span>${lead >= 0 ? 'ahead' : 'behind'}</span></div></div>
+      ${L.length ? `<details class="fwd-d"${FWD.open[b.id] ? ' open' : ''}><summary>${L.length} position${L.length === 1 ? '' : 's'}</summary><div class="fwd-tw"><table class="v2-t fwd-t"><tr><th>Stock</th><th>Bought</th><th>Now</th><th>Return</th><th>Strategy</th></tr>${L.map(row).join('')}</table></div></details>` : ''}</div>`;
+  };
   const card = b => {
+    if (b.state?.mix) return mixCard(b);
     const P = FWD.pos.filter(p => p.book_id === b.id), O = P.filter(p => !p.exit_at), C = P.filter(p => p.exit_at);
     let v = 0, s = 0, c = 0; for (const p of P) { const [x, y] = fwdVal(p); v += x; s += y; c += p.notional; }
     const ret = c ? v / c - 1 : 0, spy = c ? s / c - 1 : 0, lead = Math.abs(ret - spy) < 5e-5 ? 0 : ret - spy, days = Math.max(0, Math.floor((Date.now() - Date.parse(b.created_at)) / 864e5));
@@ -12090,7 +12102,7 @@ function fwdRender() {
   el.innerHTML = `${live}${open.map(card).join('') || '<p class="note">No open tests.</p>'}
     ${done.length ? `<details class="about"><summary>Ended tests (${done.length})</summary>${done.map(card).join('')}</details>` : ''}
     <p class="v2-note">${howto} Prices: ${feed === 'iex' ? 'live trades on the IEX exchange (close to, not exactly, the consolidated price)' : 'live trades'}${FWD.at ? `, checked ${esc(fwdTime(FWD.at))}` : ''}; every evening each test is also marked at the official close.
-      Price returns, dividends not included. 12 months is the minimum before a result says much.</p>`;
+      Price returns, dividends not included (the M1, S21L09, mix and VLUE model tests do include them). 12 months is the minimum before a result says much.</p>`;
   el.querySelectorAll('details.fwd-d').forEach(d => d.addEventListener('toggle', () => { FWD.open[d.closest('[data-book]').dataset.book] = d.open; }));
   el.querySelectorAll('.fwd-tk').forEach(b => b.onclick = () => odGo(b.dataset.t));
   el.querySelectorAll('[data-sell]').forEach(b => b.onclick = async () => {
