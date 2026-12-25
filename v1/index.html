@@ -252,8 +252,8 @@
   .srow.on .tick{background:var(--accent);border-color:var(--accent)} .srow.on .tick::after{content:'';width:8px;height:4px;border:2px solid var(--accent-ink);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
   .srow.book .tick{border-style:dotted;opacity:.6}
   .sbody{min-width:0;flex:1}
-  .sname{font-size:14px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sname .code{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-right:8px}
+  .sname{font-size:14px;font-weight:500;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+  .sname .code{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:4px;white-space:nowrap}
   .smeta{font-size:12px;color:var(--muted);margin-top:3px;font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .smeta .sep{margin:0 6px;opacity:.6}
   .vdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--v-below);vertical-align:1px}
@@ -3123,7 +3123,7 @@ var EV_BASE = [
   ['own', '2021-01-04', null, 'Out-of-sample starts', 'Research rule: candidates are ranked on 2016–20 only; 2021 onward is the test period.', 2],
   ['own', '2021-11-01', '2023-03-31', 'Book\'s worst drawdown', 'Book4 −16.9% (Nov 2021 – Mar 2023), recovered Dec 2023 (Bible §6.35).', 1],
   ['own', '2026-09-17', null, 'Account 2 live', 'Account 2 (BL-top5 + Ensemble V2, read-only experiment) trading on Alpaca paper.', 1],
-  ['own', '2026-09-30', null, 'Account 1 live', 'SX25 + V38 + 200-day + T-bills live on Account 1 with the red-light switch.', 2],
+  ['own', '2026-09-30', null, 'Account 1 live', 'Value-Momentum Trio with market guards live on Account 1 with the red-light switch.', 2],
   ['own', '2026-10-02', null, 'Account 3 live', 'Account 3 forward test: the book + Q04 (5 sleeves at 20%).', 1],
 ];
 var EV = {cats: null, labels: true, custom: [], cache: {}, list: null, below: null, scen: null, amount: 100000, shock: -20, lens: 'dn200'};
@@ -4284,17 +4284,27 @@ const SORTS = {
   infl: {t: 'Biggest lookahead gap', get: r => r.metrics.C0_published && r.metrics[MAIN] ? r.metrics.C0_published.sharpe - r.metrics[MAIN].sharpe : undefined},
 };
 const PILLS = [['all', 'All'], ['significant', 'Significant'], ['beats_spy_not_significant', 'Beats SPY'], ['below_spy', 'Below SPY'], ['dashboard_book', 'My books'], ['live', 'Live accounts'], ['benchmark', 'Indices']];
-const prettyName = s => { const m = String(s).match(/^([A-Z]+\d+)_(.*)$/); const n = (m ? m[2] : s).replace(/_/g, ' ');
-  return m ? `<span class="code">${esc(m[1])}</span>${esc(n)}` : esc(n); };
+// 2026-12-25 (owner: "more understanding names"): labels are descriptive now (names_data/build_names.py; table strategy_names), the code lives in the key.
+// stratShort: a long name for a small space: a fixed short form, else what the rule does (after "Strong stocks:"), cut at a whole word. stratCode: the code in a key.
+const STRAT_SHORT = {"High-Beta Leader Dip": "High-beta dip", "High-Beta Leader Dip, Calm Markets": "High-beta, calm", "High-Beta Leader Dip, Blow-Off Exit": "High-beta blow-off", "High-Beta Leader Dip, 2-Day Exit": "High-beta 2-day", "High-Beta Leader Dip, Time Stop": "High-beta timed", "High-Beta Leader Dip, Blow-Off Exit, 10 Stocks": "Blow-off, 10 st.", "High-Beta Leader Dip, Blow-Off Exit, 10 Stocks, 120% Invested": "Blow-off, 120%", "Leader Dip on Drying Volume": "Dry-volume dip", "High-Beta Leader Dip on Drying Volume": "Dry-vol. high-beta", "Leader Dip on Drying Volume, High Beta": "Dry-vol. leaders", "Leader Dip in a Volatility Squeeze, High Beta": "Squeeze dip", "Three-Day Low Dip, Sell at the Three-Day High": "Three-Day Low Dip", "Buying-Volume Takeover": "Buying volume", "Leader Lagging Its Peers": "Lags its peers", "Leader Lagging Its Peers, Healthy Credit": "Lags peers, credit", "Leader Lagging Its Peers, Stocks Moving Apart": "Lags peers, apart", "Smooth-Riser Dip on Volume": "Smooth-riser dip", "Smooth-Riser Dip, Stocks Moving Apart": "Smooth riser, apart", "Steady-Buying Dip in Broad Markets": "Steady-buying dip", "Bear-Market Rebound": "Bear rebound", "Sector ETF Flow Rotation": "Sector ETF flow", "ETFs Near Their Highs": "ETFs near highs", "ML-Picked High-Beta Leader Dip": "ML-picked dip"};
+function stratShort(name, max = 24) {
+  let n = String(name ?? '').replace(/_/g, ' ').replace(/\s*[[(].*$/, '').trim(); if (n.length <= max) return n;
+  if (STRAT_SHORT[n]) { n = STRAT_SHORT[n]; if (n.length <= max) return n; }
+  const m = n.match(/^[^:]*\b(?:stocks|etfs|leaders|companies)\b[^:]*:\s*(.+)$/i); if (m) { n = m[1][0].toUpperCase() + m[1].slice(1); if (n.length <= max) return n; }
+  const cut = n.slice(0, max - 1), sp = cut.lastIndexOf(' '); return (sp > max * 0.45 ? cut.slice(0, sp) : cut).replace(/[\s,:;+·-]+$/, '') + '…';
+}
+const stratCode = key => { const t = String(key || '').split('|').pop().split('__').pop(); return (t.match(/^(?:NX_)?[A-Z]+\d+(?:[A-Z]+\d+)*[A-Za-z]*(?:_\d{2})?(?:_v\d+)?(?=_|$)/) || [''])[0]; };
+const prettyName = (s, key) => { const m = String(s).match(/^([A-Z]+\d+)_(.*)$/); const n = (m ? m[2] : s).replace(/_/g, ' ');
+  const c = m ? m[1] : stratCode(key); return esc(n) + (c ? ` <span class="code">${esc(c)}</span>` : ''); };
 const plainName = s => { const m = String(s).match(/^([A-Z]+\d+)_(.*)$/); return m ? `${m[1]} ${m[2].replace(/_/g, ' ')}` : String(s).replace(/_/g, ' '); };
 const pct = v => v == null ? '—' : `${(v * 100).toFixed(1)}%`, num = v => v == null ? '—' : v.toFixed(2);
 
 function filteredRows() {
-  const q = BR.q.trim().toLowerCase();
+  const q = BR.q.trim().toLowerCase().replace(/_/g, ' ');
   let rows = STRATEGY_ROWS.filter(r =>
     (BR.verdict === 'all' ? r.source === 'revalidation' : r.verdict === BR.verdict) &&   // own books only under "My books"
     (BR.battery === 'all' || r.battery === BR.battery) &&
-    (!q || r.label.toLowerCase().replace(/_/g, ' ').includes(q) || (r.battery || '').toLowerCase().includes(q)) &&
+    (!q || (r.label + ' ' + r.key).toLowerCase().replace(/_/g, ' ').includes(q) || (r.battery || '').toLowerCase().includes(q)) &&
     Object.entries(BR.mf).every(([k, t]) => { const v = metricFor(r, BR.cfg === 'compare' ? MAIN : BR.cfg)[k]; return v != null && v >= t; }));
   const g = SORTS[BR.sort].get, c = BR.cfg === 'compare' ? MAIN : BR.cfg;
   return rows.slice().sort((a, b) => { const x = g(a, c), y = g(b, c);
@@ -4317,16 +4327,16 @@ function renderBrowser(currentSel) {
     const m = metricFor(r, c), v = VERDICT[r.verdict] || {label: r.verdict, cls: ''};
     return `<div class="srow${on ? ' on' : ''}" data-key="${esc(r.key)}" data-book="${book ? 1 : ''}" role="checkbox" aria-checked="${on}" tabindex="0">
       <span class="tick" aria-hidden="true"></span>
-      <div class="sbody"><div class="sname">${prettyName(r.label)}</div>
+      <div class="sbody"><div class="sname">${prettyName(r.label, r.key)}</div>
         <div class="smeta"><span class="vdot ${v.cls}"></span>${v.label}<span class="sep">·</span>Sharpe ${num(m.sharpe)}${m.sh_adj != null ? ` <span class="muted" title="Luck-adjusted: pulled toward the average of all strategies tested">(adj ${num(m.sh_adj)})</span>` : ''}<span class="sep">·</span>CAGR ${pct(m.cagr)}<span class="sep">·</span>DD ${pct(m.maxdd)}</div></div>
     </div>`;
   }).join('') || '<div class="empty-list">No strategies match.</div>';
   document.getElementById('br-more').style.display = rows.length > BR.shown ? '' : 'none';
   document.getElementById('br-count').textContent = `${Math.min(BR.shown, rows.length)} of ${rows.length}`;
   const n = BR.picked.size, bar = document.getElementById('br-actions');
-  const codes = [...new Set([...BR.picked.values()].map(p => { const r = STRATEGY_ROWS.find(x => x.key === p.key); const m = r && r.label.match(/^([A-Z]+\d+)_/); return m ? m[1] : (r ? r.label.replace(/\s*\(.*\)\*?$/, '') : p.key); }))];
+  const codes = [...new Set([...BR.picked.values()].map(p => { const r = STRATEGY_ROWS.find(x => x.key === p.key); return r ? stratShort(r.label, 26) : p.key; }))];
   document.getElementById('br-summary-text').innerHTML = n
-    ? `${esc(codes.slice(0, 4).join(', '))}${codes.length > 4 ? ` +${codes.length - 4}` : ''} <span class="muted">selected</span>`
+    ? `${esc(codes.slice(0, 2).join(' · '))}${codes.length > 2 ? ` +${codes.length - 2}` : ''} <span class="muted">selected</span>`
     : '<span class="muted">Choose strategies</span>';
   bar.style.display = [...BR.picked.keys()].sort().join(',') !== (BR.loaded || '') ? '' : 'none';   // only when the choice changed
   const loadBtn = document.getElementById('br-load');
@@ -4671,7 +4681,7 @@ function renderLive(msg) {
     : LV.dep
     ? b('lv-dry', 'Dry run', 'primary') + b('lv-rebal', 'Rebalance now') + b('lv-stop', 'Stop')
     : (canGo ? b('lv-go', `Go live: ${esc(stratLabel(fk))}`, 'primary')
-             : `<span class="note" style="margin:0">Show a live-enabled strategy (H2 or SX25 + V38) in a section's 'Showing' switch to go live.</span>`);
+             : `<span class="note" style="margin:0">Show a live-enabled strategy (Trending Value or Value-Momentum Trio) in a section's 'Showing' switch to go live.</span>`);
   let result = '';
   if (run) {
     const orders = run.orders || [], buys = orders.filter(o => o.side === 'buy'), sells = orders.filter(o => o.side === 'sell');
@@ -4781,7 +4791,7 @@ async function pbBuild() {
   PB.result = {pool, chosen, w, lines, corrM, avgCorr, divRatio, i0, iS, iE, cal,
     stats: lines.map(([name, a, col]) => ({name, col, is: win(a, i0, iS), oos: win(a, iS, iE)}))};
 }
-const codeOf = l => { const m = String(l).match(/^([A-Z]+\d+)_/); return m ? m[1] : plainName(l); };
+const codeOf = l => stratShort(plainName(l), 30);
 
 function pbRender() {
   const el = document.getElementById('pb-body'); if (!el) return;
@@ -4856,11 +4866,11 @@ function pbRender() {
     shapes: [{type: 'line', yref: 'paper', y0: 0, y1: 1, x0: OOS_START, x1: OOS_START, line: {color: cv('--muted'), width: 1, dash: 'dash'}}],
     annotations: [{yref: 'paper', y: 1, x: OOS_START, xanchor: 'left', yanchor: 'bottom', showarrow: false, text: ' selection ends', font: {size: 11, color: cv('--muted')}}],
     yaxis: {...plotBase().yaxis, type: 'log', title: {text: 'Growth of $1 (log)', font: {color: cv('--ink-2'), size: 12}}}, xaxis: {...plotBase().xaxis, type: 'date'}}), PLOT_CFG);
-  const labs = R.chosen.map(c => codeOf(c.r.label));
+  const labs = R.chosen.map((c, j) => `${j + 1}. ${stratShort(c.r.label, 18)}`);
   Plotly.react('pb-corr', [{type: 'heatmap', z: R.corrM, x: labs, y: labs, zmin: 0, zmax: 1, xgap: 2, ygap: 2,
     colorscale: [[0, cv('--surface-2')], [1, cv('--s2')]], text: R.corrM.map(r => r.map(v => v.toFixed(2))), texttemplate: '%{text}', textfont: {size: 10},
     hovertemplate: '%{y} vs %{x}: %{z:.2f}<extra></extra>', showscale: false}],
-    plotBase({height: Math.max(260, labs.length * 34 + 80), showlegend: false, margin: {l: 60, r: 8, t: 8, b: 60}, yaxis: {...plotBase().yaxis, autorange: 'reversed'}}), PLOT_CFG);
+    plotBase({height: Math.max(260, labs.length * 34 + 80), showlegend: false, margin: {l: 60, r: 8, t: 8, b: 60}, xaxis: {...plotBase().xaxis, automargin: true}, yaxis: {...plotBase().yaxis, autorange: 'reversed', automargin: true}}), PLOT_CFG);
   renderPbRisk();
   document.getElementById('pb-show').onclick = () => writeSelection([{key: 'spy', cfg: 'book'}].concat(R.chosen.map(c => ({key: c.r.key, cfg: MAIN}))));
 }
@@ -5471,14 +5481,14 @@ async function siLoad() {
 }
 // live paper accounts open their book plus every strategy they hold, as tabs
 const SI_ACCOUNTS = {
-  'live:acc1': {name: 'Paper Account 1', tabs: [['The book', 'sxcross2|Z00_Book4_Hold'], ['SX25', 'sxfix|SX25_equal'], ['LMRR', 'sxfix|LMRR_equal'],
-    ['SXN19', 'sxfix|SXN19_equal'], ['SXN18', 'sxfix|SXN18_equal']]},
+  'live:acc1': {name: 'Paper Account 1', tabs: [['The book', 'sxcross2|Z00_Book4_Hold'], ['Value-Momentum Trio', 'sxfix|SX25_equal'], ['Trio re-ranked by ML', 'sxfix|LMRR_equal'],
+    ['Trio, high sales yield', 'sxfix|SXN19_equal'], ['Trio, yielding more than bonds', 'sxfix|SXN18_equal']]},
   // 2026-10-21 (Bible 6.64): Account 2 automated since 2026-10-05: ENSEMBLEVW (K10) 50%, BLTRUE 25%, BLMOM 25%, BLTOP5 frozen
-  'live:acc2': {name: 'Paper Account 2 (automated momentum experiment)', tabs: [['ENSEMBLEVW (K10)', 'quant_library_high_alpha_suite4|K10_CAN_SLIM_Top8_Conviction'],
-    ['BLTRUE', 'live|BLTRUE'], ['BLMOM', 'live|BLMOM'], ['BLTOP5 (frozen)', 'bltop5']]},
+  'live:acc2': {name: 'Paper Account 2 (automated momentum experiment)', tabs: [['Momentum leaders near their high', 'quant_library_high_alpha_suite4|K10_CAN_SLIM_Top8_Conviction'],
+    ['Five best forecasts', 'live|BLTRUE'], ['Five best 12-month risers', 'live|BLMOM'], ['Old top 5 (frozen)', 'bltop5']]},
   // 2026-10-20 (Bible 6.63): 7 sleeves at 1/7; R18L26 traded by swing-live (preview until approved); R11Q23 curve + About since 2026-10-21
-  'live:acc3': {name: 'Paper Account 3 (7 sleeves)', tabs: [['Account 3', 'sxguard5|BOOK5_Q04'], ['R18L26 swing', 'sxswing_audited|R18L26'], ['R11Q23', 'sxit|R11Q23_v02'], ['Q04', 'sxnov500b|Q04_UncorrelatedEP_v02'],
-    ['SX25', 'sxfix|SX25_equal'], ['LMRR', 'sxfix|LMRR_equal'], ['SXN19', 'sxfix|SXN19_equal'], ['SXN18', 'sxfix|SXN18_equal']]},
+  'live:acc3': {name: 'Paper Account 3 (7 sleeves)', tabs: [['Account 3', 'sxguard5|BOOK5_Q04'], ['Leader Dip', 'sxswing_audited|R18L26'], ['Smooth steady risers', 'sxit|R11Q23_v02'], ['Cheap, moves apart from the market', 'sxnov500b|Q04_UncorrelatedEP_v02'],
+    ['Value-Momentum Trio', 'sxfix|SX25_equal'], ['Trio re-ranked by ML', 'sxfix|LMRR_equal'], ['Trio, high sales yield', 'sxfix|SXN19_equal'], ['Trio, yielding more than bonds', 'sxfix|SXN18_equal']]},
 };
 const siBase = k => String(k || '').split('::')[0];          // data keys of re-validated curves carry ::cfg
 const siHas = k => !!SI_ACCOUNTS[siBase(k)] || SI.rows.has(siBase(k));
@@ -5577,7 +5587,7 @@ async function siOpenOne(key, account) {
   const d = siSheet(), body = d.querySelector('#si-body'), row = STRATEGY_ROWS.find(r => r.key === key) || {label: key};
   d.querySelector('#si-title').textContent = String(row.label).replace(/_/g, ' ');
   const v = (typeof VERDICT !== 'undefined' && VERDICT[row.verdict]) || {label: row.verdict || ''};
-  d.querySelector('#si-kicker').textContent = account ? account : [row.battery, v.label].filter(Boolean).join(' · ');
+  d.querySelector('#si-kicker').textContent = account ? account : [row.battery, typeof stratCode === 'function' && stratCode(row.key), v.label].filter(Boolean).join(' · ');
   body.innerHTML = '<p class="note">Loading…</p>';
   if (!d.open) d.showModal();
   try {
@@ -5626,7 +5636,7 @@ function siFactsHtml(F) {
 }
 function siFactsPlots(F, label) {
   if (typeof Plotly === 'undefined') return;
-  const me = cv('--accent'), sp = cv('--muted'), name = String(label).replace(/_/g, ' ').slice(0, 28);
+  const me = cv('--accent'), sp = cv('--muted'), name = stratShort(label, 28);
   const per = F.periods.slice().reverse();
   Plotly.newPlot('si-per', [
     {type: 'bar', orientation: 'h', name: 'SPY', y: per.map(p => p.name), x: per.map(p => p.spy), marker: {color: sp}, hovertemplate: 'SPY %{x:+.1%}<extra>%{y}</extra>'},
@@ -5707,7 +5717,7 @@ const tlPct = (v, d = 1) => v == null || !isFinite(v) ? '–' : (v * 100).toFixe
 const tlNum = (v, d = 2) => v == null || !isFinite(v) ? '–' : (+v).toFixed(d);
 
 // swing signals shown in the lookup and the odds view; v2 adds the owner's research signals through swSigs (Bible 6.94)
-const SW_DEF = [{k: 'R18L26', code: 'R18L26', lab: 'dips in leaders', hold: 5}, {k: 'R18P12', code: 'R18P12', lab: 'leaders after a down day', hold: 5}];
+const SW_DEF = [{k: 'R18L26', code: 'R18L26', lab: 'Leader Dip', hold: 5}, {k: 'R18P12', code: 'R18P12', lab: 'Sector-Leader Dip', hold: 5}];
 const swList = () => typeof swSigs === 'function' ? swSigs() : SW_DEF;
 
 async function tlLoad() {
@@ -5947,7 +5957,7 @@ function tlShow(ticker) {
   const accent = tlCV('--accent'), muted = tlCV('--muted'), ink2 = tlCV('--ink-2'), border = tlCV('--border');
   // timeline of this stock's entry signals over the last 20 trading days
   const tl0 = new Date(new Date(TL.asof + 'T12:00:00Z').getTime() - 30 * 864e5).toISOString().slice(0, 10);
-  const tlRows = SW.map(s => [s.k, s.code, s.code + ' · ' + s.lab]);
+  const tlRows = SW.map(s => [s.k, s.code, s.lab + ' · ' + s.code]);
   Plotly.react('tl-timeline', tlRows.map(([k, code, lab]) => {
     const r = mine.filter(x => x.strategy === k);
     return {type: 'scatter', mode: 'markers', name: lab, x: r.map(x => x.as_of), y: r.map(() => lab), hovertemplate: '%{x}: ' + code + ' entry signal<extra></extra>',
@@ -6496,7 +6506,7 @@ function odShowA(A) {
   if (R) pl.push(`<li><b>Next week:</b> a proven swing buy signal (${w.sig}) fired. Stocks with this signal were higher a week later ${odP(R['2021-26'].up)} of the time, versus ${odP(R.all_members_spy_up.up)} for any stock.</li>`);
   else pl.push(`<li><b>Next weeks and months:</b> no tested signal says anything about ${esc(A.sym)} right now.${w.ow?.all ? ` Normally it has been higher a week later ${odP(w.ow.all.up)} of the time and a month later ${odP(m.ow?.all?.up)}: that is just how it usually behaves, not a forecast.` : ''}</li>`);
   const rsw = swList().filter(s => !SW_DEF.some(d => d.k === s.k) && (A.g[s.k] || (TL.sigAll || []).some(x => x.ticker === A.sym && x.strategy === s.k && x.as_of === TL.asof)));
-  if (rsw.length) pl.push(`<li><b>Research swing signal${rsw.length > 1 ? 's' : ''}:</b> ${rsw.map(s => `${s.code} (${esc(s.lab)})`).join(', ')} fired at the ${esc(TL.asof)} close. Backtested only, not proven live yet (its forward test runs since 26 Oct); ${rsw.length > 1 ? 'they hold' : 'it holds'} up to ${Math.max(...rsw.map(s => s.hold))} trading days.</li>`);
+  if (rsw.length) pl.push(`<li><b>Research swing signal${rsw.length > 1 ? 's' : ''}:</b> ${rsw.map(s => `${esc(s.lab)} (${s.code})`).join(', ')} fired at the ${esc(TL.asof)} close. Backtested only, not proven live yet (its forward test runs since 26 Oct); ${rsw.length > 1 ? 'they hold' : 'it holds'} up to ${Math.max(...rsw.map(s => s.hold))} trading days.</li>`);
   const cx = OD.ctx[A.sym]; if (cx?.recent?.['1m']) { const r1 = cx.recent['1m']; const p = [['the overall market', r1.market], ['its sector', r1.sector], ['its own news and results', r1.specific]].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     pl.push(`<li><b>Why it moved:</b> over the last month ${odPct1(r1.total)}, driven mostly by ${p[0][0]} (${odPct1(p[0][1])}).${cx.next_earnings_estimate ? ` Next earnings expected around ${esc(cx.next_earnings_estimate)}.` : ''}</li>`); }
   if (A.own?.season) pl.push(`<li><b>Calendar and time of day:</b> ${A.own.season.consistent ? `${A.own.season.consistent} pattern${A.own.season.consistent > 1 ? 's' : ''} held up for this stock (see below), but` : 'nothing reliable;'} calendar effects have mostly disappeared, so the odds ignore them.</li>`);
@@ -7130,7 +7140,7 @@ const AK_LOOK = {
     for (const x of [...new Set(symbols.map(String))].slice(0, 10)) {
       const sym = await akSym(x), r = TL.prof.find(p => p.ticker === sym);
       if (!r) { out.push({symbol: sym, note: 'not in the S&P 500 snapshot: no fundamentals here (try strategy_fit for its mover check)'}); continue; }
-      if (!Object.keys(r.f || {}).length) { out.push({symbol: sym, name: r.name, sector: r.sector, swing_signals_today: sigs.filter(g => r.sig?.[g.k]).map(g => `${g.k} (${g.lab})`),
+      if (!Object.keys(r.f || {}).length) { out.push({symbol: sym, name: r.name, sector: r.sector, swing_signals_today: sigs.filter(g => r.sig?.[g.k]).map(g => `${g.lab} (${g.k})`),
         note: 'NO fundamentals in our snapshot for this stock: the SEC data we use has no usable EBIT or share count for it (common for banks, insurers and REITs, and a few large companies). Say so; do not guess its fundamentals.'}); continue; }
       const A = tlAnalyse(sym), fams = A.fams.filter(f => isFinite(f.best.m?.sharpe)), held = fams.filter(f => f.best.out.status === 'held');
       const flags = {strong: [], weak: []};                     // plain reading of the extremes (top / bottom 15%), so no model has to interpret percentiles
@@ -7138,7 +7148,7 @@ const AK_LOOK = {
         if (good) flags.strong.push(`${lab} ${val(v, u)}${u === '%' ? '%' : 'x'} (better than ${hi ? q : 100 - q}% of the S&P 500)`);
         if (bad) flags.weak.push(`${lab} ${val(v, u)}${u === '%' ? '%' : 'x'} (worse than ${hi ? 100 - q : q}% of the S&P 500)`); }
       out.push({symbol: sym, name: r.name, sector: r.sector, price_usd: r.f.price ?? r.sig?.close ?? null, stands_out: flags, market_cap_usd_bn: Number.isFinite(r.f.mc) ? +(r.f.mc / 1e9).toFixed(1) : null,
-        swing_signals_today: sigs.filter(g => r.sig?.[g.k]).map(g => `${g.k} (${g.lab})`), strategy_fit_score: Math.round(sc[sym] || 0),
+        swing_signals_today: sigs.filter(g => r.sig?.[g.k]).map(g => `${g.lab} (${g.k})`), strategy_fit_score: Math.round(sc[sym] || 0),
         long_term_families_that_would_buy: `${held.length} of ${fams.length}`, fundamentals: pack(r, F), price_behaviour: pack(r, M)});
     }
     return {snapshot_date: TL.asof, note: 'Each value is followed by (pNN) = its S&P 500 percentile, the share of S&P 500 stocks with a LOWER value (100 = highest; for accruals, debt and volatility lower is usually better). Fundamentals: latest SEC filings. For news / catalysts use latest_news; for odds use stock_odds.', stocks: out};
@@ -7356,8 +7366,8 @@ const AK_LOOK = {
   async screener_strategy({name = ''} = {}) {                 // 2026-12-15: one screener strategy (the 21 behind the Strategies screen / cards) by code or name: rules in words + our research
     if (!AK.specs) { const token = await getToken(); const r = await fetch(`${SB_URL}/functions/v1/stoxy-pool`, {method: 'POST', headers: {Authorization: 'Bearer ' + token, apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({op: 'specs'})});
       const j = await r.json(); if (!j.ok) return {error: 'strategy rules not available'}; AK.specs = j.strategies; }
-    const q = String(name || '').trim().toLowerCase().replace(/[^a-z0-9_ ]/g, ''); const all = AK.specs;
-    const hit = all.filter(x => x.id.toLowerCase() === q || x.id.toLowerCase().replace(/_v\d+$/, '') === q.replace(/_v\d+$/, '')).concat(all.filter(x => q && (x.name || '').toLowerCase().includes(q)));
+    const nz = s => String(s || '').toLowerCase().replace(/[^a-z0-9_]+/g, ' ').trim(), q = nz(name), all = AK.specs;   // 2026-12-25: hyphens count as spaces; old names (before the renaming) still match
+    const hit = all.filter(x => x.id.toLowerCase() === q || x.id.toLowerCase().replace(/_v\d+$/, '') === q.replace(/_v\d+$/, '')).concat(all.filter(x => q && nz(x.name) === q), all.filter(x => q && (nz(x.name).includes(q) || nz(x.old_name).includes(q))));
     const R = {S1L20: 'Research 2026-12-15 (Bible 7.15 N): passed the non-S&P test (p about 0). Its buys only happen at market lows (SPY below its 200-day average, fear spiking: in Dec 2024 - Nov 2026 only March 2025, April 2025 and March 2026). 41% of its buys rose 20%+ within 20 days, only 7% fell 20%, median +10.8% (other strategies on the same days: 20.5% / 19.5% / +2.1%): it picks the most beaten-down stocks in the sectors that rebound hardest. Its losers were bought in March 2025, before the final April drop. Caveat: only 2-3 market-bottom episodes in that sample.',
       R40_08: 'Research 2026-12-15: on liquid non-S&P stocks ($5+, $20M+/day) 2021+ Sharpe 0.83, about +18%/year, worst drop -25%; forward test running.',
       R2A03_v06: 'Research 2026-12-15: on liquid non-S&P stocks 2021+ Sharpe 0.72, but a test against random entries found no timing edge (p 0.57); it produced the most extreme micro-cap winners but is about break-even on average.'};
@@ -7647,7 +7657,7 @@ Object.assign(AK_LOOK, {
     if (akOwn()) { const [cfg, pos] = await Promise.all([sb('live_swing_cfg?select=account_id,sleeve,share,max_pos,mode,started_at').catch(() => []), sb('live_swing_pos?select=account_id,sleeve,symbol,status').catch(() => [])]);
       sleeves = cfg.map(c => ({sleeve: c.sleeve, account: c.account_id, mode: c.mode === 'live' ? 'live orders' : 'preview: virtual trades, no orders', share_of_account_pct: akPc(c.share), since: c.started_at.slice(0, 10),
         trades: pos.filter(x => x.account_id === c.account_id && x.sleeve === c.sleeve).length, open: pos.filter(x => x.account_id === c.account_id && x.sleeve === c.sleeve && x.status === 'open').map(x => x.symbol)})); }
-    return {what_swing_means: 'Swing strategies buy short-term dips at the close and sell within 2 to 10 trading days. The paper accounts (SXG4, BLTRUE/BLMOM/K10, BOOK5/Q04), SX25 and the monthly picks are long-term books, NOT swing strategies.',
+    return {what_swing_means: 'Swing strategies buy short-term dips at the close and sell within 2 to 10 trading days. The paper-account books (Value-Momentum Trio and others) and the monthly picks are long-term books, NOT swing strategies.',
       swing_strategies: list, swing_sleeves_in_paper_accounts: sleeves, signals_as_of_close: TL.asof};
   },
   async signal_history({signal, year, month, symbol} = {}) {        // why a swing signal had good or bad periods (6.120): after the fact, not a forecast
@@ -7747,7 +7757,31 @@ function akLinkTickers(html) {
     return match;
   });
 }
-const AK_NAMED_STRATS = [
+const AK_NAMED_STRATS = [   // current names first, then names used before 2026-12-25 (old answers still link)
+  ["Three-Day Low Dip, Sell at the Three-Day High", 'R2A03_v06'],
+  ["Three-Day Low Dip", 'R2A03_v06'],
+  ["Buying-Volume Takeover", 'R2D08_v08'],
+  ["Leader Lagging Its Peers", 'R32_15'],
+  ["Leader Lagging Its Peers, Healthy Credit", 'R38_17'],
+  ["Leader Lagging Its Peers, Stocks Moving Apart", 'R39_15'],
+  ["Smooth-Riser Dip on Volume", 'R36_07'],
+  ["Smooth-Riser Dip, Stocks Moving Apart", 'R40_02'],
+  ["Steady-Buying Dip in Broad Markets", 'R40_08'],
+  ["High-Beta Leader Dip, Calm Markets", 'S7P21'],
+  ["High-Beta Leader Dip, Blow-Off Exit", 'S14A10'],
+  ["High-Beta Leader Dip, 2-Day Exit", 'S14L08'],
+  ["High-Beta Leader Dip, Time Stop", 'S14L19'],
+  ["Leader Dip on Drying Volume", 'FB017'],
+  ["High-Beta Leader Dip on Drying Volume", 'FB125'],
+  ["Sector-Leader Dip", 'R18P12'],
+  ["Cheap on normal earnings in an uptrend", 'R30L26'],
+  ["Growth at a fair price on normal earnings, in an uptrend", 'R28L16'],
+  ["Cheap on 3-year earnings and sales, with steady momentum", 'R27L10'],
+  ["High profitability per unit of risk", 'R31L21'],
+  ["Value-Momentum Trio, out on volatility spikes", 'NB069'],
+  ["Value-Momentum Trio with market guards, Account 1", 'SXG4'],
+  ["Leader Dip on Drying Volume, High Beta", 'LE01'],
+  ["Leader Dip in a Volatility Squeeze, High Beta", 'LE02'],
   ['High-beta dip in calm markets', 'S7P21'],
   ['High-beta leader dip', 'S4P23'],
   ['High-beta dip, time stop', 'S14L19'],
@@ -7927,7 +7961,7 @@ function akChips() {                                          // suggestions fol
     const D = [], sp = typeof SPF !== 'undefined' ? SPF.cache?.[S]?.v : null, dmo = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
     const L = (sp?.strategies || []).filter(x => x.side !== 'short'), VS = new Set(sp?.valid_ids || []);
     const val = L.filter(x => VS.has(x.id) || x.class === 'proven' || x.class === 'promising').sort((a, b) => b.first.localeCompare(a.first))[0];
-    if (val) D.push(`Why did ${String(val.name).replace(/\s*\[.*$/, '').replace(/:.*$/, '').slice(0, 40)} buy ${S} on ${dmo(val.first)}, and how did it go?`);
+    if (val) D.push(`Why did ${stratShort(val.name, 40)} buy ${S} on ${dmo(val.first)}, and how did it go?`);
     const fm = typeof SSF_MAP !== 'undefined' && SSF_MAP?.v; if (fm && L.length) { const fo = {}; for (const [f, ids] of Object.entries(fm)) for (const id of ids) fo[id] = f;
       const c = {}; for (const x of L) { const f = fo[x.id]; if (f && f !== 'Other') c[f] = (c[f] || 0) + 1; } const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
       if (top && top[1] >= 3) D.push(`${top[1]} ${top[0].toLowerCase()} strategies bought ${S} lately: what do their rules look at?`); }
