@@ -9774,14 +9774,14 @@ function q3Render(el) {
       <div class="q3-h"><b>${esc(r.name)}</b><small>${esc(r.key)}</small></div>
       <div class="q3-n"><span><b class="${cls(sp.start, sp.spy)}">${pc(sp.start)}</b> a year</span><span>worst drop <b>${pc(sp.drop)}</b></span><span>Sharpe <b>${sp.sharpe == null ? '–' : (+sp.sharpe).toFixed(2)}</b></span></div>
       <div class="q3-o">${grp(m.sp, 'S&amp;P 500')}${grp(m.next, 'next 500')}${grp(m.third, 'next 500 after that')}</div>
-      ${r.frozen ? `<div class="q3-p"><span class="q3-pl">Stocks on ${day(r.as_of)}</span>${picks}</div>` : '<div class="q3-p q3-none">No live list yet: its rules are frozen and paper-tested first.</div>'}
+      ${r.frozen && !r.as_of ? '<div class="q3-p q3-none">In the paper test. First list comes after the next US close.</div>' : r.frozen ? `<div class="q3-p"><span class="q3-pl">Stocks on ${day(r.as_of)}</span>${picks}</div>` : '<div class="q3-p q3-none">Not in the paper test yet, so no live list.</div>'}
       ${r.note ? `<p class="q3-note">${esc(r.note)}</p>` : ''}
     </div>`; };
   const live = HS.q3.filter(r => r.frozen), rest = HS.q3.filter(r => !r.frozen);
   el.innerHTML = hsTabBar() + `<div class="q3-warn"><b>How to read this.</b> Each strategy buys its 10 best-ranked stocks in equal amounts and holds them about three months.
     Returns are a year, 2021 to 8 Oct 2026: first number its 10 best-ranked stocks, second number 10 picked at random from its top tenth; green beats SPY (about 15% a year).
     Before 2021 most showed no edge, and in the weeks since 9 Oct (never seen by the tests) they mostly did not beat similar stocks. Nothing here places orders.</div>
-    <h4 class="q3-sec">In the paper test since 27 Dec <small>${live.length} strategies · rules frozen</small></h4>${live.map(card).join('')}
+    <h4 class="q3-sec">In the paper test <small>${live.length} strategies · rules frozen · first buys 28 and 29 Dec</small></h4>${live.map(card).join('')}
     <h4 class="q3-sec">Backtest only <small>${rest.length} strategies · newer, not yet frozen</small></h4>${rest.map(card).join('')}`;
 }
 function hsRender() {
