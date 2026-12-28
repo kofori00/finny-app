@@ -1749,6 +1749,15 @@
   .hs-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 2px;padding:4px;border-radius:18px;background:var(--glass-2);border:1px solid var(--glass-line)}
   .hs-tabs button{padding:9px 10px;border:0;border-radius:14px;background:transparent;color:var(--ink-2);text-align:left;cursor:pointer;min-width:0} .hs-tabs b{display:block;font:700 14px var(--font-ui)}
   .hs-tabs small{display:block;font-size:11px;color:var(--muted);line-height:1.3;margin-top:2px} .hs-tabs button.on{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent)}
+  .hs-tabs.hs-tabs3{grid-template-columns:repeat(3,minmax(0,1fr))} .hs-tabs3 button{padding:8px 8px} .hs-tabs3 b{font-size:13px} .hs-tabs3 small{font-size:10.5px}
+  .q3-warn{margin:12px 0 6px;padding:10px 12px;border-radius:14px;background:var(--glass-2);border:1px solid var(--glass-line);font-size:12px;line-height:1.45;color:var(--ink-2)}
+  .q3-sec{margin:16px 2px 8px;font:700 13.5px var(--font-ui);color:var(--ink)} .q3-sec small{font-weight:500;color:var(--muted);margin-left:6px}
+  .q3-card{padding:10px 12px;margin:0 0 8px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-line)} .q3-card.q3-live{border-color:color-mix(in srgb, var(--accent) 40%, var(--glass-line))}
+  .q3-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline} .q3-h b{font-size:13.5px;line-height:1.3} .q3-h small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .q3-n{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px;color:var(--ink-2)} .q3-n b{font-variant-numeric:tabular-nums}
+  .q3-o{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px} .q3-g{font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--ink-2)} .q3-g i{display:block;font-style:normal;font-size:10px;color:var(--muted)}
+  .q3-p{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;align-items:center} .q3-pl{font-size:10.5px;color:var(--muted);margin-right:4px} .q3-tk{font:600 11px var(--font-ui);padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+  .q3-none{font-size:11px;color:var(--muted)} .q3-note{margin:6px 0 0;font-size:11px;color:var(--muted)} .q3-card b.v2-up{color:var(--good)} .q3-card b.v2-dn{color:var(--bad, #b4533c)}
   .sb-list{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px} .sb-c{padding:14px 15px 12px;border-radius:20px;background:var(--glass-2);border:1px solid var(--glass-line)}
   .sb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px} .sb-n{min-width:0} .sb-n b{font:700 15px var(--font-ui);color:var(--ink)} .sb-n small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
   .sb-ret{font:800 26px var(--font-display);line-height:1;white-space:nowrap} .sb-ret.pos{color:var(--good)} .sb-ret.neg{color:var(--bad)}
@@ -2420,8 +2429,8 @@
 
   <section class="panel v2-panel hs-panel owner-only" id="hs-panel" data-view="analyze">
     <div class="kente" aria-hidden="true"></div><svg class="adk-wm v2-wm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 16.5 3.2 13 3.2 9 3.2 6 5.5 4 8 4.3 10.2 4.6 10.9 7 9.4 8.1 8.3 8.9 6.9 8.1 7.3 6.9"/><path d="M12 21C17 16.5 20.8 13 20.8 9 20.8 6 18.5 4 16 4.3 13.8 4.6 13.1 7 14.6 8.1 15.7 8.9 17.1 8.1 16.7 6.9"/><path d="M12 21V12.5"/></svg>
-    <span class="hero-kick"><i></i>High-Sharpe group · you only</span>
-    <h2 class="ak-h">What our strongest <em>strategies hold.</em></h2>
+    <span class="hero-kick"><i></i>Strategy groups · you only</span>
+    <h2 class="ak-h">What our strategies <em>hold.</em></h2>
     <p class="ak-sub" id="hs-sub">Our 14 strongest long-term strategies: how their baskets did, and what they own. They change their basket every six months and are kept apart from the monthly picks.</p>
     <div id="hs-body"><p class="note">Loading…</p></div>
   </section>
@@ -9606,8 +9615,7 @@ const HS = {rows: null, busy: false};
 const v2Owner = () => document.body.classList.contains('role-owner');
 // the owner's research swing signals (6.91) next to the two public ones, wherever swing signals show (odds, strategy fit); customers keep SW_DEF (6.94)
 const SW_RES = [{k: 'HB', code: 'S4P23', lab: 'High-Beta Leader Dip', hold: 5}, {k: 'HBV', code: 'S7P21', lab: 'High-Beta Leader Dip, Calm Markets', hold: 5},
-  {k: 'S1L20', code: 'S1L20', lab: 'Bear-Market Rebound', hold: 6}, {k: 'S3A09', code: 'S3A09', lab: 'Sector ETF Flow Rotation', hold: 10, etf: true},
-  {k: 'S12P15', code: 'S12P15', lab: 'ETFs Near Their Highs', hold: 10, etf: true}];
+];   // 2026-12-28: S1L20 (Sharpe 0.90, 12% a year), S3A09 (1.16, 11%) and S12P15 (0.90, 12%) removed: below the bar of SW_OK
 function swSigs() { return v2Owner() ? [...SW_DEF, ...SW_RES] : SW_DEF; }
 async function hsLoad() {
   if (!v2Owner() || HS.busy || HS.rows) return; HS.busy = true;
@@ -9626,7 +9634,7 @@ const hsEdge = r => {
 const hsOk = r => hsEdge(r).key === 'edge';
 function hsCount(t) { const R = HS.rows || [], held = R.filter(r => r.picks.includes(t)); return {n: held.length, of: R.length, fam: new Set(held.map(r => r.family)).size, fams: new Set(R.map(r => r.family)).size, held, ok: held.filter(hsOk).length, okOf: R.filter(hsOk).length}; }
 
-try { HS.tab = localStorage.getItem('hs-tab') === 'swing' ? 'swing' : 'long'; } catch (e) { HS.tab = 'long'; }
+try { HS.tab = ({swing: 'swing', q3: 'q3'})[localStorage.getItem('hs-tab')] || 'long'; } catch (e) { HS.tab = 'long'; }
 try { HS.rng = localStorage.getItem('hs-rng') || '1Y'; } catch (e) { HS.rng = '1Y'; }
 try { HS.tier = localStorage.getItem('hs-tier') || 'all'; } catch (e) { HS.tier = 'all'; }
 try { HS.ngView = localStorage.getItem('hs-ngview') || 'stock'; } catch (e) { HS.ngView = 'stock'; }
@@ -9707,12 +9715,18 @@ function hsExtraRows(base) {
   return HS.swX = out;
 }
 const hsGrp = e => e.xtra === 'trend' ? {k: 'trend', label: 'Trending', cls: 'trend'} : e.xtra === 'reg' ? {k: 'reg', label: 'Live swing set', cls: 'reg'} : {k: 'core', label: 'Core research', cls: 'core'};
-const hsSw = () => { const base = (EL.rows || []).filter(e => e.kind === 'signal'); return base.concat(hsExtraRows(base)).sort((a, b) => (b.metrics?.sharpe || 0) - (a.metrics?.sharpe || 0)); };
+// 2026-12-28 (owner: "Remove the low performance swing strategies"): only strategies whose 2021+ backtest reaches the Bible's diversifier bar,
+// Sharpe 1.0 or more and 15% a year or more, are listed; the nightly "Trending" rows (no edge: failed the luck tests) are no longer shown.
+// The database rows stay (strategy fit, forward-test books and the live scan still use them); undo = return the unfiltered list.
+const SW_OK = e => e.xtra !== 'trend' && (+e.metrics?.sharpe || 0) >= 1.0 && (+e.metrics?.cagr || 0) >= 0.15;
+const hsSw = () => { const base = (EL.rows || []).filter(e => e.kind === 'signal'); return base.concat(hsExtraRows(base)).filter(SW_OK).sort((a, b) => (b.metrics?.sharpe || 0) - (a.metrics?.sharpe || 0)); };
 
 function hsTabBar() {
   const n = hsSw().length;
-  return `<div class="hs-tabs" role="tablist"><button role="tab" data-hst="long" class="${HS.tab === 'long' ? 'on' : ''}"><b>Longer term</b><small>${HS.rows?.length || 14} strategies · new basket every 6 months</small></button>
-    <button role="tab" data-hst="swing" class="${HS.tab === 'swing' ? 'on' : ''}"><b>Swing</b><small>${n || 9} strategies · held days to weeks</small></button></div>`;
+  // 2026-12-28 (owner: "Update the app. Also update the layout."): three tabs by holding time, shortest first; 3-month picks = finny-master-run families (v2_q3)
+  return `<div class="hs-tabs hs-tabs3" role="tablist"><button role="tab" data-hst="swing" class="${HS.tab === 'swing' ? 'on' : ''}"><b>Swing</b><small>${n || 9} strategies · days to weeks</small></button>
+    <button role="tab" data-hst="q3" class="${HS.tab === 'q3' ? 'on' : ''}"><b>3-month picks</b><small>${HS.q3?.length || 18} strategies · 10 stocks, held a quarter</small></button>
+    <button role="tab" data-hst="long" class="${HS.tab === 'long' ? 'on' : ''}"><b>Longer term</b><small>${HS.rows?.length || 14} strategies · new basket every 6 months</small></button></div>`;
 }
 
 function hsControlBar(topItem, tierCounts) {
@@ -9735,16 +9749,47 @@ function hsControlBar(topItem, tierCounts) {
 
 function hsTabs() {
   const sub = document.getElementById('hs-sub'); if (!sub) return;
-  sub.textContent = HS.tab === 'swing' ? 'Short trades: buy, sell within days.'
+  sub.textContent = HS.tab === 'swing' ? 'Short trades: buy, sell within days.' : HS.tab === 'q3' ? 'Ten stocks picked from company filings and short-seller data, each held about three months. Backtests only: not yet proven live.'
     : 'Our 14 long-term strategies with and without edge: how their baskets performed across timeframes, and what they own. New basket every six months.';
 }
 
+// 2026-12-28: 3-month picks tab. Numbers: 10-stock accounts held 63 trading days, 2021 to 8 Oct 2026, on the first of 20 start days and the middle of 20
+// random pickings from the strategy's top tenth (finny-master-run ideas/families_round*/RESULT.md). Lists only for the seven frozen on 27 Dec
+// (ideas/paper_seven_20261228, code a08dcc31388c76dc); the others have no live list until their rules are frozen.
+async function q3Load() {
+  if (HS.q3 || HS.q3busy) return; HS.q3busy = true;
+  try { HS.q3 = await sb('v2_q3?select=key,name,round,frozen,replaced_by,metrics,picks,pick_px,as_of,note,sort&order=sort'); } catch (e) { HS.q3err = e.message; }
+  HS.q3busy = false; if (HS.tab === 'q3') hsRender();
+}
+function q3Render(el) {
+  if (HS.q3err) { el.innerHTML = hsTabBar() + `<p class="note">Could not load the 3-month picks: ${esc(HS.q3err)}</p>`; return; }
+  if (!HS.q3) { el.innerHTML = hsTabBar() + '<p class="note">Loading the 3-month picks…</p>'; q3Load(); return; }
+  const pc = x => x == null ? '–' : (+x).toFixed(1) + '%', cls = (x, b) => x == null || b == null ? '' : x > b ? 'v2-up' : 'v2-dn';
+  const day = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) : '';
+  const grp = (b, lab) => { if (!b) return `<span class="q3-g"><i>${lab}</i>not tested</span>`;
+    return `<span class="q3-g"><i>${lab}</i><b class="${cls(b.start, b.spy)}">${pc(b.start)}</b> / <b class="${cls(b.rand, b.spyr ?? b.spy)}">${pc(b.rand)}</b></span>`; };
+  const card = r => { const m = r.metrics || {}, sp = m.sp || {};
+    const picks = (r.picks || []).map(t => `<span class="q3-tk">${esc(t)}</span>`).join('');
+    return `<div class="q3-card${r.frozen ? ' q3-live' : ''}">
+      <div class="q3-h"><b>${esc(r.name)}</b><small>${esc(r.key)}</small></div>
+      <div class="q3-n"><span><b class="${cls(sp.start, sp.spy)}">${pc(sp.start)}</b> a year</span><span>worst drop <b>${pc(sp.drop)}</b></span><span>Sharpe <b>${sp.sharpe == null ? '–' : (+sp.sharpe).toFixed(2)}</b></span></div>
+      <div class="q3-o">${grp(m.sp, 'S&amp;P 500')}${grp(m.next, 'next 500')}${grp(m.third, 'next 500 after that')}</div>
+      ${r.frozen ? `<div class="q3-p"><span class="q3-pl">Stocks on ${day(r.as_of)}</span>${picks}</div>` : '<div class="q3-p q3-none">No live list yet: its rules are frozen and paper-tested first.</div>'}
+      ${r.note ? `<p class="q3-note">${esc(r.note)}</p>` : ''}
+    </div>`; };
+  const live = HS.q3.filter(r => r.frozen), rest = HS.q3.filter(r => !r.frozen);
+  el.innerHTML = hsTabBar() + `<div class="q3-warn"><b>How to read this.</b> Each strategy buys its 10 best-ranked stocks in equal amounts and holds them about three months.
+    Returns are a year, 2021 to 8 Oct 2026: first number its 10 best-ranked stocks, second number 10 picked at random from its top tenth; green beats SPY (about 15% a year).
+    Before 2021 most showed no edge, and in the weeks since 9 Oct (never seen by the tests) they mostly did not beat similar stocks. Nothing here places orders.</div>
+    <h4 class="q3-sec">In the paper test since 27 Dec <small>${live.length} strategies · rules frozen</small></h4>${live.map(card).join('')}
+    <h4 class="q3-sec">Backtest only <small>${rest.length} strategies · newer, not yet frozen</small></h4>${rest.map(card).join('')}`;
+}
 function hsRender() {
   const el = document.getElementById('hs-body'); if (!el) return;
   if (HS.err) { el.innerHTML = `<p class="note">Could not load the group: ${esc(HS.err)}</p>`; return; }
   if (!HS.rows) { el.innerHTML = '<p class="note">Loading…</p>'; return; }
   if (!TL.loaded && !TL.busy && typeof tlLoad === 'function') { tlLoad().then(() => { if (HS.tab !== 'swing') hsRender(); }); }
-  hsTabs(); if (HS.tab === 'swing') return hsSwing(el);
+  hsTabs(); if (HS.tab === 'swing') return hsSwing(el); if (HS.tab === 'q3') return q3Render(el);
   if (HS.rng === 'Now') HS.rng = '1W';                                   // 'Now' (open positions) exists on the swing tab only
 
   const short = r => stratShort(r.name, 34);
@@ -10116,7 +10161,7 @@ function hsSwing(el) {
     <div class="hs-strats">${swFiltered.map(strat).join('') || '<p class="note">No strategy matches these filters.</p>'}</div>
     <p class="v2-note">Sharpe: 2021+ backtest (Leader Dip: 2017-26), after costs, entering at the close. "Has an edge" = passed all luck tests (placebos, plateau, 2016-20 out of sample); "Promising" = research candidates actively forward-tested since 26 Oct 2026.
       The five High-Beta Leader Dip rows share one signal, so they mostly hold the same stocks.
-      Also listed: the live swing set from the stock cards (open positions from the nightly scan${HS.extra?.scan_day ? ' of ' + esc(HS.extra.scan_day) : ''}) and the nightly run's top 12 swing strategies (holding up to 20 days) by the last 10 trading days ("this week") and 21 ("this month") of signals; they change every night and most are "No edge" (failed our luck tests).
+      Also listed: the live swing set from the stock cards (open positions from the nightly scan${HS.extra?.scan_day ? ' of ' + esc(HS.extra.scan_day) : ''}) Only strategies whose 2021+ backtest has a Sharpe of 1.0 or more and makes 15% a year or more are listed; weaker ones and the nightly "Trending" list (mostly no edge) are left out.
       1W / 1M = average trade of those recent signals; 6M = half the backtest's yearly growth, a pace, not a result. ⏱ = longest hold, the bar = open positions of its maximum, ↗ = backtest growth a year. Visible to you only.</p>`;
 
   el.querySelectorAll('[data-t]').forEach(r => r.onclick = () => odGo(r.dataset.t));
