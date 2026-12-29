@@ -1094,6 +1094,7 @@
   .ak-sub{font-size:13px;line-height:1.5;color:var(--ink-2);margin:0 0 14px;max-width:46ch;box-sizing:border-box} .ak-sub i{font-style:normal;color:var(--ink)}
   .ak-chips{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 0 14px 0;padding:2px 0 4px;width:100%;max-width:100%;box-sizing:border-box}
 
+  body:has(.fwd-sheet) #ak-fab, body:has(.fwd-sheet) #ak-toast { display: none !important; }
   /* Floating Action Button for Ask Finny */
   #ak-fab {
     position: fixed;
@@ -2584,7 +2585,7 @@
     <h2 class="ak-h">Does it <em>really</em> work?</h2>
     <p class="ak-sub">Famous trading methods and our own strategies, each tested with fixed rules, real costs and a luck check. Most popular methods show no edge; the few that pass are marked.</p>
     <div class="lib-bar"><input id="lib-q" type="search" placeholder="Search a strategy, a person or a book" aria-label="Search the library">
-      <div id="lib-f" class="mv-seg lib-f"><button class="on" data-v="">All</button><button data-v="edge">Has an edge</button><button data-v="promising,unproven">Not proven</button><button data-v="no_edge,no_better">No edge</button></div></div>
+      <div id="lib-f" class="mv-seg lib-f"><button class="on" data-v="">All</button><button data-v="edge">Passed backtests</button><button data-v="promising,unproven">Not proven</button><button data-v="no_edge,no_better">No edge</button></div></div>
     <div id="lib-body"><p class="note">Loading…</p></div>
     <button type="button" class="nw-more lib-ask" id="lib-ask">Does my strategy have an edge? Ask Finny</button>
     <p class="lib-note">History and research, not advice. Backtests of chosen strategies overstate what real trading earns.</p>
@@ -7869,7 +7870,7 @@ const AK_LOOK = {
     const q = String(strategy || '').toLowerCase().trim(), match = x => !q || String(x.spec_id).toLowerCase() === q || String(x.name).toLowerCase().includes(q);
     const rows = R.filter(x => match(x) && (!reg || x.region === reg));
     const pc = v => v == null ? null : +(+v * 100).toFixed(2);
-    return {markets: reg ? [GT_M[reg]] : Object.values(GT_M), results: rows.map(x => ({strategy: x.name, id: x.spec_id, us_verdict: x.tier === 'edge' ? 'proven edge in the US' : 'promising in the US',
+    return {markets: reg ? [GT_M[reg]] : Object.values(GT_M), results: rows.map(x => ({strategy: x.name, id: x.spec_id, us_verdict: x.tier === 'edge' ? 'passed US backtests, not proven in real trading' : 'promising in the US',
         market: GT_M[x.region], stocks: x.stocks, edge_over_random_pct_per_trade: pc(x.edge_per_trade), chance_it_is_luck: +x.p_value < 0.002 ? '< 0.2%' : (+x.p_value * 100).toFixed(1) + '%',
         yearly_return_since_2021_after_tax_pct: pc(x.cagr_2021), index_yearly_return_since_2021_pct: pc(x.index_cagr_2021), sharpe_2021: +(+x.sharpe_2021).toFixed(2), sharpe_2016_20: +(+x.sharpe_2016_20).toFixed(2),
         yearly_return_2016_20_pct: pc(x.cagr_2016_20), index_yearly_return_2016_20_pct: pc(x.index_cagr_2016_20), worst_fall_since_2021_pct: pc(x.mdd_2021), trades: x.trades, win_rate_pct: Math.round(x.win_rate * 100)})),
@@ -9626,7 +9627,7 @@ async function hsLoad() {
 }
 const hsEdge = r => {
   const v = r.validation?.verdict || r.verdict;
-  if (v === 'holds up' || v === 'edge' || v === 'proven' || r.key === 'R18L26') return { key: 'edge', label: 'Has an edge', cls: 'edge', star: true };
+  if (v === 'holds up' || v === 'edge' || v === 'proven' || r.key === 'R18L26') return { key: 'edge', label: 'Passed backtests', cls: 'edge', star: true };
   if (v === 'no_edge') return { key: 'no_edge', label: 'No edge', cls: 'no-edge', star: false };   // 2026-11-15: trending library rows
   if (v === 'sizing-dependent' || v === 'promising' || r.kind === 'signal') return { key: 'promising', label: 'Promising', cls: 'promising', star: false };
   return { key: 'no_edge', label: 'No edge', cls: 'no-edge', star: false };
@@ -9734,7 +9735,7 @@ function hsControlBar(topItem, tierCounts) {
   const rngBtns = rngs.map(r => `<button class="ss-range-btn${HS.rng === r ? ' on' : ''}" data-hsrng="${r}">${r}</button>`).join('');
   const tiers = [
     { k: 'all', l: `All (${tierCounts.all ?? 14})` },
-    { k: 'edge', l: `Has an edge (${tierCounts.edge ?? 3})` },
+    { k: 'edge', l: `Passed backtests (${tierCounts.edge ?? 3})` },
     { k: 'promising', l: `Promising (${tierCounts.promising ?? 9})` },
     { k: 'no_edge', l: `No edge (${tierCounts.no_edge ?? 2})` }
   ];
@@ -9852,7 +9853,7 @@ function hsRender() {
       <div><b>${beat}/${filtered.length}</b><span>beat ${bm.label}</span></div>
     </div>
     <div class="hs-bars">${bars}
-      <div class="hs-bk"><span><i class="sp"></i>${bm.label} ${bm.fmt}</span><span>tap a bar: its stocks</span><span>★ Has an edge</span></div>
+      <div class="hs-bk"><span><i class="sp"></i>${bm.label} ${bm.fmt}</span><span>tap a bar: its stocks</span><span>★ Passed backtests</span></div>
     </div>
     <details class="hs-how"><summary>${IC.info} How this timeframe is measured</summary>
       <p>${HS.rng === 'All' ? '10-year causal backtest Sharpe ratio and returns (2016–2026), equal-weighted and luck-tested.' : `Average return of each strategy\'s current stock basket over the ${rngTitle.toLowerCase()}; adjusted daily closes, no costs. Next basket: January.`}</p>
@@ -9909,7 +9910,7 @@ function hsRender() {
     <div class="hs-stl">${allPicks.slice(0, HS.all ? 999 : 10).map(card).join('')}</div>
     ${allPicks.length > 10 && !HS.all ? `<button class="nw-more" id="hs-more">Show all ${allPicks.length}</button>` : ''}
     <details class="about"><summary>${IC.info} The ${filtered.length} strategies and how they were re-tested</summary><div class="hs-strats">${filtered.map(strat).join('')}</div>
-      <p class="v2-note">${V ? `Re-tested ${v2Day(V.date)}: the code reproduces the stored picks (13 of 14 identical on all 22 rebalances since 2015, VX09 on 21) and the backtest numbers. ` : ''}"Has an edge" = equal-weight Sharpe 1.2+ and 1.0+ in both 2016-20 and 2021-26; "Promising" = sizing-dependent edge awaiting forward verification; "No edge" = failed out-of-sample or equal-weight tests.
+      <p class="v2-note">${V ? `Re-tested ${v2Day(V.date)}: the code reproduces the stored picks (13 of 14 identical on all 22 rebalances since 2015, VX09 on 21) and the backtest numbers. ` : ''}"Passed backtests" (not a proven edge) = equal-weight Sharpe 1.2+ and 1.0+ in both 2016-20 and 2021-26; "Promising" = sizing-dependent edge awaiting forward verification; "No edge" = failed out-of-sample or equal-weight tests.
       The market-guards version of the Value-Momentum Trio uses Account 1\'s actual targets. Visible to you only.</p>`;
 
   const drawLongNet = () => {
@@ -10133,7 +10134,7 @@ function hsSwing(el) {
   const fchip = (k, l, cur, attr) => `<button class="hs-tier-chip${cur === k ? ' on' : ''}" ${attr}="${k}">${l}</button>`;
   const filt = `<div class="sw-filt">${fchip('valid', `✓ Validated ${vc}`, HS.swTier, 'data-swtier')}${fchip('all', `All ${swingEvaluated.length}`, HS.swTier, 'data-swtier')}
       <button class="hs-tier-chip sw-fbtn${HS.swF ? ' on' : ''}" data-swf="1">⚙ Filters${HS.swGrp !== 'any' || !['valid', 'all'].includes(HS.swTier) ? ' •' : ''}</button></div>
-    ${HS.swF ? `<div class="sw-fpanel"><div><small>Verdict</small>${[['edge', '✓ Has an edge'], ['promising', '◐ Promising'], ['no_edge', '⊘ No edge']].map(([k, l]) => fchip(k, `${l} ${swTierCounts[k]}`, HS.swTier, 'data-swtier')).join('')}</div>
+    ${HS.swF ? `<div class="sw-fpanel"><div><small>Verdict</small>${[['edge', '✓ Passed backtests'], ['promising', '◐ Promising'], ['no_edge', '⊘ No edge']].map(([k, l]) => fchip(k, `${l} ${swTierCounts[k]}`, HS.swTier, 'data-swtier')).join('')}</div>
       <div><small>Source</small>${[['any', 'Any'], ['core', 'Core research'], ['reg', 'Live swing set'], ['trend', '🔥 Trending']].map(([k, l]) => fchip(k, k === 'any' ? l : `${l} ${grpN(k)}`, HS.swGrp, 'data-swgrp')).join('')}</div></div>` : ''}`;
   const chipsF = ['core', 'reg', 'trend'].map(g => { const L = swFiltered.filter(x => hsGrp(x.e).k === g).map(x => x.e); if (!L.length) return '';
     return `<span class="sw-grp sw-g-${g}">${esc(hsGrp(L[0]).label)}</span>` + L.map(chip).join(''); }).join('');
@@ -10148,7 +10149,7 @@ function hsSwing(el) {
       </div>
     </div>
     <div class="ng-chips" role="tablist" aria-label="Pick a swing strategy">${chipsF || '<p class="note">No strategy matches these filters.</p>'}</div>
-    <div class="sw-crumb">${(() => { HS.swLvl ||= 'verdict'; const V = {edge: '✓ Has an edge', promising: '◐ Promising', no_edge: '⊘ No edge', trend: '🔥 Trending', reg: 'Live swing set'}, sv = S0 ? (HS.swVerd && (HS.swVerd === 'trend' || HS.swVerd === 'reg') && hsGrp(S0).k === HS.swVerd ? HS.swVerd : hsEdge(S0).key) : null;
+    <div class="sw-crumb">${(() => { HS.swLvl ||= 'verdict'; const V = {edge: '✓ Passed backtests', promising: '◐ Promising', no_edge: '⊘ No edge', trend: '🔥 Trending', reg: 'Live swing set'}, sv = S0 ? (HS.swVerd && (HS.swVerd === 'trend' || HS.swVerd === 'reg') && hsGrp(S0).k === HS.swVerd ? HS.swVerd : hsEdge(S0).key) : null;
       const c = [`<button type="button" data-swlvl="verdict" class="${HS.swLvl === 'verdict' ? 'on' : ''}">All groups</button>`];
       const vk = HS.swLvl === 'strats' ? HS.swVerd : HS.swLvl === 'stocks' ? sv : null;
       if (vk) c.push(`<button type="button" data-swlvl="strats" data-swverd="${vk}" class="${HS.swLvl === 'strats' ? 'on' : ''}">${V[vk]}</button>`);
@@ -10159,7 +10160,7 @@ function hsSwing(el) {
     <div class="hs-stl"></div>
     <div class="v2-lh"><b>Swing strategies <span class="hs-cnt">${swFiltered.length}</span></b><span>ranked by ${HS.rng} · tap one to select it · hold › forward test</span></div>
     <div class="hs-strats">${swFiltered.map(strat).join('') || '<p class="note">No strategy matches these filters.</p>'}</div>
-    <p class="v2-note">Sharpe: 2021+ backtest (Leader Dip: 2017-26), after costs, entering at the close. "Has an edge" = passed all luck tests (placebos, plateau, 2016-20 out of sample); "Promising" = research candidates actively forward-tested since 26 Oct 2026.
+    <p class="v2-note">Sharpe: 2021+ backtest (Leader Dip: 2017-26), after costs, entering at the close. "Passed backtests" (not a proven edge) = passed all luck tests (placebos, plateau, 2016-20 out of sample); "Promising" = research candidates actively forward-tested since 26 Oct 2026.
       The five High-Beta Leader Dip rows share one signal, so they mostly hold the same stocks.
       Also listed: the live swing set from the stock cards (open positions from the nightly scan${HS.extra?.scan_day ? ' of ' + esc(HS.extra.scan_day) : ''}) Only strategies whose 2021+ backtest has a Sharpe of 1.0 or more and makes 15% a year or more are listed; weaker ones and the nightly "Trending" list (mostly no edge) are left out.
       1W / 1M = average trade of those recent signals; 6M = half the backtest's yearly growth, a pace, not a result. ⏱ = longest hold, the bar = open positions of its maximum, ↗ = backtest growth a year. Visible to you only.</p>`;
@@ -10201,7 +10202,7 @@ function hsSwing(el) {
     // verdict (colour / size = the timeframe's result), level 3 = the selected strategy's stocks (below)
     if (HS.swLvl === 'verdict' || HS.swLvl === 'strats') {
       // 2026-11-15 (user: "only one with edge? add no edge and also trending etc."): every group is a supernode, whatever the filter
-      const VC = {edge: ['✓ Has an edge', 'hsl(140,55%,42%)'], promising: ['◐ Promising', '#d4a72c'], no_edge: ['⊘ No edge', '#7d8590'], trend: ['🔥 Trending', '#f0a24b'], reg: ['Live swing set', '#7fb2ff']};
+      const VC = {edge: ['✓ Passed backtests', 'hsl(140,55%,42%)'], promising: ['◐ Promising', '#d4a72c'], no_edge: ['⊘ No edge', '#7d8590'], trend: ['🔥 Trending', '#f0a24b'], reg: ['Live swing set', '#7fb2ff']};
       const inG = (x, k) => k === 'trend' || k === 'reg' ? hsGrp(x.e).k === k : x.edge.key === k;
       const full = {'1W': 0.03, '1M': 0.03, '6M': 0.15, '1Y': 0.3}[HS.rng] || 0.1, val = x => HS.rng === 'All' ? ((x.e.metrics?.sharpe ?? 0) - 0.5) / 10 : x.raw;
       if (HS.swLvl === 'verdict') {
@@ -10605,7 +10606,7 @@ const v2mvAgeEU = mvAge; mvAge = function () { if (MV.scope !== 'eu') v2mvAgeEU(
 // ---------------- Tested strategies library (2026-11-03, Bible 6.159): public.strategy_library cards at the top of Research. The point of the app:
 // people check whether a method (or their own) has an edge. Cards link to the research-log report when there is one.
 const LIB = {rows: null, v: '', q: '', open: null};
-const LIB_V = {edge: 'Has an edge', promising: 'Promising', unproven: 'Not proven', no_edge: 'No edge', no_better: 'No better than simple sizing'};
+const LIB_V = {edge: 'Passed backtests', promising: 'Promising', unproven: 'Not proven', no_edge: 'No edge', no_better: 'No better than simple sizing'};
 async function libLoad() {
   if (LIB.rows) return libRender();
   try { LIB.rows = await sb('strategy_library?select=id,name,source,category,verdict,one_line,rules,how_tested,result,limits,experiment_id,sort&order=sort'); }
@@ -10832,13 +10833,13 @@ async function gtRender() {
       <div class="gt-bar"><i style="${pos(x.cagr_2021)};background:var(--accent)"></i></div><div class="gt-bar"><i style="${pos(x.index_cagr_2021)};background:var(--muted)"></i></div>
       <small>${+x.p_value < 0.01 && +x.edge_per_trade > 0 ? '✓ beats random entries' : +x.edge_per_trade > 0 ? 'edge could be luck' : '✗ no edge'}</small></div>`; }).join('');
   const rows = GT_S.filter(k => by[k]).map(k => { const a = Object.values(by[k])[0];
-    return `<tr><td class="l"><button type="button" class="gt-sn" data-gtk="${esc(k)}" title="Top 10 stocks per market">${esc(stratShort(a.name, 40))} ›</button><small>${a.tier === 'edge' ? 'proven edge in the US' : 'promising in the US'}</small></td>
+    return `<tr><td class="l"><button type="button" class="gt-sn" data-gtk="${esc(k)}" title="Top 10 stocks per market">${esc(stratShort(a.name, 40))} ›</button><small>${a.tier === 'edge' ? 'passed US backtests, not proven in real trading' : 'promising in the US'}</small></td>
       ${GT_ORD.map(r => { const x = by[k][r]; return x ? `<td><button type="button" class="gt-c ${gtCls(x)}${GT.sel === k + '|' + r ? ' on' : ''}" data-gt="${k}|${r}">${pc(+x.edge_per_trade, 2)}</button></td>` : '<td></td>'; }).join('')}</tr>`; }).join('');
   const sx = GT.sel && by[GT.sel.split('|')[0]]?.[GT.sel.split('|')[1]];
   const det = sx ? `<div class="gt-det"><b>${esc(sx.name)} · ${GT_M[sx.region]}</b> (${sx.stocks} stocks, market ${esc(sx.market)})
       <p>Edge over random entries: <b>${pc(+sx.edge_per_trade, 2)}</b> per trade, chance it is luck ${(+sx.p_value < 0.002 ? '&lt; 1 in 500' : (+sx.p_value * 100).toFixed(1) + '%')} · ${(+sx.trades).toLocaleString()} trades, ${Math.round(sx.win_rate * 100)}% won</p>
       <p>After local taxes: ${pc(+sx.cagr_2021)} a year since 2021 (index ${pc(+sx.index_cagr_2021)}), Sharpe ${(+sx.sharpe_2021).toFixed(2)}, worst fall ${pc(+sx.mdd_2021, 0)} · 2016-20: ${pc(+sx.cagr_2016_20)} a year (index ${pc(+sx.index_cagr_2016_20)}), Sharpe ${(+sx.sharpe_2016_20).toFixed(2)}</p></div>` : '';
-  el.innerHTML = `<p class="gt-sub" style="margin:0 0 6px"><b style="color:var(--ink)">Leader Dip</b> (our strategy with a proven edge): yearly return since 2021 vs the market's index</p>
+  el.innerHTML = `<p class="gt-sub" style="margin:0 0 6px"><b style="color:var(--ink)">Leader Dip</b> (passed our backtests; not proven in real trading): yearly return since 2021 vs the market's index</p>
     <div class="gt-hero">${hero}</div>
     <p class="gt-sub" style="margin:0 0 4px"><b style="color:var(--ink)">Edge per trade over random entries</b>, every strategy and market · tap a cell</p>
     <div class="gt-grid"><table><tr><th class="l">Strategy</th>${GT_ORD.map(r => `<th>${GT_M[r]}</th>`).join('')}</tr>${rows}</table></div>
@@ -11291,7 +11292,7 @@ function spPlain(rules, o = {}) {
   out.text = S.join(' ').replace(/\s+/g, ' ').replace(/\b1 days\b/g, '1 day'); out.unknown = [...new Set(out.unknown)]; return out;
 }
 // ---- the sheet: name, the plain description, the exact rules, our verdict (one strategy; from the strategy card and Ask Finny's chips)
-const SP_CL = {proven: 'Has an edge', promising: 'Promising', no_edge: 'No edge'};
+const SP_CL = {proven: 'Passed backtests', promising: 'Promising', no_edge: 'No edge'};
 function spOpen(x) {
   if (!x) return; let el = document.getElementById('sp-sheet');
   if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="sp-sheet" class="sp-sheet" role="dialog" aria-modal="true" aria-label="About this strategy"><div class="sp-in"></div></div>'); el = document.getElementById('sp-sheet');
@@ -11355,7 +11356,7 @@ async function scOpen(strat, opt = {}) {
 }
 function scRender(box) {
   const {c, sector, what, more} = SC.cur, nm = String(c.name || c.id), base = nm.replace(/\s*\[.*$/, ''), vr = c.id && c.id !== nm ? c.id : '';
-  const plain = typeof spPlain === 'function' ? spPlain(c.rules, {side: c.side, name: nm}).text : '', CL = {proven: 'Has an edge', promising: 'Promising', no_edge: 'No edge'};
+  const plain = typeof spPlain === 'function' ? spPlain(c.rules, {side: c.side, name: nm}).text : '', CL = {proven: 'Passed backtests', promising: 'Promising', no_edge: 'No edge'};
   const all = c.picks || [], pool = what ? all : all.filter(p => p.m), nMem = all.filter(p => p.m).length, nOut = all.length - nMem;
   const counts = {}; for (const p of pool) counts[p.s] = (counts[p.s] || 0) + 1;
   const secs = Object.entries(counts).sort((a, b) => b[1] - a[1]), shown = sector === 'All' ? pool : pool.filter(p => p.s === sector);
@@ -11595,7 +11596,7 @@ function ngStrategy(r) {
   const card = el.querySelector('.rp-card'), P = r.perf || {}, pc = x => x == null ? '–' : (x >= 0 ? '+' : '') + (x * 100).toFixed(1) + '%';
   const shared = t => (HS.rows || []).filter(x => x.picks.includes(t)).length;
   const NR = (HS.rows || [1]).length;
-  const edge = (typeof hsEdge === 'function') ? hsEdge(r) : { label: 'Has an edge', cls: 'edge', key: 'edge' };
+  const edge = (typeof hsEdge === 'function') ? hsEdge(r) : { label: 'Passed backtests', cls: 'edge', key: 'edge' };
   const curRng = (typeof HS !== 'undefined' && HS.rng) || '1Y';
   const fmap = (typeof TL !== 'undefined' && TL.fmap) || (typeof TL !== 'undefined' && TL.prof ? Object.fromEntries(TL.prof.map(p => [p.ticker, p.f || {}])) : {});
   const field = curRng === '1W' ? 'ret_5d' : curRng === '1M' ? 'mom1m' : curRng === '6M' ? 'mom6m' : 'mom12m';
@@ -11705,7 +11706,7 @@ async function ssFamMap(H) {                                          // {family
 function ssFamilies(box, S, swingGraph, nSwing, totSwing, L = [], asOf = null) {
   if (!box) return; const host = box.parentNode; let info = host.querySelector('.ssf-info');
   if (!info) { box.insertAdjacentHTML('afterend', '<div class="ssf-info"></div>'); info = host.querySelector('.ssf-info'); }
-  const CL = {proven: 'Has an edge', promising: 'Promising', no_edge: 'No edge'}, short = t => t.length > 16 ? t.slice(0, 15) + '…' : t;
+  const CL = {proven: 'Passed backtests', promising: 'Promising', no_edge: 'No edge'}, short = t => t.length > 16 ? t.slice(0, 15) + '…' : t;
   // 2026-11-13 (user: "fix this busy section"): library names are "<Author> <idea>: <rule> [vNN: <change>]" and 13 of them start "Fischer-Krauss …";
   // label = author initials + buy/short + variant ("F-K short v03"), the card shows the full name and the variant on their own lines
   const libBase = t => String(t || '').replace(/\s*\[.*$/, ''), libVar = () => '', libLabel = t => stratShort(t, 18);   // 2026-12-25: descriptive names, the variant is part of the name
@@ -12717,7 +12718,7 @@ async function spfRender(card, S) {
     const dmo = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
     const dmoYr = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: '2-digit'});
     const monYr = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, {month: 'short', year: '2-digit'});
-    const vtag = x => `<span class="v2-tag ${x.ok ? (x.class === 'proven' ? 'edge' : 'promising') : 'no-edge'}">${x.ok ? (x.class === 'proven' ? 'Has an edge' : 'Promising') : 'No edge'}</span>`;
+    const vtag = x => `<span class="v2-tag ${x.ok ? (x.class === 'proven' ? 'edge' : 'promising') : 'no-edge'}">${x.ok ? (x.class === 'proven' ? 'Passed backtests' : 'Promising') : 'No edge'}</span>`;
     const own = x => { const T = SPF_CAL?.ts?.[x.id];
       return (T ? `<span class="spf-v" title="its own trades since 2021 (its exit rules, after 0.1% costs): ${T.trades} trades, average win ${pc(T.avg_win)}, average loss ${pc(T.avg_loss)}"><b class="${cls(T.avg)}">${Math.round(T.won * 100)}% · ${pc(T.avg)}</b><small>its trades</small></span>` : '')
         + (x.wr != null ? `<span class="spf-v" title="its win rate on all S&P 500 stocks"><b>${Math.round(x.wr * 100)}%</b><small>won overall</small></span>` : ''); };
@@ -13369,7 +13370,7 @@ function trgBlock() {
       </div>` : '';
     const outBlock = outS.length ? `<details class="trg-more out" open><summary>${outS.length} stock${outS.length === 1 ? '' : 's'} outside S&amp;P 500 (untested)</summary><div class="trg-cs">${outS.map(chip).join('')}</div></details>` : '';
     return `<div class="trg-sec">
-      <div class="trg-sh"><b>${esc(nm)}</b><span class="trg-tier ${edge ? 'edge' : 'prom'}">${edge ? 'Proven edge' : 'Promising'}</span></div>
+      <div class="trg-sh"><b>${esc(nm)}</b><span class="trg-tier ${edge ? 'edge' : 'prom'}">${edge ? 'Backtested, not proven' : 'Promising'}</span></div>
       ${metaBits ? `<p class="trg-meta">${metaBits}${s.trades ? ` <small>(${(+s.trades).toLocaleString()} backtest trades)</small>` : ''}${s.same ? ` · <small>same buy rules as ${esc(s.same)}</small>` : ''}</p>` : ''}
       ${glNote}
       ${inBlock}${outBlock}
@@ -14290,7 +14291,7 @@ function stxColOpts(selected) {
 function stxBadge(tier) {
   const cls = tier === 'edge' || tier === 'proven' ? 'edge' : tier === 'validated' ? 'promising' : 'promising';
   if (tier === 'elite') return '<span class="v2-tag" title="In your elite signal list; no edge in the strategy library (2026-12-01 label fix)">Elite list · no library edge</span>';
-  const lbl = tier === 'edge' || tier === 'proven' ? 'Has an edge' : tier === 'validated' ? 'Validated' : 'Promising';
+  const lbl = tier === 'edge' || tier === 'proven' ? 'Passed backtests' : tier === 'validated' ? 'Validated' : 'Promising';
   return `<span class="v2-tag ${cls}">${lbl}</span>`;
 }
 
@@ -14672,7 +14673,7 @@ function stxCard(sym, R, tierMatch) {   // 2026-12-01 v2 (user: "very messy and 
     if (a === 'pin') { STX.pinned = pinned ? STX.pinned.filter(x => x !== sym) : [sym, ...STX.pinned]; stxSave(); close(); stxRender(); }
   });
 }
-function stxTierLbl(t) { return t === 'edge' || t === 'proven' ? 'Has an edge' : t === 'validated' ? 'Validated' : t === 'elite' ? 'Elite list' : 'Promising'; }
+function stxTierLbl(t) { return t === 'edge' || t === 'proven' ? 'Passed backtests' : t === 'validated' ? 'Validated' : t === 'elite' ? 'Elite list' : 'Promising'; }
 // 2026-12-01 (user: "more detail of the stock here, like news sentiment, distance to yearly low ... also fundamentals"): per pool stock, one
 // TradingView query (52-week range, 1-month move, market cap, P/E, ROE, net margin, debt/equity, revenue growth, next earnings) + the latest-news
 // tone of the last 7 days (word lists as the app). Cached 15 minutes in STX.facts; the page re-renders when it arrives.

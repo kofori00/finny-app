@@ -1094,6 +1094,7 @@
   .ak-sub{font-size:13px;line-height:1.5;color:var(--ink-2);margin:0 0 14px;max-width:46ch;box-sizing:border-box} .ak-sub i{font-style:normal;color:var(--ink)}
   .ak-chips{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 0 14px 0;padding:2px 0 4px;width:100%;max-width:100%;box-sizing:border-box}
 
+  body:has(.fwd-sheet) #ak-fab, body:has(.fwd-sheet) #ak-toast { display: none !important; }
   /* Floating Action Button for Ask Finny */
   #ak-fab {
     position: fixed;
@@ -7164,7 +7165,7 @@ const AK_LOOK = {
     const q = String(strategy || '').toLowerCase().trim(), match = x => !q || String(x.spec_id).toLowerCase() === q || String(x.name).toLowerCase().includes(q);
     const rows = R.filter(x => match(x) && (!reg || x.region === reg));
     const pc = v => v == null ? null : +(+v * 100).toFixed(2);
-    return {markets: reg ? [GT_M[reg]] : Object.values(GT_M), results: rows.map(x => ({strategy: x.name, id: x.spec_id, us_verdict: x.tier === 'edge' ? 'proven edge in the US' : 'promising in the US',
+    return {markets: reg ? [GT_M[reg]] : Object.values(GT_M), results: rows.map(x => ({strategy: x.name, id: x.spec_id, us_verdict: x.tier === 'edge' ? 'passed US backtests, not proven in real trading' : 'promising in the US',
         market: GT_M[x.region], stocks: x.stocks, edge_over_random_pct_per_trade: pc(x.edge_per_trade), chance_it_is_luck: +x.p_value < 0.002 ? '< 0.2%' : (+x.p_value * 100).toFixed(1) + '%',
         yearly_return_since_2021_after_tax_pct: pc(x.cagr_2021), index_yearly_return_since_2021_pct: pc(x.index_cagr_2021), sharpe_2021: +(+x.sharpe_2021).toFixed(2), sharpe_2016_20: +(+x.sharpe_2016_20).toFixed(2),
         yearly_return_2016_20_pct: pc(x.cagr_2016_20), index_yearly_return_2016_20_pct: pc(x.index_cagr_2016_20), worst_fall_since_2021_pct: pc(x.mdd_2021), trades: x.trades, win_rate_pct: Math.round(x.win_rate * 100)})),
